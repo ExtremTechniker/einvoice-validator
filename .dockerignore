@@ -5,3 +5,7 @@
 compose.yml
 Dockerfile
 target
+testdata
+.github
+tools
+site

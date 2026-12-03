@@ -31,7 +31,11 @@ import (
 	"github.com/ExtremTechniker/einvoice-validator/rules"
 )
 
+// version is set at build time (-ldflags "-X main.version=…").
+var version = "dev"
+
 const usage = `einvoice-validator [serve]                 run the HTTP service (default)
+einvoice-validator version                print the version
 einvoice-validator check [flags] FILE...  validate PDF/XML files; exit code 0 = all accepted,
                                           1 = at least one rejected, 2 = unreadable input
     -f text|json|jsonl|xml|html|junit     output format (default text); jsonl = one line per
@@ -80,6 +84,8 @@ func main() {
 			break
 		}
 		err = extract(args[0])
+	case "version", "--version":
+		fmt.Println(version)
 	case "-h", "--help", "help":
 		fmt.Println(usage)
 	default:
@@ -138,7 +144,7 @@ func serve() error {
 	if err != nil {
 		return err
 	}
-	logger.Info("rules loaded", "config", eng.Name, "source", source, "scenarios", len(eng.Scenarios()), "duration", time.Since(start).Round(time.Millisecond))
+	logger.Info("rules loaded", "version", version, "config", eng.Name, "source", source, "scenarios", len(eng.Scenarios()), "duration", time.Since(start).Round(time.Millisecond))
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

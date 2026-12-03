@@ -116,7 +116,35 @@ einvoice-validator check rechnung.pdf             # Textbericht, Exit 0/1/2
 einvoice-validator check -report clerk -f html rechnung.pdf > bericht.html
 einvoice-validator check -f junit eingang/*.xml > junit.xml   # CI
 einvoice-validator extract rechnung.pdf > rechnung.xml   # eingebettetes XML, Profil auf stderr
+einvoice-validator version
 ```
+
+### Docker
+
+Das Image (`ghcr.io/extremtechniker/einvoice-validator`, linux/amd64 und linux/arm64) hat das
+Binary als Entrypoint; die Argumente wählen den Modus — ohne Argumente läuft der Dienst:
+
+```sh
+# Dienst (Standard, Befehl serve)
+docker run --rm -p 8080:8080 ghcr.io/extremtechniker/einvoice-validator
+
+# CLI: Dateien per Volume hineingeben, Exit-Code 0/1/2 wie lokal
+docker run --rm -v "$PWD:/data:ro" ghcr.io/extremtechniker/einvoice-validator \
+  check -report clerk /data/rechnung.pdf
+cd eingang && docker run --rm -v "$PWD:/data:ro" -w /data ghcr.io/extremtechniker/einvoice-validator \
+  check -f junit *.xml > junit.xml   # relative Namen: die Shell expandiert sie im Ordner, -w /data findet sie
+```
+
+Das Image ist distroless (keine Shell) und läuft als UID 65532; eingebundene Dateien müssen für
+alle lesbar sein.
+
+### CI
+
+`.github/workflows/ci.yml`: gofmt, `go vet` und `go test -race`; danach wird das amd64-Image
+gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/arm64 gebaut
+(Cross-Compiling ohne Emulation) und — außer bei Pull Requests — nach GHCR gepusht: `main` →
+`main`, `latest`, `sha-…`; Tag `v1.2.3` → `1.2.3`, `1.2`. Die Version steht im Binary
+(`einvoice-validator version`) und im Log beim Start.
 
 | Variable | Default | |
 |---|---|---|
