@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@source "../static";
+
+/* System fonts only: no font files from third parties (privacy, speed). */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --color-brand-50: oklch(97% 0.02 250);
+  --color-brand-100: oklch(93.5% 0.04 250);
+  --color-brand-200: oklch(87% 0.07 252);
+  --color-brand-300: oklch(78% 0.11 254);
+  --color-brand-400: oklch(67% 0.15 257);
+  --color-brand-500: oklch(57% 0.18 260);
+  --color-brand-600: oklch(49% 0.18 262);
+  --color-brand-700: oklch(42% 0.16 263);
+  --color-brand-800: oklch(35% 0.12 264);
+  --color-brand-900: oklch(29% 0.09 265);
+  --color-brand-950: oklch(20% 0.06 266);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { @apply bg-white text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300; }
+  h1, h2, h3 { @apply text-slate-900 dark:text-white; text-wrap: balance; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 dark:text-slate-950; }
+  .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800; }
+  .eyebrow { @apply text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300; }
+  .section-title { @apply mt-2 text-3xl font-bold tracking-tight sm:text-4xl; }
+  .card { @apply rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900; }
+  .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300; }
+  .code { @apply overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-[13px] leading-relaxed text-slate-100 ring-1 ring-slate-800; }
+  .code .c { @apply text-slate-400; }
+  .tab { @apply rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
+  .tab[aria-selected="true"] { @apply bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-white dark:ring-slate-700; }
+  .prose-legal { @apply max-w-3xl; }
+  .prose-legal h1 { @apply text-3xl font-bold tracking-tight; }
+  .prose-legal h2 { @apply mt-10 text-xl font-semibold; }
+  .prose-legal h3 { @apply mt-6 font-semibold; }
+  .prose-legal p, .prose-legal ul, .prose-legal address { @apply mt-3 leading-relaxed not-italic; }
+  .prose-legal ul { @apply list-disc pl-6; }
+  .prose-legal a { @apply text-brand-600 underline underline-offset-2 dark:text-brand-300; }
+  .placeholder { @apply rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200; }
+}

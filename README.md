@@ -17,6 +17,7 @@ mit den **offiziellen Regelwerken** und **demselben Ergebnis wie der
 - Berichte für Technik (JSON, VARL, CI) und für die **Sachbearbeitung** (deutsch, nach Rechnungsfeld)
 - ein statisches Binary, Regelwerke eingebettet; Start ~1 s, ~5–100 ms pro Rechnung
 - `POST /validator` ist kompatibel zur API des früheren `xrechnung-validator` (siehe *Legacy-API*)
+- läuft auch **im Browser** (WebAssembly, ohne Upload): **https://rechnungsprüfer.eu**
 
 ## Wie es funktioniert
 
@@ -208,3 +209,18 @@ EXAMPLES=…/ZUGFeRD_2.5.2_DE/Beispiele:…/xrechnung-testsuite/instances \
 
 Stand 2026-12-04: 219 von 219 Rechnungen identisch (61 FeRD-Beispiele, 86 aus der
 XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schemafehler-Varianten).
+
+## Website
+
+`site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten, Tailwind CSS
+(lokal gebaut, keine CDNs) und der Validator als WebAssembly (`cmd/wasm`), der die Rechnung im
+Browser prüft. Gebaut und veröffentlicht wird sie von `.github/workflows/pages.yml`.
+
+```sh
+cd site && npm ci && ./build.sh       # → site/dist
+python3 -m http.server -d dist 8000   # http://localhost:8000
+```
+
+Vor dem ersten Veröffentlichen die Platzhalter in `site/static/impressum.html` und
+`datenschutz.html` ausfüllen; in CI bricht `build.sh` sonst ab. `og.png` entsteht aus
+`site/src/og.html` (Befehl steht in der Datei).

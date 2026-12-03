@@ -1,0 +1,5 @@
+# rechnungsprüfer.eu – alle Inhalte dürfen gelesen werden, auch von KI-Assistenten.
+User-agent: *
+Allow: /
+
+Sitemap: https://xn--rechnungsprfer-qsb.eu/sitemap.xml

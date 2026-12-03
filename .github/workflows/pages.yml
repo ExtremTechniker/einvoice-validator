@@ -1,0 +1,63 @@
+name: Website
+
+# Builds site/ (static pages, Tailwind CSS, the validator as WebAssembly) and
+# deploys it to GitHub Pages. Custom domain: repository Settings → Pages
+# (source "GitHub Actions", domain rechnungsprüfer.eu = xn--rechnungsprfer-qsb.eu).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "cmd/wasm/**"
+      - "internal/**"
+      - "rules/**"
+      - "go.mod"
+      - "go.sum"
+      - "testdata/valid-en16931.xml"
+      - "testdata/kosit/broken.xml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # git describe for the version shown on the page
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install Tailwind CLI
+        working-directory: site
+        run: npm ci --no-fund --no-audit
+
+      - name: Build
+        run: site/build.sh
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

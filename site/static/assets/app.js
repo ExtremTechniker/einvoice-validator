@@ -1,0 +1,225 @@
+// rechnungsprüfer.eu – page logic. The invoice is read with the File API and
+// handed to a Web Worker that runs the validator as WebAssembly; nothing is
+// sent over the network. No cookies, no storage, no tracking.
+"use strict";
+
+const MAX_BYTES = 20 << 20;
+const $ = (id) => document.getElementById(id);
+
+// ---------- Integration tabs ----------
+for (const tabs of document.querySelectorAll("[data-tabs]")) {
+  const buttons = [...tabs.querySelectorAll('[role="tab"]')];
+  const select = (btn, focus) => {
+    for (const b of buttons) {
+      const on = b === btn;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      $(b.getAttribute("aria-controls")).hidden = !on;
+    }
+    if (focus) btn.focus();
+  };
+  buttons.forEach((b, i) => {
+    b.addEventListener("click", () => select(b));
+    b.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); select(buttons[(i + d + buttons.length) % buttons.length], true); }
+    });
+  });
+}
+
+// ---------- Validator ----------
+const drop = $("drop");
+if (drop) {
+  const statusDot = $("status-dot");
+  const statusText = $("status-text");
+  const progress = $("progress");
+  const progressBar = $("progress-bar");
+  const fileInput = $("file");
+  const variant = $("variant");
+  const errorsOnly = $("errorsOnly");
+
+  let worker = null;
+  let isReady = false;
+  let seq = 0;
+  const pending = new Map();
+  let last = null; // { bytes, name } of the last validated file, for re-runs
+  const urls = [];
+
+  function setStatus(text, tone) {
+    statusText.textContent = text;
+    statusDot.className = "size-2 rounded-full " + ({
+      idle: "bg-slate-300",
+      busy: "bg-amber-400 animate-pulse",
+      ok: "bg-emerald-500",
+      bad: "bg-red-500",
+    }[tone] || "bg-slate-300");
+  }
+
+  function startWorker() {
+    if (worker) return;
+    worker = new Worker("/assets/worker.js?v=__VERSION__");
+    setStatus("Prüfprogramm wird geladen …", "busy");
+    progress.classList.remove("hidden");
+    worker.onmessage = (e) => {
+      const m = e.data;
+      switch (m.type) {
+        case "progress": {
+          const total = m.total || 5.2e6;
+          progressBar.style.width = Math.min(100, (m.loaded / total) * 100).toFixed(1) + "%";
+          setStatus(`Prüfprogramm wird geladen … ${(m.loaded / 1e6).toFixed(1)} MB`, "busy");
+          break;
+        }
+        case "phase":
+          progressBar.style.width = "100%";
+          setStatus("Regelwerke werden vorbereitet (einmalig einige Sekunden) …", "busy");
+          break;
+        case "ready":
+          isReady = true;
+          progress.classList.add("hidden");
+          setStatus(`Bereit · Prüfung lokal im Browser · Version ${m.version}`, "ok");
+          break;
+        case "fatal":
+          progress.classList.add("hidden");
+          setStatus("Fehler: " + m.error, "bad");
+          for (const [, p] of pending) p({ error: m.error });
+          pending.clear();
+          break;
+        case "result": {
+          const p = pending.get(m.id);
+          pending.delete(m.id);
+          if (p) p(m.result);
+          break;
+        }
+      }
+    };
+    worker.onerror = (e) => setStatus("Fehler beim Laden: " + (e.message || "unbekannt"), "bad");
+    worker.postMessage({ type: "load" });
+  }
+
+  // Load when the validator section comes into view or on first interaction.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { startWorker(); io.disconnect(); }
+    }, { rootMargin: "200px" });
+    io.observe($("pruefen"));
+  }
+  for (const ev of ["pointerenter", "focusin"]) drop.addEventListener(ev, startWorker, { once: true });
+
+  function options() {
+    const o = { report: variant.value };
+    if (errorsOnly.checked) o.min_level = "error";
+    return o;
+  }
+
+  function validate(bytes, name) {
+    startWorker();
+    last = { bytes, name };
+    const id = ++seq;
+    if (!isReady) setStatus("Prüfung startet, sobald das Prüfprogramm geladen ist …", "busy");
+    else setStatus(`Prüfe ${name} …`, "busy");
+    // Send a copy so the original stays available for re-runs with other options.
+    const copy = bytes.slice(0);
+    return new Promise((resolve) => {
+      pending.set(id, resolve);
+      worker.postMessage({ type: "validate", id, bytes: copy, name, options: options() }, [copy]);
+    }).then((r) => show(r, name));
+  }
+
+  function download(el, content, type, filename) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    urls.push(url);
+    el.href = url;
+    el.download = filename;
+  }
+
+  function show(r, name) {
+    while (urls.length) URL.revokeObjectURL(urls.pop());
+    $("result-empty").classList.add("hidden");
+    const body = $("result-body");
+    body.classList.remove("hidden");
+    body.classList.add("flex");
+
+    const verdict = $("verdict");
+    const title = $("verdict-title");
+    const sub = $("verdict-sub");
+    const frame = $("report");
+    const tones = {
+      ok: "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-100",
+      warn: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100",
+      bad: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100",
+    };
+    const setTone = (t) => { verdict.className = "flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b px-5 py-4 " + tones[t]; };
+
+    if (r.error) {
+      setTone("bad");
+      title.textContent = "Nicht prüfbar";
+      sub.textContent = `${name}: ${translateError(r.error)}`;
+      $("downloads").classList.add("hidden");
+      frame.classList.add("hidden");
+      setStatus(isReady ? "Bereit · Prüfung lokal im Browser" : "Fehler", isReady ? "ok" : "bad");
+      return;
+    }
+
+    const rep = JSON.parse(r.json);
+    setTone(rep.accepted ? (rep.warnings > 0 ? "warn" : "ok") : "bad");
+    title.textContent = r.verdict;
+    const parts = [name];
+    if (rep.scenario_matched && rep.scenario) parts.push(rep.scenario);
+    parts.push(`${rep.errors} Fehler, ${rep.warnings} Warnungen`);
+    parts.push(`${rep.duration_ms} ms`);
+    sub.textContent = parts.join(" · ");
+
+    const base = name.replace(/\.[^.]+$/, "") || "rechnung";
+    $("downloads").classList.remove("hidden");
+    download($("dl-html"), r.html, "text/html;charset=utf-8", `${base}-pruefbericht.html`);
+    download($("dl-json"), r.json, "application/json", `${base}-pruefbericht.json`);
+    download($("dl-xml"), r.xml, "application/xml", `${base}-kosit-report.xml`);
+
+    frame.classList.remove("hidden");
+    frame.onload = () => {
+      try {
+        const h = frame.contentDocument.documentElement.scrollHeight;
+        frame.style.height = Math.max(384, h + 16) + "px";
+      } catch { /* cross-origin: keep the default height */ }
+    };
+    frame.srcdoc = r.html;
+    setStatus("Bereit · Prüfung lokal im Browser", "ok");
+    if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function translateError(msg) {
+    if (/neither a PDF nor XML/.test(msg)) return "Die Datei ist weder PDF noch XML.";
+    if (/does not contain an embedded invoice XML/.test(msg)) return "Die PDF enthält keine eingebettete Rechnungs-XML (factur-x.xml, zugferd-invoice.xml oder xrechnung.xml) – sie ist also keine ZUGFeRD-/Factur-X-Rechnung.";
+    if (/empty document/.test(msg)) return "Die Datei ist leer.";
+    return msg;
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    if (file.size > MAX_BYTES) {
+      show({ error: "Die Datei ist größer als 20 MB." }, file.name);
+      return;
+    }
+    validate(await file.arrayBuffer(), file.name);
+  }
+
+  fileInput.addEventListener("change", () => { handleFile(fileInput.files[0]); fileInput.value = ""; });
+
+  for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.dataset.drag = ""; });
+  for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, () => { delete drop.dataset.drag; });
+  drop.addEventListener("drop", (e) => { e.preventDefault(); startWorker(); handleFile(e.dataTransfer.files[0]); });
+  // A file dropped next to the drop zone should not navigate away from the page.
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => e.preventDefault());
+
+  for (const btn of document.querySelectorAll("[data-sample]")) {
+    btn.addEventListener("click", async () => {
+      startWorker();
+      const url = btn.dataset.sample;
+      const res = await fetch(url);
+      validate(await res.arrayBuffer(), url.split("/").pop());
+    });
+  }
+
+  for (const el of [variant, errorsOnly]) el.addEventListener("change", () => { if (last) validate(last.bytes, last.name); });
+}

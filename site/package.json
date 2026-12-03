@@ -1,0 +1,14 @@
+{
+  "name": "einvoice-validator-site",
+  "private": true,
+  "description": "Website rechnungsprüfer.eu (GitHub Pages): static HTML + Tailwind CSS + the validator as WebAssembly",
+  "license": "Apache-2.0",
+  "scripts": {
+    "css": "tailwindcss -i src/site.css -o dist/assets/site.css --minify",
+    "build": "./build.sh"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}
