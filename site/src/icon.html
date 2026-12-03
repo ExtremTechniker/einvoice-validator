@@ -1,3 +1,5 @@
 <!doctype html>
-<!-- Source of static/apple-touch-icon.png (180x180) -->
-<html><body style="margin:0"><img src="../static/favicon.svg" width="180" height="180" style="display:block"></body></html>
+<!-- Source of static/icons/icon-*.png; render
+     with google-chrome --headless --screenshot --window-size=N,N "icon.html#N" -->
+<html><body style="margin:0;background:transparent"><img id="i" src="../static/favicon.svg" style="display:block">
+<script>const n=+location.hash.slice(1)||180;i.width=n;i.height=n;</script></body></html>

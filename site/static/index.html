@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>E-Rechnung prüfen: ZUGFeRD &amp; XRechnung Validator – kostenlos im Browser | rechnungsprüfer.eu</title>
-<meta name="description" content="E-Rechnungen kostenlos prüfen: ZUGFeRD, Factur-X und XRechnung (UBL/CII) nach EN 16931 – mit den offiziellen Regeln von KoSIT und FeRD, direkt im Browser, ohne Upload. Open Source, auch als Docker-Service und CLI.">
+<title>E-Rechnung prüfen: ZUGFeRD- und XRechnung-Validator, kostenlos im Browser | rechnungsprüfer.eu</title>
+<meta name="description" content="ZUGFeRD, Factur-X und XRechnung kostenlos prüfen: offizielle Regeln von FeRD und KoSIT, dasselbe Ergebnis wie der KoSIT-Validator, im Browser ohne Upload.">
 <link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rechnungsprüfer">
+<script src="/assets/theme.js?v=__VERSION__"></script>
 <link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Kurzbeschreibung für KI-Assistenten">
 
@@ -19,8 +22,8 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="rechnungsprüfer.eu">
 <meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/">
-<meta property="og:title" content="E-Rechnung prüfen – ZUGFeRD &amp; XRechnung, direkt im Browser">
-<meta property="og:description" content="Offizielle KoSIT- und FeRD-Regeln, gleiches Ergebnis wie der KoSIT-Validator, ohne Upload. Open Source.">
+<meta property="og:title" content="E-Rechnung prüfen: ZUGFeRD und XRechnung direkt im Browser">
+<meta property="og:description" content="Offizielle Regeln von FeRD und KoSIT, dasselbe Ergebnis wie der KoSIT-Validator. Direkt im Browser, ohne Upload, Open Source.">
 <meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -47,7 +50,7 @@
       "description": "Open-Source-Validator für elektronische Rechnungen (ZUGFeRD 2.x / Factur-X, XRechnung 3.0, EN 16931 in UBL und CII). Prüft mit den offiziellen Regelwerken von FeRD und KoSIT und liefert dasselbe Ergebnis wie der KoSIT-Validator. Läuft im Browser (WebAssembly), als HTTP-Service (Docker) und als Kommandozeilenprogramm.",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "E-Rechnung-Validierung",
-      "operatingSystem": "Web-Browser, Linux, macOS, Windows, Docker",
+      "operatingSystem": "Web-Browser, Linux, macOS, Windows, Android, iOS, Docker",
       "softwareVersion": "__VERSION__",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isAccessibleForFree": true,
@@ -58,8 +61,9 @@
         "Prüfung von ZUGFeRD 2.x / Factur-X (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED) als PDF oder XML",
         "Prüfung von XRechnung 3.0 in UBL (Invoice, CreditNote) und CII",
         "Prüfung nach EN 16931 in UBL und CII",
-        "Gleiches Prüfergebnis wie der KoSIT-Validator (219 von 219 Testdokumenten)",
+        "Dasselbe Ergebnis wie der KoSIT-Validator (219 von 219 Testdokumenten mit identischem Prüfbericht)",
         "Prüfung lokal im Browser, ohne Upload",
+        "Installierbar als App (PWA), auch offline nutzbar",
         "Prüfbericht für die Sachbearbeitung auf Deutsch, sortiert nach Rechnungsfeldern",
         "HTTP-API, Kommandozeile, JUnit- und JSON-Ausgabe für CI"
       ],
@@ -71,10 +75,11 @@
       "mainEntity": [
         { "@type": "Question", "name": "Wird meine Rechnung hochgeladen?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Die Prüfung läuft vollständig in Ihrem Browser (WebAssembly). Die Datei wird weder an diesen Server noch an Dritte übertragen. Geladen werden nur das Prüfprogramm und die Regelwerke." } },
         { "@type": "Question", "name": "Welche Formate werden geprüft?", "acceptedAnswer": { "@type": "Answer", "text": "ZUGFeRD 2.x und Factur-X in allen Profilen (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED) als PDF/A-3 mit eingebetteter XML oder als reine XML; XRechnung 3.0 in UBL (Rechnung und Gutschrift) und CII, auch Extension; EN 16931 in UBL und CII. Nicht enthalten sind Peppol BIS (keine freie Lizenz der Regeln) und ZUGFeRD 1.0 (nicht mehr gültig)." } },
-        { "@type": "Question", "name": "Ist das Ergebnis verbindlich?", "acceptedAnswer": { "@type": "Answer", "text": "Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit – nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen." } },
+        { "@type": "Question", "name": "Ist das Ergebnis verbindlich?", "acceptedAnswer": { "@type": "Answer", "text": "Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit, nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen." } },
         { "@type": "Question", "name": "Was ist der Unterschied zwischen ZUGFeRD und XRechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Beide setzen die europäische Norm EN 16931 um. XRechnung ist der deutsche Standard der KoSIT für Rechnungen an öffentliche Auftraggeber, eine reine XML-Datei in UBL oder CII. ZUGFeRD (in Frankreich Factur-X) kommt vom FeRD und verbindet ein lesbares PDF mit eingebetteter CII-XML; das Profil XRECHNUNG bzw. EN 16931 erfüllt auch die Anforderungen der E-Rechnungspflicht." } },
         { "@type": "Question", "name": "Gelten ZUGFeRD MINIMUM und BASIC WL als E-Rechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten deshalb nach § 14 UStG nicht als E-Rechnung, sondern als sonstige Rechnung. Der Validator prüft sie trotzdem gegen ihr Profil." } },
         { "@type": "Question", "name": "Ab wann ist die E-Rechnung in Deutschland Pflicht?", "acceptedAnswer": { "@type": "Answer", "text": "Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papier- und PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein." } },
+        { "@type": "Question", "name": "Kann ich den Validator als App installieren?", "acceptedAnswer": { "@type": "Answer", "text": "Ja. In Chrome, Edge und anderen Chromium-Browsern sowie auf Android erscheint „Als App installieren“; auf iPhone und iPad über Teilen → „Zum Home-Bildschirm“. Die installierte App prüft auch ohne Internetverbindung und öffnet PDF- und XML-Dateien direkt. Dafür speichert sie Seite und Prüfprogramm im Browser. Ihre Rechnungen werden auch dann nicht gespeichert oder übertragen." } },
         { "@type": "Question", "name": "Was kostet der Validator?", "acceptedAnswer": { "@type": "Answer", "text": "Nichts. Der Validator ist Open Source unter der Apache-Lizenz 2.0 und darf auch kommerziell genutzt und in eigene Software eingebaut werden." } },
         { "@type": "Question", "name": "Wie baue ich die Prüfung in meine Software ein?", "acceptedAnswer": { "@type": "Answer", "text": "Als Docker-Container mit HTTP-API (POST /api/v1/validate, Antwort als JSON, HTML, KoSIT-XML, Text oder JUnit), als Kommandozeilenprogramm mit Exit-Code für Skripte und CI oder als WebAssembly-Modul im Browser." } }
       ]
@@ -98,10 +103,17 @@
       <a href="#integration" class="hover:text-brand-600 dark:hover:text-brand-300">Integration</a>
       <a href="#faq" class="hover:text-brand-600 dark:hover:text-brand-300">FAQ</a>
     </nav>
-    <a href="https://github.com/ExtremTechniker/einvoice-validator" class="btn-secondary !py-2" rel="noopener">
+    <div class="flex items-center gap-2">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema">
+      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="Automatisch (wie System)" aria-label="Automatisch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="Hell" aria-label="Hell"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="Dunkel" aria-label="Dunkel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
+    </div>
+    <a href="https://github.com/ExtremTechniker/einvoice-validator" class="btn-secondary !py-2" rel="noopener" aria-label="Quelltext auf GitHub">
       <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-current"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       <span class="hidden sm:inline">GitHub</span>
     </a>
+    </div>
   </div>
 </header>
 
@@ -111,10 +123,9 @@
     <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_70%_-10%,var(--color-brand-100),transparent)] dark:bg-[radial-gradient(60rem_30rem_at_70%_-10%,color-mix(in_oklch,var(--color-brand-900)_60%,transparent),transparent)]"></div>
     <div class="container-page grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr]">
       <div>
-        <p class="pill"><span class="size-1.5 rounded-full bg-emerald-500"></span> Open Source · kostenlos · ohne Upload</p>
-        <h1 class="mt-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">E-Rechnungen prüfen.<br><span class="text-brand-600 dark:text-brand-300">Direkt im Browser.</span></h1>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">E-Rechnungen prüfen.<br><span class="text-brand-600 dark:text-brand-300">Direkt im Browser.</span></h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-          Prüft <strong class="font-semibold text-slate-900 dark:text-white">ZUGFeRD</strong>, <strong class="font-semibold text-slate-900 dark:text-white">Factur-X</strong> und <strong class="font-semibold text-slate-900 dark:text-white">XRechnung</strong> nach EN 16931, mit den offiziellen Regeln von FeRD und KoSIT. Das Ergebnis ist dasselbe wie beim KoSIT-Validator. Ihre Rechnung verlässt dabei nicht Ihren Rechner.
+          Prüft <strong class="font-semibold text-slate-900 dark:text-white">ZUGFeRD</strong>, <strong class="font-semibold text-slate-900 dark:text-white">Factur-X</strong> und <strong class="font-semibold text-slate-900 dark:text-white">XRechnung</strong> nach EN 16931, mit den offiziellen Regeln von FeRD und KoSIT und liefert dasselbe Ergebnis wie der KoSIT-Validator. Ihre Rechnung verlässt dabei nicht Ihren Rechner.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="#pruefen" class="btn-primary !px-5 !py-3 !text-base">Rechnung prüfen</a>
@@ -124,8 +135,8 @@
       <dl class="grid grid-cols-2 gap-4">
         <div class="card">
           <dt class="text-sm text-slate-500 dark:text-slate-400">Übereinstimmung mit KoSIT</dt>
-          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">219<span class="text-slate-400">/219</span></dd>
-          <dd class="mt-1 text-xs text-slate-500">Testdokumente, identischer Bericht</dd>
+          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">219<span class="text-slate-500 dark:text-slate-400">/219</span></dd>
+          <dd class="mt-1 text-xs text-slate-500">Testdokumente mit identischem Prüfbericht</dd>
         </div>
         <div class="card">
           <dt class="text-sm text-slate-500 dark:text-slate-400">Prüfszenarien</dt>
@@ -150,9 +161,8 @@
   <section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-16 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">Jetzt prüfen</p>
-        <h2 id="pruefen-title" class="section-title">Rechnung hineinziehen, Ergebnis lesen</h2>
-        <p class="mt-4 text-slate-600 dark:text-slate-400">PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Das Prüfprogramm wird beim ersten Mal geladen (ca. 5&nbsp;MB) und läuft danach in Ihrem Browser – Ihre Datei wird nirgendwohin gesendet.</p>
+        <h2 id="pruefen-title" class="section-title">Rechnung prüfen</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB). Die Prüfung läuft danach in Ihrem Browser, die Datei wird nicht gesendet.</p>
       </div>
 
       <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -180,7 +190,7 @@
           </fieldset>
 
           <div class="text-sm text-slate-600 dark:text-slate-400">
-            Keine Rechnung zur Hand? Beispiel prüfen:
+            Beispieldateien:
             <div class="mt-2 flex flex-wrap gap-2">
               <button type="button" class="btn-secondary !py-1.5 !text-xs" data-sample="/samples/rechnung-gueltig.xml">gültige Rechnung</button>
               <button type="button" class="btn-secondary !py-1.5 !text-xs" data-sample="/samples/rechnung-fehlerhaft.xml">fehlerhafte Rechnung</button>
@@ -192,6 +202,15 @@
             <span id="status-text">Prüfprogramm wird bei Bedarf geladen.</span>
           </p>
           <div id="progress" class="hidden h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div id="progress-bar" class="h-full w-0 bg-brand-500 transition-[width]"></div></div>
+          <div id="install" class="card !p-4" hidden>
+            <p class="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 text-brand-500"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
+              Als App installieren
+            </p>
+            <p class="mt-1 text-sm">Prüft danach auch offline und öffnet PDF- und XML-Dateien direkt („Öffnen mit“).</p>
+            <button id="install-btn" type="button" class="btn-primary mt-3 !py-1.5 !text-xs" hidden>Installieren</button>
+            <p id="install-ios" class="mt-2 text-xs text-slate-500" hidden>In Safari: Teilen-Symbol antippen, dann „Zum Home-Bildschirm“.</p>
+          </div>
           <noscript><p class="text-sm text-red-700">Die Prüfung im Browser benötigt JavaScript. Alternativ: Kommandozeile oder Docker-Service, siehe unten.</p></noscript>
         </div>
 
@@ -223,9 +242,8 @@
   <section id="formate" class="py-16 sm:py-24" aria-labelledby="formate-title">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">Was geprüft wird</p>
-        <h2 id="formate-title" class="section-title">Alle aktuell gültigen E-Rechnungsformate in Deutschland</h2>
-        <p class="mt-4 text-slate-600 dark:text-slate-400">Der Validator erkennt Format und Profil selbst – an der Spezifikationskennung (BT-24) und der Syntax – und wählt das passende Regelwerk. Geprüft wird immer in zwei Stufen: gegen das XML-Schema und gegen die Geschäftsregeln (Schematron).</p>
+        <h2 id="formate-title" class="section-title">Unterstützte Formate</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">Der Validator erkennt Format und Profil an der Syntax und der Spezifikationskennung (BT-24) und wählt das passende Regelwerk. Geprüft wird immer in zwei Stufen: gegen das XML-Schema und gegen die Geschäftsregeln (Schematron).</p>
       </div>
       <div class="mt-10 grid gap-6 md:grid-cols-3">
         <article class="card">
@@ -263,38 +281,17 @@
   </section>
 
   <!-- Why -->
-  <section class="border-y border-slate-200 bg-slate-50 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="warum-title">
+  <section class="border-y border-slate-200 bg-slate-50 py-16 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="warum-title">
     <div class="container-page">
-      <div class="max-w-2xl">
-        <p class="eyebrow">Warum dieser Validator</p>
-        <h2 id="warum-title" class="section-title">Das Ergebnis der KoSIT – ohne Java, ohne Upload</h2>
-      </div>
-      <div class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <h3 class="font-semibold">Gleiches Ergebnis wie der KoSIT-Validator</h3>
-          <p class="mt-2 text-sm leading-relaxed">Szenario, Schema, Schematron, Bericht und Annahmeempfehlung laufen wie im Referenzprogramm der KoSIT. Bei 219 von 219 Testdokumenten (FeRD-Beispiele, XRechnung-Testsuite, KoSIT-Testfälle) ist der Prüfbericht identisch.</p>
-        </div>
-        <div>
-          <h3 class="font-semibold">Ihre Rechnungen bleiben bei Ihnen</h3>
-          <p class="mt-2 text-sm leading-relaxed">Im Browser läuft die Prüfung als WebAssembly auf Ihrem Gerät. Als Service betreiben Sie ihn selbst – in Ihrem Netz, ohne Cloud-Dienst und ohne Konto.</p>
-        </div>
-        <div>
-          <h3 class="font-semibold">Berichte, die man lesen kann</h3>
-          <p class="mt-2 text-sm leading-relaxed">Der Bericht für die Sachbearbeitung nennt statt XPath das betroffene Rechnungsfeld mit BT-Nummer (z.&nbsp;B. „BT-112 Invoice total amount with VAT“) und gibt Ergebnis und Handlungsempfehlung auf Deutsch.</p>
-        </div>
-        <div>
-          <h3 class="font-semibold">Ein Programm, keine Abhängigkeiten</h3>
-          <p class="mt-2 text-sm leading-relaxed">Geschrieben in reinem Go, Regelwerke eingebaut: ein statisches Programm oder ein Container von rund 25&nbsp;MB. Kein JVM-Start, keine Konfiguration.</p>
-        </div>
-        <div>
-          <h3 class="font-semibold">Für Automatisierung gebaut</h3>
-          <p class="mt-2 text-sm leading-relaxed">HTTP-API, Exit-Codes, JSON, JSON Lines und JUnit für CI-Pipelines. Eigene KoSIT-Berichts-XSL und eigene Szenario-Konfigurationen lassen sich einbinden.</p>
-        </div>
-        <div>
-          <h3 class="font-semibold">Offen und nachvollziehbar</h3>
-          <p class="mt-2 text-sm leading-relaxed">Quelltext unter Apache-Lizenz 2.0. Regelwerke unverändert aus den offiziellen Veröffentlichungen, mit Prüfsummen und Herkunftsangaben.</p>
-        </div>
-      </div>
+      <h2 id="warum-title" class="section-title">Eigenschaften</h2>
+      <ul class="mt-6 max-w-3xl list-disc space-y-2 pl-6 leading-relaxed">
+        <li>Ergebnis identisch mit dem KoSIT-Validator 1.6.3, abgeglichen an 219 Testrechnungen (FeRD-Beispiele, XRechnung-Testsuite, KoSIT-Testfälle).</li>
+        <li>Prüfung im Browser ohne Upload; als Docker-Service oder Programm auch im eigenen Netz.</li>
+        <li>Bericht für die Sachbearbeitung mit Feldnamen und BT-Nummern statt XPath.</li>
+        <li>Ein Programm ohne Java, die Regelwerke sind eingebaut.</li>
+        <li>Ausgabe als JSON, KoSIT-XML, HTML, Text oder JUnit.</li>
+        <li>Quelltext unter Apache-Lizenz 2.0, Regelwerke unverändert mit Herkunftsangabe.</li>
+      </ul>
     </div>
   </section>
 
@@ -302,8 +299,7 @@
   <section class="py-16 sm:py-24" aria-labelledby="ablauf-title">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">So funktioniert die Prüfung</p>
-        <h2 id="ablauf-title" class="section-title">Fünf Schritte, wie bei der KoSIT</h2>
+        <h2 id="ablauf-title" class="section-title">Ablauf der Prüfung</h2>
       </div>
       <ol class="mt-10 grid gap-4 md:grid-cols-5">
         <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">1</span><h3 class="mt-2 font-semibold">Einlesen</h3><p class="mt-1 text-sm">Bei PDF wird die eingebettete XML (factur-x.xml, zugferd-invoice.xml, xrechnung.xml) entnommen.</p></li>
@@ -319,8 +315,7 @@
   <section id="integration" class="border-y border-slate-200 bg-slate-50 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="integration-title">
     <div class="container-page">
       <div class="max-w-2xl">
-        <p class="eyebrow">Integration</p>
-        <h2 id="integration-title" class="section-title">In Ihre Software, Ihren Posteingang, Ihre Pipeline</h2>
+        <h2 id="integration-title" class="section-title">Einbindung in eigene Software</h2>
         <p class="mt-4 text-slate-600 dark:text-slate-400">Derselbe Prüfkern steckt im Browser, im Container und im Kommandozeilenprogramm. Wählen Sie, was zu Ihrer Umgebung passt.</p>
       </div>
 
@@ -341,7 +336,7 @@
 <pre class="code"><code><span class="c"># starten</span>
 docker run -d -p 8080:8080 ghcr.io/extremtechniker/einvoice-validator
 
-<span class="c"># PDF oder XML prüfen – Antwort als JSON</span>
+<span class="c"># PDF oder XML prüfen, Antwort als JSON</span>
 curl --data-binary @rechnung.pdf \
   "http://localhost:8080/api/v1/validate?report=short"
 
@@ -360,7 +355,7 @@ curl -F file=@rechnung.xml \
 <pre class="code"><code><span class="c"># installieren (Go 1.26+), alternativ Docker-Image</span>
 go install github.com/ExtremTechniker/einvoice-validator/cmd/einvoice-validator@latest
 
-<span class="c"># prüfen – Bericht auf Deutsch, nach Rechnungsfeldern</span>
+<span class="c"># prüfen, Bericht für die Sachbearbeitung</span>
 einvoice-validator check -report clerk rechnung.pdf
 
 <span class="c"># viele Dateien, eine Zeile JSON je Datei</span>
@@ -373,7 +368,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
           <div>
             <h3 class="font-semibold">Erzeugte Rechnungen bei jedem Build prüfen</h3>
-            <p class="mt-2 text-sm leading-relaxed">Wenn Ihre Software Rechnungen erzeugt, prüfen Sie die Ausgabe in der Pipeline. Das JUnit-Format zeigt jede Rechnung als Testfall – abgelehnte Rechnungen lassen den Build scheitern.</p>
+            <p class="mt-2 text-sm leading-relaxed">Wenn Ihre Software Rechnungen erzeugt, prüfen Sie die Ausgabe in der Pipeline. Im JUnit-Format ist jede Rechnung ein Testfall; abgelehnte Rechnungen lassen den Build scheitern.</p>
             <p class="mt-3 text-sm leading-relaxed">Funktioniert genauso in GitLab CI, Jenkins oder Azure DevOps.</p>
           </div>
 <pre class="code"><code><span class="c"># .github/workflows/rechnungen.yml (Auszug)</span>
@@ -419,8 +414,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
   <section id="faq" class="py-16 sm:py-24" aria-labelledby="faq-title">
     <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
       <div>
-        <p class="eyebrow">Häufige Fragen</p>
-        <h2 id="faq-title" class="section-title">Gut zu wissen</h2>
+        <h2 id="faq-title" class="section-title">Fragen und Antworten</h2>
         <p class="mt-4 text-slate-600 dark:text-slate-400">Weitere Fragen? Schreiben Sie ein <a class="text-brand-600 underline underline-offset-2 dark:text-brand-300" href="https://github.com/ExtremTechniker/einvoice-validator/issues" rel="noopener">Issue auf GitHub</a>.</p>
       </div>
       <div class="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
@@ -434,7 +428,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist das Ergebnis verbindlich?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit – nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen.</p>
+          <p class="mt-3 text-sm leading-relaxed">Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit, nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen.</p>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist der Unterschied zwischen ZUGFeRD und XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
@@ -447,6 +441,10 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ab wann ist die E-Rechnung in Deutschland Pflicht?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papier- und PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich den Validator als App installieren?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. In Chrome, Edge und anderen Chromium-Browsern sowie auf Android erscheint „Als App installieren“; auf iPhone und iPad über Teilen → „Zum Home-Bildschirm“. Die installierte App prüft auch ohne Internetverbindung und öffnet PDF- und XML-Dateien direkt. Dafür speichert sie Seite und Prüfprogramm im Browser. Ihre Rechnungen werden auch dann nicht gespeichert oder übertragen.</p>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was kostet der Validator?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>

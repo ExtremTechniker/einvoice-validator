@@ -19,8 +19,9 @@ if grep -l 'class="placeholder"' static/*.html >/dev/null; then
   echo "warning: Impressum/Datenschutz still contain placeholders" >&2
 fi
 
-rm -rf "$out"
+# Empty dist/ instead of replacing it, so a preview server serving it keeps working.
 mkdir -p "$out"
+find "$out" -mindepth 1 -delete
 cp -R static/. "$out/"
 
 echo "wasm ($version)"

@@ -242,7 +242,9 @@ XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schema
 
 `site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten, Tailwind CSS
 (lokal gebaut, keine CDNs) und der Validator als WebAssembly (`cmd/wasm`), der die Rechnung im
-Browser prüft. Gebaut und veröffentlicht wird sie von `.github/workflows/pages.yml`.
+Browser prüft. Sie ist als App installierbar (PWA: startet `app.html` mit nur dem Validator, offline nutzbar, „Öffnen mit“ für PDF/XML; der
+Service Worker wird nur in der installierten App registriert). Gebaut und veröffentlicht wird sie
+von `.github/workflows/pages.yml`.
 
 ```sh
 cd site && npm ci && ./build.sh       # → site/dist

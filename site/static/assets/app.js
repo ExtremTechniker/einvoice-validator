@@ -76,7 +76,7 @@ if (drop) {
         case "ready":
           isReady = true;
           progress.classList.add("hidden");
-          setStatus(`Bereit · Prüfung lokal im Browser · Version ${m.version}`, "ok");
+          setStatus("Prüfprogramm geladen", "ok");
           break;
         case "fatal":
           progress.classList.add("hidden");
@@ -156,7 +156,7 @@ if (drop) {
       sub.textContent = `${name}: ${translateError(r.error)}`;
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
-      setStatus(isReady ? "Bereit · Prüfung lokal im Browser" : "Fehler", isReady ? "ok" : "bad");
+      setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
       return;
     }
 
@@ -177,15 +177,27 @@ if (drop) {
 
     frame.classList.remove("hidden");
     frame.onload = () => {
+      themeFrame();
       try {
         const h = frame.contentDocument.documentElement.scrollHeight;
         frame.style.height = Math.max(384, h + 16) + "px";
       } catch { /* cross-origin: keep the default height */ }
     };
     frame.srcdoc = r.html;
-    setStatus("Bereit · Prüfung lokal im Browser", "ok");
+    setStatus("Prüfprogramm geladen", "ok");
     if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  // The report pages use "color-scheme: light dark"; make them follow the
+  // theme chosen on this page instead of only the system setting.
+  function themeFrame() {
+    const frame = $("report");
+    try {
+      const doc = frame.contentDocument;
+      if (doc && doc.documentElement && window.siteTheme) doc.documentElement.style.colorScheme = window.siteTheme.effective();
+    } catch { /* not accessible */ }
+  }
+  document.addEventListener("themechange", themeFrame);
 
   function translateError(msg) {
     if (/neither a PDF nor XML/.test(msg)) return "Die Datei ist weder PDF noch XML.";
@@ -222,4 +234,56 @@ if (drop) {
   }
 
   for (const el of [variant, errorsOnly]) el.addEventListener("change", () => { if (last) validate(last.bytes, last.name); });
+
+  // Installed app: files opened with "Open with" (File Handling API).
+  if ("launchQueue" in window) {
+    window.launchQueue.setConsumer(async (params) => {
+      if (!params.files || !params.files.length) return;
+      $("pruefen").scrollIntoView();
+      handleFile(await params.files[0].getFile());
+    });
+  }
+  // In the app, load the validator right away: checking is what it is for.
+  if (installedApp()) startWorker();
+}
+
+// ---------- Installation as an app (PWA) ----------
+function installedApp() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+// The service worker (offline copy of page and validator) is only registered
+// in the installed app, so ordinary visits store nothing in the browser.
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+if (installedApp()) registerServiceWorker();
+window.addEventListener("appinstalled", () => {
+  registerServiceWorker();
+  const box = $("install");
+  if (box) box.hidden = true;
+});
+
+const installBox = $("install");
+if (installBox && !installedApp()) {
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    installBox.hidden = false;
+    $("install-btn").hidden = false;
+  });
+  $("install-btn").addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const { outcome } = await deferred.userChoice;
+    deferred = null;
+    if (outcome === "accepted") installBox.hidden = true;
+  });
+  // iPhone/iPad: Safari has no install prompt, only "Add to Home Screen".
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) {
+    installBox.hidden = false;
+    $("install-ios").hidden = false;
+  }
 }

@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @source "../static";
 
+/* Dark mode follows the system unless the visitor picked a theme with the
+   toggle (theme.js sets data-theme on <html>). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) { @slot; }
+  }
+}
+
 /* System fonts only: no font files from third parties (privacy, speed). */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -21,6 +30,9 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  :root { color-scheme: light dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { @apply bg-white text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300; }
   h1, h2, h3 { @apply text-slate-900 dark:text-white; text-wrap: balance; }
@@ -34,7 +46,6 @@
   .eyebrow { @apply text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300; }
   .section-title { @apply mt-2 text-3xl font-bold tracking-tight sm:text-4xl; }
   .card { @apply rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900; }
-  .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300; }
   .code { @apply overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-[13px] leading-relaxed text-slate-100 ring-1 ring-slate-800; }
   .code .c { @apply text-slate-400; }
   .tab { @apply rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
@@ -46,5 +57,8 @@
   .prose-legal p, .prose-legal ul, .prose-legal address { @apply mt-3 leading-relaxed not-italic; }
   .prose-legal ul { @apply list-disc pl-6; }
   .prose-legal a { @apply text-brand-600 underline underline-offset-2 dark:text-brand-300; }
+  .theme-switch { @apply inline-flex items-center gap-0.5 rounded-lg border border-slate-300 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900; }
+  .theme-switch button { @apply inline-flex size-7 items-center justify-center rounded-md text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
+  .theme-switch button[aria-checked="true"] { @apply bg-slate-100 text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white; }
   .placeholder { @apply rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200; }
 }
