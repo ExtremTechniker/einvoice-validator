@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechnungsprüfung {{.Document.ID}}</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  .verdict { padding: 1rem 1.2rem; border-radius: .4rem; border-left: .5rem solid; margin-bottom: 1.5rem; }
+  .verdict h1 { margin: 0 0 .3rem; font-size: 1.5rem; }
+  .verdict p { margin: 0; }
+  .ok { border-color: #1a7f37; background: #1a7f3714; }
+  .warn { border-color: #9a6700; background: #9a670014; }
+  .bad { border-color: #cf222e; background: #cf222e14; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1.2rem; }
+  dt { font-weight: 600; }
+  h2 { margin-top: 2rem; font-size: 1.15rem; }
+  ol { padding-left: 1.4rem; }
+  li { margin-bottom: .9rem; }
+  .where { font-weight: 600; }
+  .code { color: #8888; font-size: .85em; font-family: ui-monospace, monospace; }
+  .also { font-size: .9em; color: #888; }
+  .error h2 { color: #cf222e; } .warning h2 { color: #9a6700; } .information h2 { color: #0969da; }
+  footer { margin-top: 2rem; font-size: .8em; color: #888; }
+</style>
+</head>
+<body>
+{{- $cls := "bad" -}}
+{{- if .Accepted}}{{if gt .Warnings 0}}{{$cls = "warn"}}{{else}}{{$cls = "ok"}}{{end}}{{end -}}
+<section class="verdict {{$cls}}">
+  <h1>{{.ClerkVerdictTitle}}</h1>
+  <p>{{.ClerkVerdictAdvice}}</p>
+</section>
+<dl>
+  {{with .Document.ID}}<dt>Rechnung</dt><dd>{{.}}{{with $.Document.IssueDate}} vom {{date .}}{{end}}</dd>{{end}}
+  {{with .Document.Seller}}<dt>Rechnungssteller</dt><dd>{{.}}</dd>{{end}}
+  {{if .ScenarioMatched}}<dt>Profil</dt><dd>{{.Scenario}}</dd>{{end}}
+  <dt>Ergebnis</dt><dd>{{.Errors}} Fehler, {{.Warnings}} Warnungen, {{.Infos}} Hinweise</dd>
+</dl>
+{{range .ClerkGroups}}
+<section class="{{.Level}}">
+<h2>{{.Title}} ({{len .Messages}})</h2>
+<ol>
+{{range .Messages}}
+  <li>
+    <div class="where">{{.Where}}</div>
+    <div>{{.Text}} {{with .Code}}<span class="code">{{.}}</span>{{end}}</div>
+    {{with .Terms}}<div class="also">Betrifft auch: {{terms .}}</div>{{end}}
+  </li>
+{{end}}
+</ol>
+</section>
+{{end}}
+{{if .Omitted}}<p>{{.Omitted}} weitere Meldung(en) nicht angezeigt.</p>{{end}}
+{{with .ProcessingError}}<p class="also">Technische Details: {{.}}</p>{{end}}
+<footer>{{.Engine}} · {{.Timestamp.Format "02.01.2006 15:04"}}<br>Geprüft mit den offiziellen Regelwerken für ZUGFeRD 2.5.2 / Factur-X 1.09.2 (FeRD, AWV e.V.) und XRechnung 3.0.2 / EN 16931 (KoSIT, CEN). Diese Anwendung beruht auf dem ZUGFeRD-Standard und der europäischen Norm EN 16931; die Wiedergabe erfolgt mit Erlaubnis des CEN und des DIN als Inhaber des Copyrights. CEN, DIN, AWV und KoSIT übernehmen keine Haftung für diese Anwendung.</footer>
+</body>
+</html>

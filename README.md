@@ -1,0 +1,210 @@
+# einvoice-validator
+
+Prüft elektronische Rechnungen nach den derzeit gültigen deutschen und europäischen Standards —
+mit den **offiziellen Regelwerken** und **demselben Ergebnis wie der
+[KoSIT-Validator](https://github.com/itplr-kosit/validator)**, aber **in reinem Go, ohne Java**:
+
+| Format | Syntax | Regelwerk |
+|---|---|---|
+| ZUGFeRD 2.5.2 / Factur-X 1.09.2: MINIMUM, BASIC WL, BASIC, EN 16931 (Comfort), EXTENDED | CII | FeRD (XML Schema + Schematron) |
+| XRechnung 3.0.2 (CIUS, Extension, CVD) | UBL Invoice, UBL CreditNote, CII | KoSIT + CEN EN 16931 |
+| reines EN 16931 | UBL Invoice, UBL CreditNote (CII: siehe ZUGFeRD EN 16931) | CEN EN 16931 |
+
+- nimmt **PDF** (eingebettete `factur-x.xml` / `zugferd-invoice.xml` / `xrechnung.xml`) **oder XML** an
+- **identisch mit KoSIT 1.6.3**: auf 219 Rechnungen — alle XML-Beispiele des FeRD-Release, die
+  KoSIT-XRechnung-Testsuite, die Testfälle der KoSIT-Konfiguration und Schemafehler-Varianten —
+  ist der *ganze* Prüfbericht (VARL samt HTML) gleich (siehe *Entwicklung*)
+- Berichte für Technik (JSON, VARL, CI) und für die **Sachbearbeitung** (deutsch, nach Rechnungsfeld)
+- ein statisches Binary, Regelwerke eingebettet; Start ~1 s, ~5–100 ms pro Rechnung
+- `POST /validator` ist kompatibel zur API des früheren `xrechnung-validator` (siehe *Legacy-API*)
+
+## Wie es funktioniert
+
+Der Ablauf entspricht KoSITs `DefaultCheck`:
+
+1. **XML parsen** (`internal/xmltree`): DOCTYPE/Entities in Rechnungen werden abgelehnt (wie
+   KoSITs gehärteter Parser).
+2. **Szenario wählen** (`internal/engine`): genau ein `<match>`-Ausdruck aus `scenarios.xml` muss
+   passen. Mehrere Konfigurationen werden in Reihenfolge geladen; passt eine Rechnung auf
+   Szenarien mehrerer Konfigurationen, gilt die erste (siehe *Regelwerke*).
+3. **XML Schema** (`internal/xsd`): eigener XSD-Validator (Element- und Attributreferenzen,
+   Wildcards, `complexContent`/`simpleContent`-Ableitungen, alle gängigen eingebauten Typen),
+   Fehlermeldungen und Positionen wie Xerces (`cvc-complex-type.2.4.a` …), Abbruch nach 50 Fehlern.
+4. **Schematron** (nur wenn schemavalide): die *kompilierten* Schematron-XSLTs der Konfiguration.
+   ISO-Skeleton-Kompilate (FeRD) laufen auf einem schnellen eigenen Interpreter
+   (`internal/schematron`), alle anderen (SchXslt: CEN, KoSIT) wie bei KoSIT auf dem eigenen
+   **XSLT-2.0-Prozessor** (`internal/xslt`), dessen SVRL-Ausgabe ausgewertet wird. Darunter liegt
+   eine eigene **XPath-2.0-Engine** (`internal/xpath`) mit `xs:decimal`-Arithmetik wie Saxon.
+5. **Prüfbericht und Bewertung** wie bei KoSIT: Die Ergebnisse aller Schritte gehen als
+   `createReportInput` in die Report-XSL des Szenarios (`createReport`, ohne Szenario
+   `noScenarioReport`), die den VARL-Bericht samt HTML erzeugt; `acceptMatch` darauf ist die
+   Empfehlung (`accepted`), inklusive `customLevel` der Konfiguration. Eigene Report-XSLs
+   (z. B. Customization Layer von `default-report.xsl`) gehen mit `-report-xsl` / `REPORT_XSL`.
+6. **Felder**: Jede Schematron-Meldung bekommt das betroffene Rechnungsfeld (BT/BG-Nummer und
+   Name), die Rechnungsposition (BT-126) und die im Regeltext genannten BTs — Grundlage des
+   Sachbearbeiter-Berichts.
+
+Stößt der Loader auf ein XSD-, XSLT- oder XPath-Konstrukt, das nicht implementiert ist, schlägt
+der **Start** fehl — es wird nie stillschweigend weniger geprüft.
+
+## API
+
+| Endpoint | Beschreibung |
+|---|---|
+| `POST /api/v1/validate` | Body = PDF/XML (roh oder multipart Feld `file`). Parameter siehe *Berichte* |
+| `POST /validator` | Legacy: `{filename, command_line, exit_code, output, result}` — `exit_code` 0 = akzeptiert, 1 = abgelehnt, 2 = kein lesbares PDF/XML |
+| `GET /` | Upload-Formular |
+| `GET /healthz` | Liveness (Prozess läuft) |
+| `GET /readyz` | Readiness |
+
+```sh
+curl --data-binary @rechnung.pdf http://localhost:6081/api/v1/validate
+```
+
+```json
+{
+  "source": {"type": "xml", "syntax": "UBL-Invoice",
+             "guideline": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0", "profile": "XRECHNUNG"},
+  "accepted": false,
+  "valid": false,
+  "scenario_matched": true,
+  "scenario": "EN16931 XRechnung (UBL Invoice)",
+  "document": {"seller": "…", "id": "…", "issue_date": "2026-12-03"},
+  "steps": [{"id": "val-xsd", "valid": true}, {"id": "val-sch.1", "valid": true}, {"id": "val-sch.2", "valid": false}],
+  "messages": [{"step": "val-sch.2", "level": "error", "code": "BR-DE-15", "text": "…", "location": "/Q{…}Invoice[1]",
+                "terms": [{"id": "BT-10", "name": "Buyer reference"}]}],
+  "errors": 1, "warnings": 0, "infos": 0,
+  "duration_ms": 12
+}
+```
+
+`accepted` ist die Empfehlung des Szenarios (KoSIT `acceptMatch`) und der Wert, nach dem man
+handeln sollte. `valid` wird schon bei Warnungen `false`. `level` berücksichtigt die
+`customLevel` der Konfiguration (KoSIT: „Adj. Grad“). Kann eine Regel nicht ausgewertet werden
+(bei KoSIT ein Verarbeitungsfehler), steht der Fehler in `processing_error` und `accepted` ist
+`false`.
+
+Status: 200 = Validierung gelaufen (Ergebnis in `accepted`), 422 = weder PDF mit Rechnungs-XML
+noch XML, 413 = zu groß. `/validator` antwortet wie früher auch bei unlesbaren Dokumenten mit
+200 und `exit_code` 2.
+
+## Berichte
+
+Format und Inhalt sind getrennt wählbar — CLI-Flags bzw. gleichnamige API-Parameter:
+
+| CLI | API | |
+|---|---|---|
+| `-f text\|json\|jsonl\|xml\|html\|junit` | `format=` | `jsonl` eine Zeile je Datei, `junit` ein Testfall je Datei (CI); `xml` ist immer der vollständige VARL-Bericht der Report-XSL |
+| `-report full` | `report=full` | alles: alle Stufen, Fundstellen (XPath/Zeile), Prüfschritte (Standard) |
+| `-report short` | `report=short` | Urteil, Profil, Rechnungsnummer/-datum/Verkäufer, nur Fehler, ohne Fundstellen |
+| `-report clerk` | `report=clerk` | für Sachbearbeitung, deutsch: Urteil mit Handlungsempfehlung, Meldungen nach Rechnungsfeld und Position statt XPath |
+| `-report kosit` | `report=kosit` | mit `html`: der HTML-Bericht der Report-XSL (KoSIT-Layout, inkl. Rechnungsinhalt) |
+| `-min-level warning` | `min_level=` | nur Meldungen ab dieser Stufe |
+| `-no-location` | `location=false` | ohne XPath/Zeilennummern |
+| `-max-messages 20` | `max_messages=` | höchstens N Meldungen (Rest gezählt in `omitted_messages`) |
+| `-report-xsl datei.xsl` | (`REPORT_XSL`) | andere KoSIT-Report-XSL statt der der Konfiguration |
+
+Filter ändern nie das Urteil und die Zähler (`errors`, `warnings`), nur was angezeigt wird.
+
+## Betrieb
+
+```sh
+docker compose up --build      # http://localhost:6081
+
+einvoice-validator check rechnung.pdf             # Textbericht, Exit 0/1/2
+einvoice-validator check -report clerk -f html rechnung.pdf > bericht.html
+einvoice-validator check -f junit eingang/*.xml > junit.xml   # CI
+einvoice-validator extract rechnung.pdf > rechnung.xml   # eingebettetes XML, Profil auf stderr
+```
+
+| Variable | Default | |
+|---|---|---|
+| `LISTEN` | `:8080` | |
+| `RULES_DIR` | – | statt der eingebetteten Regelwerke: KoSIT-Konfigurationsordner, mit `:` getrennt, der erste hat Vorrang |
+| `RULES_SCENARIOS` | `scenarios.xml` | Szenariodatei relativ zu jedem `RULES_DIR` |
+| `REPORT_XSL` | – | KoSIT-Report-XSL statt der der Konfiguration |
+| `MAX_BODY_MB` | `20` | |
+| `LOG_FORMAT` | `json` | oder `text` |
+
+## Regelwerke
+
+Eingebettet (`rules/`), jeweils unverändert aus den offiziellen Quellen; Herkunft, Prüfsummen,
+Lizenzen und Update-Anleitung in der `SOURCE.md` des Ordners:
+
+- `rules/zugferd-2.5.2/`: FeRD-Schemata und -Schematron (`ferd/`), KoSIT-Report-XSLs (`kosit/`),
+  eigene `scenarios.xml` (ein Szenario je Profil, genau die Kennungen aus den FeRD-Codelisten),
+  `paths/` (Hüllen für lesbare Fundstellen), `fields.tsv` (Feldnamen aus den FeRD-`.xlsx`,
+  erzeugt mit `go run ./tools/genfields`).
+- `rules/xrechnung-3.0.2/`: die KoSIT-Prüfkonfiguration für XRechnung 3.0.2 (Release
+  v2026-08-31) mit UBL-2.1- und CII-D16B-Schemas, CEN-Schematron 1.3.16 und
+  XRechnung-Schematron 2.6.0.
+
+**Vorrang:** Die ZUGFeRD-Konfiguration wird zuerst geladen. Eine reine EN-16931-Rechnung in CII
+(`urn:cen.eu:en16931:2017`) passt auf beide; sie wird als ZUGFeRD EN 16931 (Comfort) mit den
+FeRD-Regeln geprüft. (KoSIT selbst lehnt bei zwei passenden Szenarien ab; mit jeweils einer
+Konfiguration ist das Ergebnis identisch mit KoSIT.)
+
+Beide `scenarios.xml` laufen auch im KoSIT-Validator (`java -jar validator.jar -s scenarios.xml -r .`).
+
+## Grenzen
+
+- Nicht enthalten: Peppol BIS Billing (OpenPeppol veröffentlicht die Regeln ohne Lizenz, sie
+  dürfen nicht mitgeliefert werden; als eigene Konfiguration über `RULES_DIR` ladbar, wenn sie
+  als kompiliertes Schematron vorliegen) und das veraltete ZUGFeRD 1.0.
+- XSLT: der Umfang, den KoSIT-Report-XSLs und kompiliertes Schematron (ISO-Skeleton, SchXslt)
+  nutzen; kein `xsl:sort`, `for-each-group`, `analyze-string`, `result-document`, `key`,
+  `apply-imports`, Tunnelparameter.
+- XSD: kein `xs:group`, `substitutionGroup`, `list`/`union`, `xsi:type`, Identity Constraints.
+- XPath 2.0 ohne Schema-Typisierung (`treat as` nicht unterstützt, `instance of` ohne
+  Typannotationen; `xs:dateTime` nur als Text).
+- Sachbearbeiter-Bericht: Feldnamen auf Englisch (die FeRD-Tabellen haben nur EN/FR);
+  Regeltexte unverändert aus den Regelwerken. Für UBL gibt es keine frei lizenzierte Tabelle
+  Feld→Pfad; dort werden die Felder genannt, die der Regeltext nennt.
+- Rechenregeln: geprüft wird, was die Standards vorgeben (Summen, Steuerbeträge, BR-CO-…).
+  „Positionsbetrag = Menge × Preis“ gehört nicht dazu.
+- PDF/A-Konformität und XMP-Metadaten werden nicht geprüft (wie bei KoSIT); geprüft wird das
+  eingebettete XML.
+
+## Legacy-API
+
+`POST /validator` antwortet im Format des früheren PHP-Dienstes `xrechnung-validator`
+(`{filename, command_line, exit_code, output, result}`), damit bestehende Clients weiterlaufen.
+Der Container lauscht auf **8080**, läuft als UID 65532 (distroless, ohne Shell) und braucht
+kein Volume; ~150 MiB Speicher reichen.
+
+## Lizenz
+
+Apache License 2.0 (`LICENSE`). Die mitgelieferten Regelwerke stehen unter ihren eigenen
+Lizenzen (Apache 2.0, EUPL 1.2 für die CEN-Regeln, OASIS- bzw. UN/CEFACT-Bedingungen für die
+UBL- und CII-Schemas) — Übersicht in `NOTICE`, Details in den `SOURCE.md` der Regelordner.
+Bibliotheken: `THIRD_PARTY_LICENSES` (nach Abhängigkeits-Updates neu erzeugen:
+`sh tools/third-party-licenses.sh`).
+
+FeRD verlangt einen sichtbaren Hinweis, dass die Anwendung auf dem ZUGFeRD-Standard beruht und
+die Wiedergabe mit Erlaubnis von CEN und DIN erfolgt; er steht in Weboberfläche, HTML-Berichten
+und `--help`. Dieses Projekt steht in keiner Verbindung zu AWV/FeRD, KoSIT, CEN oder OASIS;
+„ZUGFeRD“ und „FeRD“ sind Marken der AWV e.V.
+
+## Entwicklung
+
+```sh
+go test -race ./...
+```
+
+Kein Java nötig. Die Tests decken XPath-Semantik und XSLT-Muster, XSD-Fälle, das Laden aller
+Regelwerke, Feldzuordnung, Report-Varianten, beide Konfigurationen zusammen, End-to-End-Fälle
+und die HTTP-API (inkl. im Test erzeugter PDFs) ab. `testdata/kosit/` enthält Prüfberichte, die
+KoSIT 1.6.3 erzeugt hat; Engine und XSLT-Prozessor müssen sie genau reproduzieren.
+
+Abgleich mit dem echten KoSIT-Validator über beliebig viele Rechnungen. KoSIT läuft einmal je
+eingebetteter Konfiguration; verglichen wird der ganze VARL-Bericht inkl. HTML (nur Engine-Name
+und Zeit ausgenommen):
+
+```sh
+KOSIT_JAR=…/validator-1.6.3-standalone.jar \
+EXAMPLES=…/ZUGFeRD_2.5.2_DE/Beispiele:…/xrechnung-testsuite/instances \
+  go test ./internal/engine -run KoSIT -v
+```
+
+Stand 2026-12-04: 219 von 219 Rechnungen identisch (61 FeRD-Beispiele, 86 aus der
+XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schemafehler-Varianten).

@@ -1,0 +1,7 @@
+.git
+.idea
+*.md
+!rules/**/*.md
+compose.yml
+Dockerfile
+target

@@ -1,0 +1,18 @@
+ZUGFeRD 2.5.2 / Factur-X 1.09.2 – technische Artefakte (XML-Schemata, Schematron, Codelisten)
+
+Quelle: Forum elektronische Rechnung Deutschland (FeRD) bei der AWV – Arbeitsgemeinschaft für
+wirtschaftliche Verwaltung e.V., Infopaket „ZUGFeRD 2.5.2 (deutsch)“,
+https://www.ferd-net.de/publikationen-produkte/publikationen/detailseite/zugferd-252-deutsch
+
+Für die technischen Artefakte (Schemata und Schematron) des ZUGFeRD-Standards gelten laut FeRD
+die Apache-2.0-Lizenzbedingungen (siehe LICENSE in diesem Ordner). Die Dateien sind unverändert.
+Nutzungsbedingungen und Haftungsausschluss:
+https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte
+
+Diese Anwendung ist eine Anwendung des ZUGFeRD-Standards, der auf der europäischen Norm EN 16931
+beruht (EN 16931-1, CEN/TS 16931-2). Die Wiedergabe erfolgt mit der Erlaubnis des CEN und des DIN
+als Inhaber des Copyrights. CEN und DIN übernehmen keinerlei Haftung bezüglich der Nutzung des
+Inhalts und des Gebrauchs dieser abgeleiteten Anwendung; maßgeblich sind die Veröffentlichungen
+des DIN.
+
+„ZUGFeRD“ und „FeRD“ sind geschützte Wort- und Bildmarken der AWV e.V.

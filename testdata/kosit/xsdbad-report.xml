@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><rep:report xmlns:html="http://www.w3.org/1999/xhtml" xmlns:in="http://www.xoev.de/de/validator/framework/1/createreportinput" xmlns:rep="http://www.xoev.de/de/validator/varl/1" xmlns:s="http://www.xoev.de/de/validator/framework/1/scenarios" xmlns:svrl="http://purl.oclc.org/dsdl/svrl" xmlns:xd="http://www.oxygenxml.com/ns/doc/xsl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" varlVersion="1.0.0" valid="false"><rep:engine><rep:name>KoSIT Validator 1.6.3</rep:name></rep:engine><rep:timestamp>2026-12-04T10:11:21.212+01:00</rep:timestamp><rep:documentIdentification><rep:documentHash><rep:hashAlgorithm>SHA-256</rep:hashAlgorithm><rep:hashValue>UmtdgX8OXB1GC7I/7sbKemSRwp+yN27LrJHPaxo66tg=</rep:hashValue></rep:documentHash><rep:documentReference>/kosit/xsdbad.xml</rep:documentReference></rep:documentIdentification><rep:scenarioMatched><s:scenario><s:name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - Comfort (EN16931)</s:name><s:description><s:p>Factur-X 1.09.2 profile EN16931 (FeRD XML Schema and Schematron).</s:p></s:description><s:namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</s:namespace><s:namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</s:namespace><s:namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</s:namespace><s:match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:cen.eu:en16931:2017']</s:match><s:validateWithXmlSchema><s:resource><s:name>Factur-X 1.09.2 EN16931 XML Schema (FeRD)</s:name><s:location>ferd/Schema/3_Factur-X_1.09.2_EN16931/Factur-X_1.09.2_EN16931.xsd</s:location></s:resource></s:validateWithXmlSchema><s:validateWithSchematron><s:resource><s:name>Factur-X 1.09.2 EN16931 Schematron (FeRD)</s:name><s:location>paths/FACTUR-X_EN16931.xslt</s:location></s:resource></s:validateWithSchematron><s:createReport><s:resource><s:name>KoSIT report (xrechnung-report.xsl)</s:name><s:location>kosit/xrechnung-report.xsl</s:location></s:resource></s:createReport><s:acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</s:acceptMatch></s:scenario><rep:documentData xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"/><rep:validationStepResult id="val-xsd" valid="false"><s:resource><s:name>Factur-X 1.09.2 EN16931 XML Schema (FeRD)</s:name><s:location>ferd/Schema/3_Factur-X_1.09.2_EN16931/Factur-X_1.09.2_EN16931.xsd</s:location></s:resource><rep:message id="val-xsd.1" level="error" lineNumber="1" columnNumber="403" code="cvc-complex-type.2.4.a">Invalid content was found starting with element '{"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100":Foo}'. One of '{"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100":ExchangedDocument}' is expected.</rep:message></rep:validationStepResult><rep:validationStepResult id="val-xml" valid="true"/></rep:scenarioMatched><rep:assessment><rep:reject><rep:explanation><html xmlns="http://www.w3.org/1999/xhtml" data-report-type="report"><head><title>Prüfbericht</title><meta charset="utf-8"/><style>
+        body {
+          font-family: Calibri;
+          width: 230mm;
+        }
+        
+        .metadata dt {
+          float: left;
+          width: 230px;
+          clear: left;
+        }
+        
+        .metadata dd {
+          margin-left: 250px;
+        }
+        
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        
+        table.tbl-errors {
+          font-size: smaller;
+        }
+        
+        table.document {
+          font-size: smaller;
+        }
+        
+        table.document td {
+          vertical-align: top;
+        }
+        
+        .tbl-errors td {
+          border: 1px solid lightgray;
+          padding: 2px;
+          vertical-align: top;
+        }
+        
+        thead {
+          font-weight: bold;
+          background-color: #f0f0f0;
+          padding-top: 6pt;
+          padding-bottom: 2pt;
+        }
+        
+        .tbl-meta td {
+          padding-right: 1em;
+        }
+        
+        td.pos {
+          padding-left: 3pt;
+          width: 5%;
+          color: gray
+        }
+        
+        td.element {
+          width: 95%;
+          word-wrap: break-word;
+        }
+        
+        
+        td.element:before {
+          content: attr(title);
+          color: gray;
+        }
+        
+        
+        div.attribute {
+          display: inline;
+          font-style: italic;
+          color: gray;
+        }
+        div.attribute:before {
+          content: attr(title) '=';
+        }
+        div.val {
+          display: inline;
+          font-weight: bold;
+        }
+        
+        td.level1 {
+          padding-left: 2mm;
+        }
+        
+        td.level2 {
+          padding-left: 5mm;
+        }
+        
+        td.level3 {
+          padding-left: 10mm;
+        }
+        
+        td.level4 {
+          padding-left: 15mm;
+        }
+        
+        td.level5 {
+          padding-left: 20mm;
+        }
+        td.level6 {
+          padding-left: 25mm;
+        }
+        
+        tr {
+          vertical-align: bottom;
+          border-bottom: 1px solid #c0c0c0;
+        }
+        
+        .error {
+          color: red;
+        }
+        
+        .warning {
+        }
+        
+        p.important {
+          font-weight: bold;
+          text-align: left;
+          background-color: #e0e0e0;
+          padding: 3pt;
+        }
+        
+        td.right {
+          text-align: right
+        }</style></head><body><h1>Prüfbericht</h1><div class="metadata"><p class="important">Angaben zum geprüften Dokument</p><dl><dt>Referenz:</dt><dd>/kosit/xsdbad.xml</dd><dt>Zeitpunkt der Prüfung:</dt><dd>4.12.2026 10:11:21</dd><dt>Erkannter Dokumenttyp:</dt><dd>ZUGFeRD 2.5.2/Factur-X 1.09.2 - Comfort (EN16931)</dd></dl><dl xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ubl="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"/></div><p class="important"><b>Konformitätsprüfung: </b>Das geprüfte Dokument enthält 1 Fehler / 0 Warnungen. Es ist <b>nicht konform</b> zu den formalen Vorgaben.</p><p>Übersicht der Validierungsergebnisse:</p><table class="tbl-errors"><thead><tr><th>Prüfschritt</th><th>Fehler</th><th>Warnungen</th><th>Informationen</th></tr></thead><tbody><tr><td>Factur-X 1.09.2 EN16931 XML Schema (FeRD) (val-xsd)</td><td style="width: 30mm;">1</td><td style="width: 30mm;">0</td><td style="width: 30mm;">0</td></tr><tr><td> (val-xml)</td><td style="width: 30mm;">0</td><td style="width: 30mm;">0</td><td style="width: 30mm;">0</td></tr></tbody></table><p>Validierungsergebnisse im Detail:</p><table class="tbl-errors"><thead><tr><th style="width: 30mm;">Pos</th><th style="width: 25mm;">Code</th><th style="width: 25mm;">Adj. Grad</th><th>Text</th></tr></thead><tbody><tr class="error"><td rowspan="2">val-xsd.1</td><td rowspan="2">cvc-complex-type.2.4.a</td><td rowspan="2">error</td><td>Invalid content was found starting with element '{"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100":Foo}'. One of '{"urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100":ExchangedDocument}' is expected.</td></tr><tr class="error"><td> Zeile: 1 Spalte: 403</td></tr></tbody></table><p class="important error">Bewertung: Es wird empfohlen das Dokument zurückzuweisen.</p><p class="important">Inhalt des Rechnungsdokuments:</p><table class="document"><tr class="row" id="0001"><td class="pos">0001</td><td class="element level1" title="CrossIndustryInvoice"/></tr><tr class="row" id="0002"><td class="pos">0002</td><td class="element level2" title="ExchangedDocumentContext"/></tr><tr class="row" id="0003"><td class="pos">0003</td><td class="element level3" title="GuidelineSpecifiedDocumentContextParameter"/></tr><tr class="row" id="0004"><td class="pos">0004</td><td class="element level4" title="ID"><div class="val">urn:cen.eu:en16931:2017</div></td></tr><tr class="row" id="0005"><td class="pos">0005</td><td class="element level2" title="Foo"/></tr></table><p class="info">Dieser Prüfbericht wurde erstellt mit KoSIT Validator 1.6.3.</p></body></html></rep:explanation></rep:reject></rep:assessment></rep:report>

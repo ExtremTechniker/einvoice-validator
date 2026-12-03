@@ -1,0 +1,37 @@
+einvoice-validator
+Copyright 2026 The einvoice-validator authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product bundles validation rules from third parties, unchanged, each in its own folder
+under rules/ with its licenses (details in the folder's SOURCE.md):
+
+- rules/zugferd-2.5.2/ferd/: ZUGFeRD 2.5.2 / Factur-X 1.09.2 XML Schemas and Schematron by the
+  Forum elektronische Rechnung Deutschland (FeRD) at AWV e.V., Apache License 2.0.
+  ZUGFeRD is based on the European standard EN 16931; reproduced with the permission of CEN and
+  DIN as copyright holders, who accept no liability for this application.
+  "ZUGFeRD" and "FeRD" are trademarks of AWV e.V.; this project is not affiliated with AWV/FeRD.
+- rules/zugferd-2.5.2/kosit/: report stylesheets by the Koordinierungsstelle für IT-Standards
+  (KoSIT), Apache License 2.0.
+- rules/xrechnung-3.0.2/: KoSIT validator configuration for XRechnung 3.0.2 (Apache License 2.0,
+  licenses/KoSIT-LICENSE, licenses/KoSIT-NOTICE), containing
+  - XRechnung Schematron by KoSIT, Apache License 2.0;
+  - EN 16931 validation artefacts (Schematron) by CEN/TC 434, European Union Public Licence 1.2
+    (licenses/CEN-EN16931-EUPL-1.2.txt); they use business terms of EN 16931-1, reproduced with
+    the permission of CEN, which bears no liability for their use;
+  - OASIS Universal Business Language (UBL) 2.1 XML Schemas, Copyright (c) OASIS Open 2013,
+    under the OASIS IPR Policy;
+  - UN/CEFACT Cross Industry Invoice D16B XML Schemas, Copyright (C) UN/CEFACT 2016, under the
+    terms stated in each file.
+
+Binary distributions include the following Go modules; their license texts are in
+THIRD_PARTY_LICENSES:
+- github.com/clipperhouse/uax29/v2 v2.7.0
+- github.com/hhrutter/tiff v1.0.7
+- github.com/mattn/go-runewidth v0.0.31
+- github.com/pdfcpu/pdfcpu v0.16.4
+- github.com/xdg-go/stringprep v1.0.4
+- golang.org/x/crypto v0.58.0
+- golang.org/x/image v0.47.0
+- golang.org/x/text v0.43.0
+- go.yaml.in/yaml/v3 v3.0.5

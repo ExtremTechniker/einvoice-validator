@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  KoSIT scenario configuration for ZUGFeRD 2.5.2 / Factur-X 1.09.2, built directly on the
+  official FeRD release (ferd/, unchanged) and the KoSIT report stylesheets (kosit/, unchanged).
+  One scenario per profile; a scenario matches exactly the guideline IDs (BT-24) that the
+  profile's own FeRD code list (FACTUR-X_*_codedb.xml) accepts.
+  Anything else - XRechnung, Peppol, other CIUS - has no scenario and is rejected.
+  Usable with the KoSIT validator as well:
+    java -jar validator-standalone.jar -s scenarios.xml -r . FILE.xml
+-->
+<scenarios xmlns="http://www.xoev.de/de/validator/framework/1/scenarios" frameworkVersion="1.0.0">
+  <name>ZUGFeRD 2.5.2 / Factur-X 1.09.2 (FeRD)</name>
+  <author>zugferd-validator</author>
+  <date>2026-12-04</date>
+  <description>
+    <p>Profiles MINIMUM, BASIC WL, BASIC, EN 16931 (Comfort) and EXTENDED of ZUGFeRD 2.5.2 / Factur-X 1.09.2.</p>
+  </description>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - MINIMUM</name>
+    <description><p>Factur-X 1.09.2 profile MINIMUM (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:factur-x.eu:1p0:minimum' or . = 'urn:zugferd.de:2p0:minimum']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 MINIMUM XML Schema (FeRD)</name>
+        <location>ferd/Schema/0_Factur-X_1.09.2_MINIMUM/Factur-X_1.09.2_MINIMUM.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 MINIMUM Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_MINIMUM.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - BasicWL</name>
+    <description><p>Factur-X 1.09.2 profile BASICWL (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:factur-x.eu:1p0:basicwl' or . = 'urn:zugferd.de:2p0:basicwl']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 BASICWL XML Schema (FeRD)</name>
+        <location>ferd/Schema/1_Factur-X_1.09.2_BASICWL/Factur-X_1.09.2_BASICWL.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 BASICWL Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_BASICWL.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - Basic</name>
+    <description><p>Factur-X 1.09.2 profile BASIC (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic' or . = 'urn:cen.eu:en16931:2017#compliant#urn:zugferd.de:2p0:basic']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 BASIC XML Schema (FeRD)</name>
+        <location>ferd/Schema/2_Factur-X_1.09.2_BASIC/Factur-X_1.09.2_BASIC.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 BASIC Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_BASIC.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - Comfort (EN16931)</name>
+    <description><p>Factur-X 1.09.2 profile EN16931 (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:cen.eu:en16931:2017']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 EN16931 XML Schema (FeRD)</name>
+        <location>ferd/Schema/3_Factur-X_1.09.2_EN16931/Factur-X_1.09.2_EN16931.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 EN16931 Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_EN16931.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - EN16931 (CII) Extended</name>
+    <description><p>Factur-X 1.09.2 profile EXTENDED (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended' or . = 'urn:cen.eu:en16931:2017#conformant#urn:zugferd.de:2p0:extended']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 EXTENDED XML Schema (FeRD)</name>
+        <location>ferd/Schema/4_Factur-X_1.09.2_EXTENDED/Factur-X_1.09.2_EXTENDED.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 EXTENDED Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_EXTENDED.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <noScenarioReport>
+    <resource>
+      <name>KoSIT default report</name>
+      <location>kosit/default-report.xsl</location>
+    </resource>
+  </noScenarioReport>
+</scenarios>

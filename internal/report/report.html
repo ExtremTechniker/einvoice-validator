@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfbericht {{.Document.ID}}</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 72rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+  .verdict { display: inline-block; padding: .3rem .8rem; border-radius: .3rem; font-weight: 700; color: #fff; }
+  .ACCEPTED { background: #1a7f37; } .REJECTED { background: #cf222e; } .ERROR { background: #9a6700; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; }
+  dt { font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }
+  th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid #8884; }
+  td.code, td.loc { font-family: ui-monospace, monospace; font-size: .85em; word-break: break-all; }
+  .error { color: #cf222e; font-weight: 600; } .warning { color: #9a6700; font-weight: 600; } .information { color: #0969da; }
+</style>
+</head>
+<body>
+<h1>Prüfbericht <span class="verdict {{.Verdict}}">{{.Verdict}}</span></h1>
+<dl>
+  <dt>Szenario</dt><dd>{{if .ScenarioMatched}}{{.Scenario}}{{else}}kein passendes Szenario{{end}}</dd>
+  {{with .Document.Seller}}<dt>Rechnungssteller</dt><dd>{{.}}</dd>{{end}}
+  {{with .Document.ID}}<dt>Rechnungsnummer</dt><dd>{{.}}</dd>{{end}}
+  {{with .Document.IssueDate}}<dt>Rechnungsdatum</dt><dd>{{.}}</dd>{{end}}
+  <dt>Ergebnis</dt><dd>{{.Errors}} Fehler, {{.Warnings}} Warnungen, {{.Infos}} Hinweise</dd>
+  {{with .ProcessingError}}<dt>Verarbeitungsfehler</dt><dd class="error">{{.}}</dd>{{end}}
+</dl>
+{{range .Steps}}
+<h2>{{.ID}}{{with .Resource}}: {{.}}{{end}}</h2>
+{{if .Messages}}
+<table>
+  <thead><tr><th>Stufe</th><th>Code</th><th>Feld</th><th>Meldung</th><th>Pfad / Zeile</th></tr></thead>
+  <tbody>
+  {{range .Messages}}
+    <tr>
+      <td class="{{.Level}}">{{.Level}}</td>
+      <td class="code">{{.Code}}</td>
+      <td>{{with .InvoiceLine}}Pos. {{.}} › {{end}}{{with .Field}}{{.ID}} {{.Name}}{{end}}</td>
+      <td>{{.Text}}</td>
+      <td class="loc">{{if .Location}}{{.Location}}{{else if .Line}}Zeile {{.Line}}:{{.Column}}{{end}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Keine Meldungen.</p>
+{{end}}
+{{end}}
+{{if .Omitted}}<p>{{.Omitted}} weitere Meldung(en) nicht angezeigt.</p>{{end}}
+<p><small>{{.Engine}} · {{.Timestamp.Format "2006-01-02 15:04:05 MST"}}<br>Geprüft mit den offiziellen Regelwerken für ZUGFeRD 2.5.2 / Factur-X 1.09.2 (FeRD, AWV e.V.) und XRechnung 3.0.2 / EN 16931 (KoSIT, CEN). Diese Anwendung beruht auf dem ZUGFeRD-Standard und der europäischen Norm EN 16931; die Wiedergabe erfolgt mit Erlaubnis des CEN und des DIN als Inhaber des Copyrights. CEN, DIN, AWV und KoSIT übernehmen keine Haftung für diese Anwendung.</small></p>
+</body>
+</html>
