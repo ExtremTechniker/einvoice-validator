@@ -158,6 +158,7 @@ func TestDynamicErrors(t *testing.T) {
 		"'1' = 1":                                 "XPTY0004",
 		"ram:Code cast as xs:boolean":             "XPTY0004",
 		"ram:Line[1]/ram:Code cast as xs:boolean": "FORG0001",
+
 		"1 div 0":           "FOAR0001",
 		"$undefined":        "XPST0008",
 		"(1, 2) and true()": "FORG0006",
