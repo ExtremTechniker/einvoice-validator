@@ -212,16 +212,25 @@ func parse(data []byte, uri string, allowDoctype bool) (*Document, error) {
 			lineStarts = append(lineStarts, i+1)
 		}
 	}
+	// Positions are asked for in document order, so the rune count of the
+	// current line is carried forward instead of recounted from the line
+	// start each time (that was quadratic for single-line documents).
+	cacheLine, cacheByte, cacheRunes := -1, 0, 0
 	runeCol := func(line, col int) int {
 		if line < 1 || line >= len(lineStarts) || col < 1 {
 			return col
 		}
 		start := lineStarts[line]
-		stop := start + col - 1
-		if stop > len(data) {
-			stop = len(data)
+		stop := min(start+col-1, len(data))
+		if stop < start {
+			return col
 		}
-		return utf8.RuneCount(data[start:stop]) + 1
+		if line != cacheLine || stop < cacheByte {
+			cacheLine, cacheByte, cacheRunes = line, start, 0
+		}
+		cacheRunes += utf8.RuneCount(data[cacheByte:stop])
+		cacheByte = stop
+		return cacheRunes + 1
 	}
 	pos := func() (int, int) {
 		l, c := dec.InputPos()
@@ -382,6 +391,16 @@ func parse(data []byte, uri string, allowDoctype bool) (*Document, error) {
 		return nil, &SyntaxError{Line: 1, Col: 1, Msg: "Premature end of file."}
 	}
 	return doc, nil
+}
+
+// DecodeBOM returns data as UTF-8 without byte order mark: a UTF-8 BOM is
+// removed, UTF-16 (detected by its BOM) is converted. Other input is
+// returned unchanged.
+func DecodeBOM(data []byte) ([]byte, error) { return decodeBOM(data) }
+
+// HasUTF16BOM reports whether data starts with a UTF-16 byte order mark.
+func HasUTF16BOM(data []byte) bool {
+	return bytes.HasPrefix(data, []byte{0xFF, 0xFE}) || bytes.HasPrefix(data, []byte{0xFE, 0xFF})
 }
 
 // decodeBOM removes a UTF-8 byte order mark and converts UTF-16 (detected by

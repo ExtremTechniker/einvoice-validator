@@ -44,6 +44,12 @@ func ParseDecimal(s string) (Decimal, bool) {
 		s = s[1:]
 	}
 	intPart, frac, _ := strings.Cut(s, ".")
+	// trailing fraction zeros do not change the value; dropping them here
+	// keeps norm from removing them one division at a time
+	frac = strings.TrimRight(frac, "0")
+	if intPart == "" && frac == "" {
+		intPart = "0"
+	}
 	u, ok := new(big.Int).SetString(intPart+frac, 10)
 	if !ok {
 		return Decimal{}, false
@@ -72,6 +78,18 @@ func (d Decimal) norm() Decimal {
 	}
 	u := new(big.Int).Set(d.u)
 	scale := d.scale
+	if scale > 64 {
+		// many digits: count the trailing zeros once and divide them all
+		// away in one step instead of one QuoRem per digit
+		digits := u.Text(10)
+		k := int32(len(digits) - len(strings.TrimRight(digits, "0")))
+		k = min(k, scale)
+		if k > 0 {
+			u.Quo(u, pow10(k))
+			scale -= k
+		}
+		return Decimal{u: u, scale: scale}
+	}
 	r := new(big.Int)
 	for scale > 0 {
 		q, m := new(big.Int).QuoRem(u, bigTen, r)

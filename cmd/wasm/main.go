@@ -48,8 +48,9 @@ func main() {
 				return v.String()
 			}
 		}
-		promise := global.Get("Promise")
-		return promise.New(js.FuncOf(func(_ js.Value, pa []js.Value) any {
+		// The executor runs synchronously inside the Promise constructor,
+		// so it can be released as soon as the promise exists.
+		executor := js.FuncOf(func(_ js.Value, pa []js.Value) any {
 			resolve, reject := pa[0], pa[1]
 			go func() {
 				out, err := validate(eng, data, name, get)
@@ -60,7 +61,9 @@ func main() {
 				resolve.Invoke(js.ValueOf(out))
 			}()
 			return nil
-		}))
+		})
+		defer executor.Release()
+		return global.Get("Promise").New(executor)
 	}))
 	global.Call("dispatchEvent", global.Get("Event").New("einvoice-ready"))
 	select {}

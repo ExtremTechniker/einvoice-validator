@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/ExtremTechniker/einvoice-validator/internal/xmltree"
+
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
@@ -46,9 +48,25 @@ type Source struct {
 
 // Prepare returns the invoice XML contained in data.
 func Prepare(ctx context.Context, data []byte) ([]byte, Source, error) {
-	trimmed := bytes.TrimLeft(data, "\xef\xbb\xbf \t\r\n")
+	// UTF-16 XML (with byte order mark) is converted by the XML parser; only
+	// the profile detection needs it as UTF-8 here.
+	text := data
+	if xmltree.HasUTF16BOM(data) {
+		if utf8, err := xmltree.DecodeBOM(data); err == nil {
+			text = utf8
+		}
+	}
+	trimmed := bytes.TrimLeft(text, "\xef\xbb\xbf \t\r\n")
 	if len(trimmed) == 0 {
 		return nil, Source{}, ErrEmpty
+	}
+
+	// XML first: an XML document may mention "%PDF-" (a comment, a note),
+	// a PDF never starts with '<'.
+	if trimmed[0] == '<' {
+		src := describe(trimmed)
+		src.Type = "xml"
+		return data, src, nil
 	}
 
 	// The PDF spec allows junk before the header within the first 1024 bytes.
@@ -62,13 +80,7 @@ func Prepare(ctx context.Context, data []byte) ([]byte, Source, error) {
 		src.Attachment = name
 		return doc, src, nil
 	}
-
-	if trimmed[0] != '<' {
-		return nil, Source{}, ErrUnsupported
-	}
-	src := describe(data)
-	src.Type = "xml"
-	return data, src, nil
+	return nil, Source{}, ErrUnsupported
 }
 
 func extractFromPDF(ctx context.Context, data []byte) ([]byte, string, error) {
@@ -87,39 +99,55 @@ func extractFromPDF(ctx context.Context, data []byte) ([]byte, string, error) {
 		return nil, "", fmt.Errorf("read PDF attachments: %w", err)
 	}
 
+	// Rank by file name first and decode one attachment at a time, best
+	// rank first: the first readable invoice is the answer, so at most one
+	// decoded attachment is held, and an unreadable extra .xml file (a time
+	// sheet, a broken stream) does not hide the invoice.
 	type candidate struct {
-		name string
-		data []byte
+		embedded
 		rank int
 	}
 	var candidates []candidate
 	for _, a := range attachments {
-		name := a.name
-		base := strings.ToLower(path.Base(strings.ReplaceAll(name, `\`, "/")))
+		base := strings.ToLower(path.Base(strings.ReplaceAll(a.name, `\`, "/")))
 		if !strings.HasSuffix(base, ".xml") {
 			continue
 		}
-		content, err := a.load()
-		if err != nil {
-			return nil, "", fmt.Errorf("read attachment %q: %w", name, err)
-		}
-
 		rank := slices.Index(knownAttachmentNames, base)
 		if rank < 0 {
-			// Unknown file name: only take it if it really is an invoice.
-			if describe(content).Syntax == "" {
-				continue
-			}
 			rank = len(knownAttachmentNames)
 		}
-		candidates = append(candidates, candidate{name: name, data: content, rank: rank})
+		candidates = append(candidates, candidate{embedded: a, rank: rank})
 	}
+	slices.SortStableFunc(candidates, func(a, b candidate) int { return a.rank - b.rank })
 
-	if len(candidates) == 0 {
-		return nil, "", ErrNoXML
+	var firstErr error
+	decoded := 0
+	for i, c := range candidates {
+		if i == maxCandidates || decoded > maxDecodedTotal {
+			break
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, "", err
+		}
+		content, err := c.load()
+		if err != nil {
+			if firstErr == nil {
+				firstErr = fmt.Errorf("attachment %q: %w", c.name, err)
+			}
+			continue
+		}
+		decoded += len(content)
+		// Unknown file name: only take it if it really is an invoice.
+		if c.rank == len(knownAttachmentNames) && describe(content).Syntax == "" {
+			continue
+		}
+		return content, c.name, nil
 	}
-	best := slices.MinFunc(candidates, func(a, b candidate) int { return a.rank - b.rank })
-	return best.data, best.name, nil
+	if firstErr != nil {
+		return nil, "", fmt.Errorf("%w (%v)", ErrNoXML, firstErr)
+	}
+	return nil, "", ErrNoXML
 }
 
 // describe reads just enough of the XML to identify syntax and profile.
@@ -209,8 +237,16 @@ func profileOf(guideline string) string {
 	return ""
 }
 
-// maxAttachment caps the decoded size of an embedded file.
-const maxAttachment = 50 << 20
+// maxAttachment caps the decoded size of an embedded file (a variable for tests).
+var maxAttachment int64 = 50 << 20
+
+// maxCandidates and maxDecodedTotal bound the work one PDF can cause: at
+// most this many .xml attachments are decoded, and none after this many
+// decoded bytes in total.
+const (
+	maxCandidates   = 16
+	maxDecodedTotal = 100 << 20
+)
 
 type embedded struct {
 	name string

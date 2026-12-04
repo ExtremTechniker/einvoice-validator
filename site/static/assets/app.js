@@ -122,7 +122,11 @@ if (drop) {
     return new Promise((resolve) => {
       pending.set(id, resolve);
       worker.postMessage({ type: "validate", id, bytes: copy, name, options: options() }, [copy]);
-    }).then((r) => show(r, name));
+    }).then((r) => {
+      // Validations can finish out of order (a large PDF, then a small XML):
+      // only the most recent one may replace what is on screen.
+      if (id === seq) show(r, name);
+    });
   }
 
   function download(el, content, type, filename) {

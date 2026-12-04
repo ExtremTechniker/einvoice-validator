@@ -221,12 +221,15 @@ func check(args []string) (int, error) {
 	code := 0
 	var lines []report.Line
 	for _, file := range files {
-		data, err := os.ReadFile(file)
-		if err != nil {
-			return 0, err
-		}
 		start := time.Now()
-		doc, src, err := invoice.Prepare(context.Background(), data)
+		// An unreadable file is reported like an unusable document (exit
+		// code 2) and does not stop the other files or the JUnit report.
+		var doc []byte
+		var src invoice.Source
+		data, err := os.ReadFile(file)
+		if err == nil {
+			doc, src, err = invoice.Prepare(context.Background(), data)
+		}
 		if err != nil {
 			code = max(code, 2)
 			switch *format {
