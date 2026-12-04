@@ -125,11 +125,13 @@ einvoice-validator healthcheck   # Exit 0, wenn der Dienst auf $LISTEN bereit is
 
 Zu jedem Release liegen fertige Binaries unter
 [Releases](https://github.com/ExtremTechniker/einvoice-validator/releases): Linux, macOS und
-Windows, jeweils amd64 und arm64, mit `SHA256SUMS`. Ein Binary, Regelwerke eingebettet, keine
-weiteren Abhängigkeiten:
+Windows, jeweils amd64 und arm64, mit `SHA256SUMS` und einer `.sha256`-Datei je Binary. Ein
+Binary, Regelwerke eingebettet, keine weiteren Abhängigkeiten. Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 ```sh
 curl -LO https://github.com/ExtremTechniker/einvoice-validator/releases/latest/download/einvoice-validator-linux-amd64
+curl -LO https://github.com/ExtremTechniker/einvoice-validator/releases/latest/download/einvoice-validator-linux-amd64.sha256
+sha256sum -c einvoice-validator-linux-amd64.sha256
 chmod +x einvoice-validator-linux-amd64
 ./einvoice-validator-linux-amd64 check -report clerk rechnung.pdf
 ```
@@ -189,7 +191,9 @@ gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/ar
 `helm lint --strict` und kubeconform geprüft (Standardwerte und `ci/*-values.yaml`) und bei
 einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht. Zum
 Tag erstellt der Job `release` außerdem das GitHub-Release mit den Binaries für Linux, macOS und
-Windows (amd64, arm64) und `SHA256SUMS`.
+Windows (amd64, arm64), `SHA256SUMS` und `.sha256` je Binary; die Release-Notes sind der Abschnitt
+der Version aus [CHANGELOG.md](CHANGELOG.md) (`tools/release-notes.sh`). Fehlt er, scheitert
+schon der Test-Job des Tags, bevor Image und Chart veröffentlicht werden.
 
 | Variable | Default | |
 |---|---|---|

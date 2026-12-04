@@ -35,6 +35,12 @@ jobs:
             echo "::error::not gofmt-formatted:"; echo "$unformatted"; exit 1
           fi
 
+      # A release tag needs its CHANGELOG.md section (release notes); checked
+      # here, before any image or chart is published.
+      - name: Changelog entry for the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: sh tools/release-notes.sh "$GITHUB_REF_NAME"
+
       - name: go vet
         run: go vet ./...
 
@@ -204,8 +210,13 @@ jobs:
               go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$out" ./cmd/einvoice-validator
           done
           cp LICENSE NOTICE THIRD_PARTY_LICENSES dist/
-          (cd dist && sha256sum einvoice-validator-* > SHA256SUMS)
-          cat dist/SHA256SUMS
+          # SHA256SUMS for all binaries, and one .sha256 per binary
+          # (sha256sum -c einvoice-validator-linux-amd64.sha256)
+          cd dist
+          sha256sum einvoice-validator-* > SHA256SUMS
+          for f in einvoice-validator-*; do sha256sum "$f" > "$f.sha256"; done
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
 
       - name: Smoke test (linux/amd64)
         run: |
@@ -217,13 +228,15 @@ jobs:
             echo "::error::broken.xml was accepted"; exit 1
           fi
 
-      - name: Create release
+      - name: Create release (notes from CHANGELOG.md)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
+          sh tools/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --notes-file release-notes.md --title "$GITHUB_REF_NAME"
           fi
