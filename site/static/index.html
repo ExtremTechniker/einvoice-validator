@@ -47,10 +47,10 @@
       "name": "einvoice-validator",
       "alternateName": "rechnungsprüfer.eu",
       "url": "https://xn--rechnungsprfer-qsb.eu/",
-      "description": "Open-Source-Validator für elektronische Rechnungen (ZUGFeRD 2.x / Factur-X, XRechnung 3.0, EN 16931 in UBL und CII). Prüft mit den offiziellen Regelwerken von FeRD und KoSIT und liefert dasselbe Ergebnis wie der KoSIT-Validator. Läuft im Browser (WebAssembly), als HTTP-Service (Docker) und als Kommandozeilenprogramm.",
+      "description": "Open-Source-Validator für elektronische Rechnungen (ZUGFeRD 2.x / Factur-X, XRechnung 3.0, EN 16931 in UBL und CII). Prüft mit den offiziellen Regelwerken von FeRD und KoSIT und liefert dasselbe Ergebnis wie der KoSIT-Validator. Läuft im Browser (WebAssembly), als HTTP-Service (Docker, Docker Compose, Kubernetes mit Helm-Chart) und als Kommandozeilenprogramm.",
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "E-Rechnung-Validierung",
-      "operatingSystem": "Web-Browser, Linux, macOS, Windows, Android, iOS, Docker",
+      "operatingSystem": "Web-Browser, Linux, macOS, Windows, Android, iOS, Docker, Kubernetes",
       "softwareVersion": "__VERSION__",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isAccessibleForFree": true,
@@ -81,7 +81,7 @@
         { "@type": "Question", "name": "Ab wann ist die E-Rechnung in Deutschland Pflicht?", "acceptedAnswer": { "@type": "Answer", "text": "Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papier- und PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein." } },
         { "@type": "Question", "name": "Kann ich den Validator als App installieren?", "acceptedAnswer": { "@type": "Answer", "text": "Ja. In Chrome, Edge und anderen Chromium-Browsern sowie auf Android erscheint „Als App installieren“; auf iPhone und iPad über Teilen → „Zum Home-Bildschirm“. Die installierte App prüft auch ohne Internetverbindung und öffnet PDF- und XML-Dateien direkt. Dafür speichert sie Seite und Prüfprogramm im Browser. Ihre Rechnungen werden auch dann nicht gespeichert oder übertragen." } },
         { "@type": "Question", "name": "Was kostet der Validator?", "acceptedAnswer": { "@type": "Answer", "text": "Nichts. Der Validator ist Open Source unter der Apache-Lizenz 2.0 und darf auch kommerziell genutzt und in eigene Software eingebaut werden." } },
-        { "@type": "Question", "name": "Wie baue ich die Prüfung in meine Software ein?", "acceptedAnswer": { "@type": "Answer", "text": "Als Docker-Container mit HTTP-API (POST /api/v1/validate, Antwort als JSON, HTML, KoSIT-XML, Text oder JUnit), als Kommandozeilenprogramm mit Exit-Code für Skripte und CI oder als WebAssembly-Modul im Browser." } }
+        { "@type": "Question", "name": "Wie baue ich die Prüfung in meine Software ein?", "acceptedAnswer": { "@type": "Answer", "text": "Als Docker-Container mit HTTP-API (POST /api/v1/validate, Antwort als JSON, HTML, KoSIT-XML, Text oder JUnit), mit Docker Compose oder per Helm-Chart in Kubernetes, als Kommandozeilenprogramm mit Exit-Code für Skripte und CI oder als WebAssembly-Modul im Browser." } }
       ]
     }
   ]
@@ -340,6 +340,8 @@
       <div class="mt-10" data-tabs>
         <div role="tablist" aria-label="Integrationsart" class="inline-flex flex-wrap gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/70">
           <button role="tab" class="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="true">Docker &amp; HTTP-API</button>
+          <button role="tab" class="tab" id="tab-compose" aria-controls="panel-compose" aria-selected="false" tabindex="-1">Docker Compose</button>
+          <button role="tab" class="tab" id="tab-helm" aria-controls="panel-helm" aria-selected="false" tabindex="-1">Kubernetes (Helm)</button>
           <button role="tab" class="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">Kommandozeile</button>
           <button role="tab" class="tab" id="tab-ci" aria-controls="panel-ci" aria-selected="false" tabindex="-1">CI / GitHub Actions</button>
           <button role="tab" class="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" tabindex="-1">API-Referenz</button>
@@ -348,7 +350,7 @@
         <div role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" class="mt-6 grid gap-6 lg:grid-cols-2">
           <div>
             <h3 class="font-semibold">Als Service im eigenen Netz</h3>
-            <p class="mt-2 text-sm leading-relaxed">Das Image enthält nur das Programm und die Regelwerke (distroless, ohne Shell, läuft als Nicht-root-Benutzer, amd64 und arm64). Es ist in etwa einer Sekunde bereit und braucht keine Konfiguration.</p>
+            <p class="mt-2 text-sm leading-relaxed">Das Image enthält nur das Programm und die Regelwerke (distroless, ohne Shell, läuft als Nicht-root-Benutzer, amd64 und arm64). Es ist in rund zwei Sekunden bereit und braucht keine Konfiguration.</p>
             <p class="mt-3 text-sm leading-relaxed">Ideal für Rechnungseingang, ERP-Anbindung oder einen Prüfschritt vor dem Versand. Mit <code class="font-mono text-[13px]">Accept: text/html</code> bekommen Sie direkt den lesbaren Bericht.</p>
           </div>
 <pre class="code"><code><span class="c"># starten</span>
@@ -364,6 +366,51 @@ curl -F file=@rechnung.xml \
   -o bericht.html</code></pre>
         </div>
 
+        <div role="tabpanel" id="panel-compose" aria-labelledby="tab-compose" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">Dauerhaft auf einem Server</h3>
+            <p class="mt-2 text-sm leading-relaxed">Das <a class="text-brand-600 underline underline-offset-2 dark:text-brand-300" rel="noopener" href="https://github.com/ExtremTechniker/einvoice-validator/blob/main/examples/docker-compose/compose.yml">Compose-Beispiel</a> startet den Dienst mit Healthcheck, schreibgeschütztem Dateisystem, ohne Linux-Capabilities und mit Speicherlimit. Rund 300&nbsp;MB Arbeitsspeicher reichen für den Betrieb.</p>
+            <p class="mt-3 text-sm leading-relaxed">Dazu gehört ein Dienst <code class="font-mono text-[13px]">check</code>, der alle Rechnungen eines Eingangsordners prüft, ohne Netzwerkzugriff.</p>
+          </div>
+<pre class="code"><code><span class="c"># compose.yml (Auszug)</span>
+services:
+  validator:
+    image: ghcr.io/extremtechniker/einvoice-validator:1.0
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "/einvoice-validator", "healthcheck"]
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 1g
+
+<span class="c"># starten, Eingangsordner prüfen</span>
+docker compose up -d
+docker compose run --rm check</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-helm" aria-labelledby="tab-helm" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">Im Kubernetes-Cluster</h3>
+            <p class="mt-2 text-sm leading-relaxed">Das <a class="text-brand-600 underline underline-offset-2 dark:text-brand-300" rel="noopener" href="https://github.com/ExtremTechniker/einvoice-validator/tree/main/charts/einvoice-validator">Helm-Chart</a> liegt als OCI-Artefakt in der GitHub Container Registry, mit derselben Version wie das Image. Es bringt Probes, PodDisruptionBudget und einen restriktiven Security-Context mit; Ingress, Gateway-API-Route und Autoscaling lassen sich zuschalten.</p>
+            <p class="mt-3 text-sm leading-relaxed">Eigene KoSIT-Konfigurationen, etwa eine neuere XRechnung-Version, binden Sie als Volume ein, ohne ein eigenes Image zu bauen.</p>
+          </div>
+<pre class="code"><code><span class="c"># installieren (neueste Version)</span>
+helm install einvoice-validator \
+  oci://ghcr.io/extremtechniker/charts/einvoice-validator
+
+<span class="c"># mit Ingress</span>
+helm upgrade --install einvoice-validator \
+  oci://ghcr.io/extremtechniker/charts/einvoice-validator \
+  --set ingress.enabled=true \
+  --set ingress.hosts[0].host=rechnungen.example.com \
+  --set ingress.hosts[0].paths[0].path=/ \
+  --set ingress.hosts[0].paths[0].pathType=Prefix
+
+<span class="c"># Funktionstest im Cluster</span>
+helm test einvoice-validator</code></pre>
+        </div>
+
         <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
           <div>
             <h3 class="font-semibold">Für Skripte und Stapelverarbeitung</h3>
@@ -376,8 +423,8 @@ go install github.com/ExtremTechniker/einvoice-validator/cmd/einvoice-validator@
 <span class="c"># prüfen, Bericht für die Sachbearbeitung</span>
 einvoice-validator check -report clerk rechnung.pdf
 
-<span class="c"># viele Dateien, eine Zeile JSON je Datei</span>
-einvoice-validator check -f jsonl -min-level error eingang/*.xml
+<span class="c"># ganzer Ordner, eine Zeile JSON je Datei</span>
+einvoice-validator check -f jsonl -min-level error eingang/
 
 <span class="c"># eingebettete XML aus der PDF holen</span>
 einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
@@ -395,9 +442,9 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
 
 - name: Rechnungen prüfen
   run: |
-    docker run --rm -v "$PWD:/data:ro" -w /data \
+    docker run --rm -v "$PWD/out:/data:ro" \
       ghcr.io/extremtechniker/einvoice-validator \
-      check -f junit out/*.xml out/*.pdf &gt; einvoice-junit.xml</code></pre>
+      check -f junit /data &gt; einvoice-junit.xml   <span class="c"># alle .xml/.pdf</span></code></pre>
         </div>
 
         <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" class="mt-6" hidden>
@@ -470,7 +517,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie baue ich die Prüfung in meine Software ein?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Als Docker-Container mit HTTP-API (POST /api/v1/validate, Antwort als JSON, HTML, KoSIT-XML, Text oder JUnit), als Kommandozeilenprogramm mit Exit-Code für Skripte und CI oder als WebAssembly-Modul im Browser.</p>
+          <p class="mt-3 text-sm leading-relaxed">Als Docker-Container mit HTTP-API (POST /api/v1/validate, Antwort als JSON, HTML, KoSIT-XML, Text oder JUnit), mit Docker Compose oder per Helm-Chart in Kubernetes, als Kommandozeilenprogramm mit Exit-Code für Skripte und CI oder als WebAssembly-Modul im Browser.</p>
         </details>
       </div>
     </div>

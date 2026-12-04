@@ -18,7 +18,9 @@ Website: https://rechnungsprüfer.eu/ (Punycode: https://xn--rechnungsprfer-qsb.
 
 - HTTP-API: `docker run -p 8080:8080 ghcr.io/extremtechniker/einvoice-validator`, dann `POST /api/v1/validate` mit PDF oder XML als Body oder Multipart-Feld `file`. Parameter: `format` (json, html, xml = KoSIT-Bericht, text, jsonl, junit), `report` (full, short, clerk = Bericht für die Sachbearbeitung, kosit), `min_level`, `location=false`, `max_messages`.
 - Kommandozeile: `einvoice-validator check [-f text|json|jsonl|xml|html|junit] [-report full|short|clerk|kosit] DATEI…`; Exit-Code 0 = alle angenommen, 1 = mindestens eine abgelehnt, 2 = nicht lesbar. `einvoice-validator extract rechnung.pdf` gibt die eingebettete XML aus.
-- CI: JUnit-Ausgabe, eine Rechnung je Testfall.
+- Docker Compose: Beispiel mit Healthcheck (`/einvoice-validator healthcheck`, das Image hat keine Shell) und gehärteten Einstellungen: https://github.com/ExtremTechniker/einvoice-validator/blob/main/examples/docker-compose/compose.yml
+- Kubernetes: Helm-Chart als OCI-Artefakt, `helm install einvoice-validator oci://ghcr.io/extremtechniker/charts/einvoice-validator` (Chart-Version = Image-Version; Ingress, Gateway-API-HTTPRoute, HPA, eigene KoSIT-Konfigurationen als Volumes).
+- CI: JUnit-Ausgabe, eine Rechnung je Testfall. Ordner als Argument prüfen alle .xml/.pdf darin.
 
 ## Links
 
