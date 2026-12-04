@@ -1,0 +1,20 @@
+image:
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 20m
+  hosts:
+    - host: validator.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: validator-tls
+      hosts: [validator.example.com]
+autoscaling:
+  enabled: true
+  targetMemoryUtilizationPercentage: 80
+podDisruptionBudget:
+  minAvailable: 1

@@ -110,13 +110,15 @@ Filter ändern nie das Urteil und die Zähler (`errors`, `warnings`), nur was an
 ## Betrieb
 
 ```sh
-docker compose up --build      # http://localhost:6081
+docker compose up --build      # aus dem Quellcode, http://localhost:6081
 
 einvoice-validator check rechnung.pdf             # Textbericht, Exit 0/1/2
+einvoice-validator check eingang/                 # alle .xml/.pdf im Ordner
 einvoice-validator check -report clerk -f html rechnung.pdf > bericht.html
 einvoice-validator check -f junit eingang/*.xml > junit.xml   # CI
 einvoice-validator extract rechnung.pdf > rechnung.xml   # eingebettetes XML, Profil auf stderr
 einvoice-validator version
+einvoice-validator healthcheck   # Exit 0, wenn der Dienst auf $LISTEN bereit ist (Container-Healthcheck)
 ```
 
 ### Docker
@@ -131,12 +133,38 @@ docker run --rm -p 8080:8080 ghcr.io/extremtechniker/einvoice-validator
 # CLI: Dateien per Volume hineingeben, Exit-Code 0/1/2 wie lokal
 docker run --rm -v "$PWD:/data:ro" ghcr.io/extremtechniker/einvoice-validator \
   check -report clerk /data/rechnung.pdf
-cd eingang && docker run --rm -v "$PWD:/data:ro" -w /data ghcr.io/extremtechniker/einvoice-validator \
-  check -f junit *.xml > junit.xml   # relative Namen: die Shell expandiert sie im Ordner, -w /data findet sie
+docker run --rm -v "$PWD/eingang:/data:ro" ghcr.io/extremtechniker/einvoice-validator \
+  check -f junit /data > junit.xml   # Ordner: alle .xml/.pdf darin (im Container expandiert kein Glob)
 ```
 
-Das Image ist distroless (keine Shell) und läuft als UID 65532; eingebundene Dateien müssen für
-alle lesbar sein.
+Das Image ist distroless (keine Shell, kein curl) und läuft als UID 65532; eingebundene Dateien
+müssen für alle lesbar sein. Für Healthchecks prüft sich das Binary selbst:
+`/einvoice-validator healthcheck`.
+
+### Docker Compose
+
+[`examples/docker-compose/compose.yml`](examples/docker-compose/compose.yml): der Dienst aus dem
+fertigen Image mit Healthcheck, schreibgeschützt, ohne Capabilities und mit Speicherlimit; dazu
+ein Dienst `check` für die CLI auf einen Eingangsordner.
+
+```sh
+cd examples/docker-compose
+docker compose up -d                 # http://localhost:8080
+docker compose run --rm check        # prüft alle .xml/.pdf in ./eingang, Exit 0/1/2
+```
+
+### Kubernetes (Helm)
+
+Das Chart [`charts/einvoice-validator`](charts/einvoice-validator) liegt zu jedem Release als
+OCI-Artefakt in GHCR, mit derselben Version wie das Image:
+
+```sh
+helm install einvoice-validator oci://ghcr.io/extremtechniker/charts/einvoice-validator --version X.Y.Z
+```
+
+Deployment mit Startup-/Readiness-/Liveness-Probes, PodDisruptionBudget, optional Ingress oder
+Gateway-API-HTTPRoute, HPA und eigenen KoSIT-Konfigurationen als Volumes; restriktiver
+Security-Context. Werte: [Chart-README](charts/einvoice-validator/README.md).
 
 ### CI
 
@@ -144,7 +172,9 @@ alle lesbar sein.
 gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/arm64 gebaut
 (Cross-Compiling ohne Emulation) und — außer bei Pull Requests — nach GHCR gepusht: `main` →
 `main`, `latest`, `sha-…`; Tag `v1.2.3` → `1.2.3`, `1.2`. Die Version steht im Binary
-(`einvoice-validator version`) und im Log beim Start.
+(`einvoice-validator version`) und im Log beim Start. Das Helm-Chart wird bei jedem Lauf mit
+`helm lint --strict` und kubeconform geprüft (Standardwerte und `ci/*-values.yaml`) und bei
+einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht.
 
 | Variable | Default | |
 |---|---|---|

@@ -1,0 +1,59 @@
+# Beispiel: einvoice-validator als Dienst mit Docker Compose.
+#
+#   docker compose up -d
+#   open http://localhost:8080/
+#   curl --data-binary @rechnung.pdf 'http://localhost:8080/api/v1/validate?report=short'
+#
+# Für den Betrieb eine feste Version statt latest eintragen (z. B. :1.0.0).
+
+services:
+  validator:
+    image: ghcr.io/extremtechniker/einvoice-validator:latest
+    # Ohne Argumente läuft der Dienst (serve); die CLI siehe Dienst "check" unten.
+    command: ["serve"]
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      LISTEN: ":8080"
+      MAX_BODY_MB: "20"     # max. Uploadgröße in MiB
+      LOG_FORMAT: json      # oder text
+      # Eigene KoSIT-Konfigurationen statt der eingebauten Regeln
+      # (Volume ./rules unten einkommentieren; ':' trennt, die erste hat Vorrang):
+      # RULES_DIR: /rules/xrechnung-3.0.3:/rules/zugferd-2.5.2
+      # Andere Report-XSL statt der der Konfiguration:
+      # REPORT_XSL: /rules/report/report.xsl
+    # volumes:
+    #   - ./rules:/rules:ro
+    # Das Image ist distroless (keine Shell, kein curl): das Binary prüft sich selbst.
+    healthcheck:
+      test: ["CMD", "/einvoice-validator", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    # Härtung: nichts schreibbar, keine Capabilities, kein Root (UID 65532).
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Etwa 280 MiB nach dem Laden der Regeln, mehr je laufender Prüfung.
+    mem_limit: 1g
+    stop_grace_period: 35s   # laufende Prüfungen dürfen bis zu 30 s zu Ende laufen
+
+  # CLI im selben Setup: Dateien aus ./eingang prüfen, Exit-Code 0/1/2.
+  #   docker compose run --rm check                          # alle .xml/.pdf in ./eingang
+  # Eigene Argumente ersetzen den ganzen command, also den Pfad mit angeben:
+  #   docker compose run --rm -T check -f junit /data > junit.xml
+  #   docker compose run --rm check -report short /data/rechnung.pdf
+  check:
+    image: ghcr.io/extremtechniker/einvoice-validator:latest
+    profiles: [cli]
+    entrypoint: ["/einvoice-validator", "check"]
+    command: ["-report", "clerk", "/data"]
+    working_dir: /data
+    volumes:
+      - ./eingang:/data:ro
+    read_only: true
+    cap_drop: [ALL]
+    network_mode: none

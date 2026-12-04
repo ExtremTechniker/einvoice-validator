@@ -1,0 +1,28 @@
+config:
+  logFormat: text
+  reportXSL: /extra/report.xsl
+customRules:
+  - name: xrechnung-3.0.3
+    volume:
+      image:
+        reference: registry.example.com/rules/xrechnung:3.0.3
+        pullPolicy: IfNotPresent
+  - name: zugferd-2.5.2
+    volume:
+      persistentVolumeClaim:
+        claimName: zugferd-rules
+        readOnly: true
+extraVolumes:
+  - name: extra
+    configMap:
+      name: report-xsl
+extraVolumeMounts:
+  - name: extra
+    mountPath: /extra
+    readOnly: true
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: gateway
+      namespace: gateway-system
+  hostnames: [validator.example.com]

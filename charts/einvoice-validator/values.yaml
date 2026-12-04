@@ -1,0 +1,147 @@
+# Default values for einvoice-validator.
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/extremtechniker/einvoice-validator
+  # Defaults to the chart's appVersion.
+  tag: ""
+  # Takes precedence over tag, e.g. sha256:…
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Configuration of the service (environment variables of the binary).
+config:
+  # Max. upload size in MiB.
+  maxBodyMB: 20
+  # json or text
+  logFormat: json
+  # KoSIT report stylesheet replacing the configuration's (path in the container,
+  # e.g. from extraVolumes). Empty: the configuration's own.
+  reportXSL: ""
+
+# Own KoSIT configurations instead of the built-in rules (ZUGFeRD 2.5.2 /
+# Factur-X 1.09.2 and XRechnung 3.0.2). Each entry is mounted read-only at
+# /rules/<name>; the order is the precedence (first match wins). The
+# configuration must come as a volume, e.g. an OCI image volume
+# (Kubernetes ≥ 1.33), a PVC or an emptyDir filled by an init container.
+#   customRules:
+#     - name: xrechnung-3.0.3
+#       volume:
+#         image:
+#           reference: registry.example.com/rules/xrechnung:3.0.3
+#           pullPolicy: IfNotPresent
+customRules: []
+# Scenario file inside each configuration.
+rulesScenarios: scenarios.xml
+
+# Additional environment variables.
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+    # nginx.ingress.kubernetes.io/proxy-body-size: 20m
+  hosts:
+    - host: einvoice-validator.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: einvoice-validator-tls
+  #    hosts:
+  #      - einvoice-validator.example.com
+
+# Gateway API HTTPRoute (instead of or in addition to the Ingress).
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs: []
+  #  - name: gateway
+  #    namespace: gateway-system
+  hostnames: []
+  #  - einvoice-validator.example.com
+
+# About 280 MiB after loading the rules; each running validation needs more,
+# depending on the invoice size.
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 1Gi
+
+# Loading the rules takes about 2 s (longer on small CPUs).
+startupProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  periodSeconds: 2
+  failureThreshold: 30
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 20
+  timeoutSeconds: 5
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+
+# Running validations get this long to finish on shutdown (the service waits up to 30 s).
+terminationGracePeriodSeconds: 35
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 75
+  # targetMemoryUtilizationPercentage: 80
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+priorityClassName: ""

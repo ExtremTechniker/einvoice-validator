@@ -1,0 +1,25 @@
+einvoice-validator {{ include "einvoice-validator.tag" . }} is being deployed.
+
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}/
+{{- end }}
+{{- else if .Values.httpRoute.enabled }}
+{{- range .Values.httpRoute.hostnames }}
+  https://{{ . }}/
+{{- end }}
+{{- else }}
+Locally:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "einvoice-validator.fullname" . }} 8080:{{ .Values.service.port }}
+  open http://localhost:8080/
+{{- end }}
+
+API:
+  curl --data-binary @rechnung.pdf 'http://<host>/api/v1/validate?report=short'
+
+In the cluster: http://{{ include "einvoice-validator.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/
+{{- if .Values.ingress.enabled }}
+
+Uploads up to {{ .Values.config.maxBodyMB }} MiB: raise the body limit of the ingress controller accordingly
+(ingress-nginx: nginx.ingress.kubernetes.io/proxy-body-size: {{ .Values.config.maxBodyMB }}m).
+{{- end }}

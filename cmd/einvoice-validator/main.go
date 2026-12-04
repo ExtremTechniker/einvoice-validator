@@ -3,8 +3,9 @@
 // against KoSIT scenario configurations, like the KoSIT validator, in pure Go.
 //
 //	einvoice-validator [serve]                 run the HTTP service (default)
-//	einvoice-validator check [-f fmt] FILE...  validate files, exit 1 if one is not accepted
+//	einvoice-validator check [-f fmt] FILE|DIR...  validate files, exit 1 if one is not accepted
 //	einvoice-validator extract FILE            print the invoice XML embedded in a PDF
+//	einvoice-validator healthcheck             exit 0 if the local service is ready
 package main
 
 import (
@@ -14,6 +15,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -36,7 +38,8 @@ var version = "dev"
 
 const usage = `einvoice-validator [serve]                 run the HTTP service (default)
 einvoice-validator version                print the version
-einvoice-validator check [flags] FILE...  validate PDF/XML files; exit code 0 = all accepted,
+einvoice-validator check [flags] FILE|DIR...  validate PDF/XML files (a directory: its .xml
+                                          and .pdf files); exit code 0 = all accepted,
                                           1 = at least one rejected, 2 = unreadable input
     -f text|json|jsonl|xml|html|junit     output format (default text); jsonl = one line per
                                           file, junit = one test case per file (for CI)
@@ -49,6 +52,8 @@ einvoice-validator check [flags] FILE...  validate PDF/XML files; exit code 0 = 
     -report-xsl FILE                      KoSIT report stylesheet to use instead of the
                                           configuration's (decides accept/reject like KoSIT)
 einvoice-validator extract FILE            print the invoice XML embedded in a ZUGFeRD PDF
+einvoice-validator healthcheck             exit 0 if the service on $LISTEN is ready (for
+                                          container health checks: the image has no shell)
 
 Environment:
   LISTEN            listen address (serve)                 (:8080)
@@ -84,6 +89,8 @@ func main() {
 			break
 		}
 		err = extract(args[0])
+	case "healthcheck":
+		err = healthcheck()
 	case "version", "--version":
 		fmt.Println(version)
 	case "-h", "--help", "help":
@@ -193,7 +200,7 @@ func check(args []string) (int, error) {
 		return 0, err
 	}
 	if fl.NArg() == 0 {
-		return 0, errors.New("usage: einvoice-validator check [flags] FILE...")
+		return 0, errors.New("usage: einvoice-validator check [flags] FILE|DIR...")
 	}
 	if err := opts.Validate(); err != nil {
 		return 0, err
@@ -203,13 +210,17 @@ func check(args []string) (int, error) {
 	default:
 		return 0, fmt.Errorf("unknown format %q", *format)
 	}
+	files, err := expandArgs(fl.Args())
+	if err != nil {
+		return 0, err
+	}
 	eng, _, err := loadEngine(*reportXSL)
 	if err != nil {
 		return 0, err
 	}
 	code := 0
 	var lines []report.Line
-	for _, file := range fl.Args() {
+	for _, file := range files {
 		data, err := os.ReadFile(file)
 		if err != nil {
 			return 0, err
@@ -283,6 +294,60 @@ func extract(file string) error {
 	fmt.Fprintln(os.Stderr, string(info))
 	_, err = os.Stdout.Write(doc)
 	return err
+}
+
+// expandArgs replaces each directory argument with the .xml and .pdf files
+// directly inside it, sorted by name. Containers have no shell to expand globs,
+// so "check /data" is how a mounted folder is validated.
+func expandArgs(args []string) ([]string, error) {
+	var files []string
+	for _, arg := range args {
+		info, err := os.Stat(arg)
+		if err != nil || !info.IsDir() {
+			files = append(files, arg) // errors are reported when reading
+			continue
+		}
+		entries, err := os.ReadDir(arg)
+		if err != nil {
+			return nil, err
+		}
+		n := len(files)
+		for _, e := range entries {
+			switch strings.ToLower(filepath.Ext(e.Name())) {
+			case ".xml", ".pdf":
+				if e.Type().IsRegular() {
+					files = append(files, filepath.Join(arg, e.Name()))
+				}
+			}
+		}
+		if len(files) == n {
+			return nil, fmt.Errorf("%s: no .xml or .pdf files", arg)
+		}
+	}
+	return files, nil
+}
+
+// healthcheck asks the service on $LISTEN for /readyz. The image is distroless
+// (no shell, curl or wget), so container health checks run the binary itself.
+func healthcheck() error {
+	addr := env("LISTEN", ":8080")
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return fmt.Errorf("LISTEN %q: %w", addr, err)
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "localhost"
+	}
+	client := http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get("http://" + net.JoinHostPort(host, port) + "/readyz")
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("readyz: %s", resp.Status)
+	}
+	return nil
 }
 
 func newLogger() *slog.Logger {

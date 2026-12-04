@@ -1,0 +1,25 @@
+apiVersion: v2
+name: einvoice-validator
+description: >-
+  E-Rechnungen prüfen (ZUGFeRD/Factur-X, XRechnung, EN 16931) wie der
+  KoSIT-Validator – in reinem Go, ohne Java. HTTP-Dienst mit API und Weboberfläche.
+type: application
+# version and appVersion are set from the release tag by CI (helm package
+# --version/--app-version); these values are for local use.
+version: 0.0.0-dev
+appVersion: latest
+kubeVersion: ">=1.25.0-0"
+home: https://xn--rechnungsprfer-qsb.eu
+icon: https://xn--rechnungsprfer-qsb.eu/icons/icon-192.png
+sources:
+  - https://github.com/ExtremTechniker/einvoice-validator
+keywords:
+  - e-invoice
+  - e-rechnung
+  - zugferd
+  - factur-x
+  - xrechnung
+  - en16931
+  - kosit
+annotations:
+  artifacthub.io/license: Apache-2.0
