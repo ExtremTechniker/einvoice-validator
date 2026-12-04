@@ -281,17 +281,35 @@
   </section>
 
   <!-- Why -->
-  <section class="border-y border-slate-200 bg-slate-50 py-16 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="warum-title">
+  <section class="border-y border-slate-200 bg-slate-50 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="warum-title">
     <div class="container-page">
       <h2 id="warum-title" class="section-title">Eigenschaften</h2>
-      <ul class="mt-6 max-w-3xl list-disc space-y-2 pl-6 leading-relaxed">
-        <li>Ergebnis identisch mit dem KoSIT-Validator 1.6.3, abgeglichen an 219 Testrechnungen (FeRD-Beispiele, XRechnung-Testsuite, KoSIT-Testfälle).</li>
-        <li>Prüfung im Browser ohne Upload; als Docker-Service oder Programm auch im eigenen Netz.</li>
-        <li>Bericht für die Sachbearbeitung mit Feldnamen und BT-Nummern statt XPath.</li>
-        <li>Ein Programm ohne Java, die Regelwerke sind eingebaut.</li>
-        <li>Ausgabe als JSON, KoSIT-XML, HTML, Text oder JUnit.</li>
-        <li>Quelltext unter Apache-Lizenz 2.0, Regelwerke unverändert mit Herkunftsangabe.</li>
-      </ul>
+      <div class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <h3 class="font-semibold">Dasselbe Ergebnis wie der KoSIT-Validator</h3>
+          <p class="mt-2 text-sm leading-relaxed">Szenario, Schema, Schematron, Bericht und Annahmeempfehlung laufen wie im Referenzprogramm der KoSIT. Bei 219 von 219 Testdokumenten (FeRD-Beispiele, XRechnung-Testsuite, KoSIT-Testfälle) ist der Prüfbericht identisch.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">Ihre Rechnungen bleiben bei Ihnen</h3>
+          <p class="mt-2 text-sm leading-relaxed">Im Browser läuft die Prüfung als WebAssembly auf Ihrem Gerät. Als Service betreiben Sie ihn selbst in Ihrem Netz, ohne Cloud-Dienst und ohne Konto.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">Berichte, die man lesen kann</h3>
+          <p class="mt-2 text-sm leading-relaxed">Der Bericht für die Sachbearbeitung nennt statt XPath das betroffene Rechnungsfeld mit BT-Nummer (z.&nbsp;B. „BT-112 Invoice total amount with VAT“) und gibt Ergebnis und Handlungsempfehlung auf Deutsch.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">Ein Programm, keine Abhängigkeiten</h3>
+          <p class="mt-2 text-sm leading-relaxed">Geschrieben in reinem Go, Regelwerke eingebaut: ein statisches Programm oder ein Container von rund 25&nbsp;MB. Kein JVM-Start, keine Konfiguration.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">Für Automatisierung gebaut</h3>
+          <p class="mt-2 text-sm leading-relaxed">HTTP-API, Exit-Codes, JSON, JSON Lines und JUnit für CI-Pipelines. Eigene KoSIT-Berichts-XSL und eigene Szenario-Konfigurationen lassen sich einbinden.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">Offen und nachvollziehbar</h3>
+          <p class="mt-2 text-sm leading-relaxed">Quelltext unter Apache-Lizenz 2.0. Regelwerke unverändert aus den offiziellen Veröffentlichungen, mit Prüfsummen und Herkunftsangaben.</p>
+        </div>
+      </div>
     </div>
   </section>
 
