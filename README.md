@@ -121,6 +121,19 @@ einvoice-validator version
 einvoice-validator healthcheck   # Exit 0, wenn der Dienst auf $LISTEN bereit ist (Container-Healthcheck)
 ```
 
+### Binaries
+
+Zu jedem Release liegen fertige Binaries unter
+[Releases](https://github.com/ExtremTechniker/einvoice-validator/releases): Linux, macOS und
+Windows, jeweils amd64 und arm64, mit `SHA256SUMS`. Ein Binary, Regelwerke eingebettet, keine
+weiteren Abhängigkeiten:
+
+```sh
+curl -LO https://github.com/ExtremTechniker/einvoice-validator/releases/latest/download/einvoice-validator-linux-amd64
+chmod +x einvoice-validator-linux-amd64
+./einvoice-validator-linux-amd64 check -report clerk rechnung.pdf
+```
+
 ### Docker
 
 Das Image (`ghcr.io/extremtechniker/einvoice-validator`, linux/amd64 und linux/arm64) hat das
@@ -174,7 +187,9 @@ gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/ar
 `main`, `latest`, `sha-…`; Tag `v1.2.3` → `1.2.3`, `1.2`. Die Version steht im Binary
 (`einvoice-validator version`) und im Log beim Start. Das Helm-Chart wird bei jedem Lauf mit
 `helm lint --strict` und kubeconform geprüft (Standardwerte und `ci/*-values.yaml`) und bei
-einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht.
+einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht. Zum
+Tag erstellt der Job `release` außerdem das GitHub-Release mit den Binaries für Linux, macOS und
+Windows (amd64, arm64) und `SHA256SUMS`.
 
 | Variable | Default | |
 |---|---|---|
