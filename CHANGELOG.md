@@ -9,6 +9,13 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
+  weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
+  Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
+  hellen Grund gestaltet ist, bleibt immer hell.
+  
 ### Hinzugefügt
 
 - Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,

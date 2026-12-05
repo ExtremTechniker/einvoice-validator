@@ -6,6 +6,9 @@
 <title>Rechnungsprüfung {{.Document.ID}}</title>
 <style>
   :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  /* Own background and text color: the report must be readable on its own
+     (download) and inside the site's iframe, whose background may differ. */
+  html { background: Canvas; color: CanvasText; }
   body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
   .verdict { padding: 1rem 1.2rem; border-radius: .4rem; border-left: .5rem solid; margin-bottom: 1.5rem; }
   .verdict h1 { margin: 0 0 .3rem; font-size: 1.5rem; }
@@ -21,7 +24,7 @@
   .where { font-weight: 600; }
   .code { color: #8888; font-size: .85em; font-family: ui-monospace, monospace; }
   .also { font-size: .9em; color: #888; }
-  .error h2 { color: #cf222e; } .warning h2 { color: #9a6700; } .information h2 { color: #0969da; }
+  .error h2 { color: #cf222e; color: light-dark(#cf222e, #ff7b72); } .warning h2 { color: #9a6700; color: light-dark(#9a6700, #d29922); } .information h2 { color: #0969da; color: light-dark(#0969da, #58a6ff); }
   footer { margin-top: 2rem; font-size: .8em; color: #888; }
 </style>
 </head>
