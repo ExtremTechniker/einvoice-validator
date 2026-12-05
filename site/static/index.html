@@ -200,6 +200,7 @@
           <p id="status" role="status" aria-live="polite" class="flex items-center gap-2 text-sm text-slate-500">
             <span id="status-dot" class="size-2 rounded-full bg-slate-300"></span>
             <span id="status-text">Prüfprogramm wird bei Bedarf geladen.</span>
+            <a id="status-report" href="/fehler-melden.html" class="font-medium underline underline-offset-2" hidden>Fehler melden</a>
           </p>
           <div id="progress" class="hidden h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div id="progress-bar" class="h-full w-0 bg-brand-500 transition-[width]"></div></div>
           <div id="install" class="card !p-4" hidden>
@@ -224,6 +225,7 @@
               <div>
                 <p id="verdict-title" class="text-lg font-bold"></p>
                 <p id="verdict-sub" class="text-sm opacity-80"></p>
+                <p id="verdict-report" class="mt-1 text-sm" hidden><span id="verdict-report-text"></span> <a id="verdict-report-link" href="/fehler-melden.html" class="font-medium underline underline-offset-2">Fehler melden</a></p>
               </div>
               <div class="flex flex-wrap gap-2" id="downloads">
                 <a class="btn-secondary !py-1.5 !text-xs" id="dl-html" download>Bericht (HTML)</a>
@@ -531,6 +533,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
       <nav aria-label="Rechtliches" class="flex flex-wrap gap-x-6 gap-y-2">
         <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
         <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
+        <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>
         <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">Lizenzen</a>
         <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">Quelltext</a>
       </nav>

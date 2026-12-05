@@ -40,10 +40,38 @@ if (drop) {
 
   let worker = null;
   let isReady = false;
+  let fatalError = ""; // set once the validator failed to load or stopped
   let seq = 0;
   const pending = new Map();
   let last = null; // { bytes, name } of the last validated file, for re-runs
   const urls = [];
+  let validatorVersion = "";
+
+  // Link to the report page; the details go in the URL fragment, which the
+  // browser never sends to the server.
+  function reportHref(kind, error) {
+    const p = new URLSearchParams({ art: kind });
+    if (error) p.set("fehler", String(error).slice(0, 500));
+    if (validatorVersion) p.set("version", validatorVersion);
+    return "/fehler-melden.html#" + p.toString();
+  }
+  function showStatusReport(error) {
+    const a = $("status-report");
+    a.href = reportHref("laden", error);
+    a.hidden = false;
+  }
+
+  // The validator cannot run any more: report it once, answer all waiting
+  // and all later validations with this error.
+  function fail(error) {
+    fatalError = error;
+    isReady = false;
+    progress.classList.add("hidden");
+    setStatus("Fehler: " + error, "bad");
+    showStatusReport(error);
+    for (const [, p] of pending) p({ error, fatal: true });
+    pending.clear();
+  }
 
   function setStatus(text, tone) {
     statusText.textContent = text;
@@ -75,24 +103,26 @@ if (drop) {
           break;
         case "ready":
           isReady = true;
+          validatorVersion = m.version || "";
+          $("status-report").hidden = true;
           progress.classList.add("hidden");
           setStatus("Prüfprogramm geladen", "ok");
           break;
         case "fatal":
-          progress.classList.add("hidden");
-          setStatus("Fehler: " + m.error, "bad");
-          for (const [, p] of pending) p({ error: m.error });
-          pending.clear();
+          fail(m.error);
           break;
         case "result": {
           const p = pending.get(m.id);
           pending.delete(m.id);
-          if (p) p(m.result);
+          // after a fatal error, any error result is that error, not the file's
+          if (p) p(fatalError && m.result.error ? { ...m.result, fatal: true } : m.result);
           break;
         }
       }
     };
-    worker.onerror = (e) => setStatus("Fehler beim Laden: " + (e.message || "unbekannt"), "bad");
+    worker.onerror = (e) => {
+      fail("Fehler beim Laden: " + (e.message || "Worker-Fehler"));
+    };
     worker.postMessage({ type: "load" });
   }
 
@@ -115,6 +145,7 @@ if (drop) {
     startWorker();
     last = { bytes, name };
     const id = ++seq;
+    if (fatalError) return Promise.resolve(show({ error: fatalError, fatal: true }, name));
     if (!isReady) setStatus("Prüfung startet, sobald das Prüfprogramm geladen ist …", "busy");
     else setStatus(`Prüfe ${name} …`, "busy");
     // Send a copy so the original stays available for re-runs with other options.
@@ -153,14 +184,27 @@ if (drop) {
       bad: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100",
     };
     const setTone = (t) => { verdict.className = "flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b px-5 py-4 " + tones[t]; };
+    const report = (text, kind, error) => {
+      $("verdict-report").hidden = !text;
+      if (!text) return;
+      $("verdict-report-text").textContent = text;
+      $("verdict-report-link").href = reportHref(kind, error);
+    };
 
     if (r.error) {
       setTone("bad");
       title.textContent = "Nicht prüfbar";
       sub.textContent = `${name}: ${translateError(r.error)}`;
+      // Known problems of the file itself (not a PDF/XML, no embedded
+      // invoice, empty, too large) are no fault of the validator.
+      const known = translateError(r.error) !== r.error || /größer als/.test(r.error);
+      // the validator itself did not load: report that, not the file
+      if (r.fatal) report("Das Prüfprogramm konnte nicht geladen werden.", "laden", r.error);
+      else report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
-      setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
+      if (r.fatal) setStatus("Fehler: " + r.error, "bad");
+      else setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
       return;
     }
 
@@ -172,6 +216,8 @@ if (drop) {
     parts.push(`${rep.errors} Fehler, ${rep.warnings} Warnungen`);
     parts.push(`${rep.duration_ms} ms`);
     sub.textContent = parts.join(" · ");
+    if (rep.processing_error) report("Die Prüfung konnte nicht abgeschlossen werden.", "datei", rep.processing_error);
+    else report("Ergebnis kommt Ihnen falsch vor?", "ergebnis", "");
 
     const base = name.replace(/\.[^.]+$/, "") || "rechnung";
     $("downloads").classList.remove("hidden");
