@@ -15,6 +15,9 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
   Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
   hellen Grund gestaltet ist, bleibt immer hell.
+- Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
+  abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
+  passt sie ab 320 px Breite.
   
 ### Hinzugefügt
 
