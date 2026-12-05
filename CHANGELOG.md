@@ -9,6 +9,12 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
+  abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
+  passt sie ab 320 px Breite.
+
 ## [1.0.1] - 2026-12-04
 
 ### Behoben
