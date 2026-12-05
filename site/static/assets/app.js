@@ -44,6 +44,21 @@ if (drop) {
   const pending = new Map();
   let last = null; // { bytes, name } of the last validated file, for re-runs
   const urls = [];
+  let validatorVersion = "";
+
+  // Link to the report page; the details go in the URL fragment, which the
+  // browser never sends to the server.
+  function reportHref(kind, error) {
+    const p = new URLSearchParams({ art: kind });
+    if (error) p.set("fehler", String(error).slice(0, 500));
+    if (validatorVersion) p.set("version", validatorVersion);
+    return "/fehler-melden.html#" + p.toString();
+  }
+  function showStatusReport(error) {
+    const a = $("status-report");
+    a.href = reportHref("laden", error);
+    a.hidden = false;
+  }
 
   function setStatus(text, tone) {
     statusText.textContent = text;
@@ -75,12 +90,15 @@ if (drop) {
           break;
         case "ready":
           isReady = true;
+          validatorVersion = m.version || "";
+          $("status-report").hidden = true;
           progress.classList.add("hidden");
           setStatus("Prüfprogramm geladen", "ok");
           break;
         case "fatal":
           progress.classList.add("hidden");
           setStatus("Fehler: " + m.error, "bad");
+          showStatusReport(m.error);
           for (const [, p] of pending) p({ error: m.error });
           pending.clear();
           break;
@@ -92,7 +110,10 @@ if (drop) {
         }
       }
     };
-    worker.onerror = (e) => setStatus("Fehler beim Laden: " + (e.message || "unbekannt"), "bad");
+    worker.onerror = (e) => {
+      setStatus("Fehler beim Laden: " + (e.message || "unbekannt"), "bad");
+      showStatusReport(e.message || "Worker-Fehler");
+    };
     worker.postMessage({ type: "load" });
   }
 
@@ -153,11 +174,21 @@ if (drop) {
       bad: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100",
     };
     const setTone = (t) => { verdict.className = "flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b px-5 py-4 " + tones[t]; };
+    const report = (text, kind, error) => {
+      $("verdict-report").hidden = !text;
+      if (!text) return;
+      $("verdict-report-text").textContent = text;
+      $("verdict-report-link").href = reportHref(kind, error);
+    };
 
     if (r.error) {
       setTone("bad");
       title.textContent = "Nicht prüfbar";
       sub.textContent = `${name}: ${translateError(r.error)}`;
+      // Known problems of the file itself (not a PDF/XML, no embedded
+      // invoice, empty, too large) are no fault of the validator.
+      const known = translateError(r.error) !== r.error || /größer als/.test(r.error);
+      report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
       setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
@@ -172,6 +203,8 @@ if (drop) {
     parts.push(`${rep.errors} Fehler, ${rep.warnings} Warnungen`);
     parts.push(`${rep.duration_ms} ms`);
     sub.textContent = parts.join(" · ");
+    if (rep.processing_error) report("Die Prüfung konnte nicht abgeschlossen werden.", "datei", rep.processing_error);
+    else report("Ergebnis kommt Ihnen falsch vor?", "ergebnis", "");
 
     const base = name.replace(/\.[^.]+$/, "") || "rechnung";
     $("downloads").classList.remove("hidden");

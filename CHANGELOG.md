@@ -9,6 +9,15 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
+  Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
+  oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite
+  verlinkt sie bei unerwarteten Fehlern und unter jedem Ergebnis; die Fehlermeldung wird im
+  Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
+  ergänzt.
+
 ## [1.0.1] - 2026-12-04
 
 ### Behoben
