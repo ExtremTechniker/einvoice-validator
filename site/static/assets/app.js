@@ -99,7 +99,7 @@ if (drop) {
           progress.classList.add("hidden");
           setStatus("Fehler: " + m.error, "bad");
           showStatusReport(m.error);
-          for (const [, p] of pending) p({ error: m.error });
+          for (const [, p] of pending) p({ error: m.error, fatal: true });
           pending.clear();
           break;
         case "result": {
@@ -188,7 +188,9 @@ if (drop) {
       // Known problems of the file itself (not a PDF/XML, no embedded
       // invoice, empty, too large) are no fault of the validator.
       const known = translateError(r.error) !== r.error || /größer als/.test(r.error);
-      report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
+      // the validator itself did not load: report that, not the file
+      if (r.fatal) report("Das Prüfprogramm konnte nicht geladen werden.", "laden", r.error);
+      else report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
       setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");

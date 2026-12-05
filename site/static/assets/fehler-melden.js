@@ -40,7 +40,7 @@ const preview = $("preview");
 const given = new URLSearchParams(location.hash.slice(1));
 // Remove them from the address bar, so they are not bookmarked or shared.
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-if (given.get("art") in KINDS) form.elements.kind.value = given.get("art");
+if (Object.hasOwn(KINDS, given.get("art") ?? "")) form.elements.kind.value = given.get("art");
 
 // ---------- Technical details (from this browser only) ----------
 function diagnostics() {
