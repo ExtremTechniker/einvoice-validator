@@ -7,7 +7,18 @@
 const REPO_ISSUE = "https://github.com/ExtremTechniker/einvoice-validator/issues/new";
 const MAIL = "hi@extremtechniker.dev";
 const MAX_URL = 7500; // GitHub refuses longer issue URLs
+const MAX_MAIL = 2000; // many mail handlers (Windows, Outlook) drop longer mailto: links
 const SITE_VERSION = "__VERSION__";
+
+// Cut to at most n UTF-16 units without splitting a surrogate pair (emoji).
+function cut(s, n) {
+  if (s.length <= n) return s;
+  const c = s.charCodeAt(n - 1);
+  return s.slice(0, c >= 0xd800 && c <= 0xdbff ? n - 1 : n);
+}
+// encodeURIComponent throws on lone surrogates (possible in pasted text);
+// replace them with U+FFFD first.
+const enc = (s) => encodeURIComponent(s.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "�"));
 
 const KINDS = {
   laden: "Das Prüfprogramm lädt nicht",
@@ -41,7 +52,7 @@ function diagnostics() {
     `WebAssembly: ${typeof WebAssembly === "object" ? "ja" : "nein"}, DecompressionStream: ${"DecompressionStream" in self ? "ja" : "nein"}`,
     `Sprache: ${navigator.language}, Fenster: ${innerWidth}×${innerHeight}`,
   ];
-  if (given.get("fehler")) lines.push(`Fehlermeldung: ${given.get("fehler").slice(0, 500)}`);
+  if (given.get("fehler")) lines.push(`Fehlermeldung: ${cut(given.get("fehler"), 500)}`);
   return lines.join("\n");
 }
 diag.value = diagnostics();
@@ -52,7 +63,7 @@ function kind() { return form.elements.kind.value; }
 function title() {
   const t = KINDS[kind()];
   const r = kind() === "ergebnis" && rule.value.trim() ? `: ${rule.value.trim()}` : "";
-  return `${t}${r}`.slice(0, 120);
+  return cut(`${t}${r}`, 120);
 }
 
 function body() {
@@ -69,17 +80,22 @@ function update() {
   const text = body();
   preview.textContent = `${title()}\n\n${text}`;
 
-  const issueURL = (b) => `${REPO_ISSUE}?title=${encodeURIComponent(title())}&body=${encodeURIComponent(b)}`;
-  let url = issueURL(text);
-  const tooLong = url.length > MAX_URL;
-  // shorten from the original text until the link fits
-  for (let n = text.length; url.length > MAX_URL && n > 200; ) {
+  const github = fit((b) => `${REPO_ISSUE}?title=${enc(title())}&body=${enc(b)}`, text, MAX_URL);
+  const mail = fit((b) => `mailto:${MAIL}?subject=${enc("rechnungsprüfer.eu: " + title())}&body=${enc(b)}`, text, MAX_MAIL);
+  $("too-long").classList.toggle("hidden", !github.cut && !mail.cut);
+  $("send-github").href = github.url;
+  $("send-mail").href = mail.url;
+}
+
+// Build the link; if it is longer than max, shorten the text until it fits.
+function fit(build, text, max) {
+  let url = build(text);
+  const shortened = url.length > max;
+  for (let n = text.length; url.length > max && n > 200; ) {
     n = Math.floor(n * 0.9);
-    url = issueURL(text.slice(0, n) + "\n\n… (gekürzt, vollständiger Text folgt)");
+    url = build(cut(text, n) + "\n\n… (gekürzt, vollständigen Text bitte einfügen)");
   }
-  $("too-long").classList.toggle("hidden", !tooLong);
-  $("send-github").href = url;
-  $("send-mail").href = `mailto:${MAIL}?subject=${encodeURIComponent("rechnungsprüfer.eu: " + title())}&body=${encodeURIComponent(text)}`;
+  return { url, cut: shortened };
 }
 
 form.addEventListener("input", update);
