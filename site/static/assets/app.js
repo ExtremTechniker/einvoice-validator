@@ -40,6 +40,7 @@ if (drop) {
 
   let worker = null;
   let isReady = false;
+  let fatalError = ""; // set once the validator failed to load or stopped
   let seq = 0;
   const pending = new Map();
   let last = null; // { bytes, name } of the last validated file, for re-runs
@@ -58,6 +59,18 @@ if (drop) {
     const a = $("status-report");
     a.href = reportHref("laden", error);
     a.hidden = false;
+  }
+
+  // The validator cannot run any more: report it once, answer all waiting
+  // and all later validations with this error.
+  function fail(error) {
+    fatalError = error;
+    isReady = false;
+    progress.classList.add("hidden");
+    setStatus("Fehler: " + error, "bad");
+    showStatusReport(error);
+    for (const [, p] of pending) p({ error, fatal: true });
+    pending.clear();
   }
 
   function setStatus(text, tone) {
@@ -96,23 +109,19 @@ if (drop) {
           setStatus("Prüfprogramm geladen", "ok");
           break;
         case "fatal":
-          progress.classList.add("hidden");
-          setStatus("Fehler: " + m.error, "bad");
-          showStatusReport(m.error);
-          for (const [, p] of pending) p({ error: m.error, fatal: true });
-          pending.clear();
+          fail(m.error);
           break;
         case "result": {
           const p = pending.get(m.id);
           pending.delete(m.id);
-          if (p) p(m.result);
+          // after a fatal error, any error result is that error, not the file's
+          if (p) p(fatalError && m.result.error ? { ...m.result, fatal: true } : m.result);
           break;
         }
       }
     };
     worker.onerror = (e) => {
-      setStatus("Fehler beim Laden: " + (e.message || "unbekannt"), "bad");
-      showStatusReport(e.message || "Worker-Fehler");
+      fail("Fehler beim Laden: " + (e.message || "Worker-Fehler"));
     };
     worker.postMessage({ type: "load" });
   }
@@ -136,6 +145,7 @@ if (drop) {
     startWorker();
     last = { bytes, name };
     const id = ++seq;
+    if (fatalError) return Promise.resolve(show({ error: fatalError, fatal: true }, name));
     if (!isReady) setStatus("Prüfung startet, sobald das Prüfprogramm geladen ist …", "busy");
     else setStatus(`Prüfe ${name} …`, "busy");
     // Send a copy so the original stays available for re-runs with other options.
@@ -193,7 +203,8 @@ if (drop) {
       else report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
-      setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
+      if (r.fatal) setStatus("Fehler: " + r.error, "bad");
+      else setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
       return;
     }
 

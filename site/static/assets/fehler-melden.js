@@ -17,8 +17,8 @@ function cut(s, n) {
   return s.slice(0, c >= 0xd800 && c <= 0xdbff ? n - 1 : n);
 }
 // encodeURIComponent throws on lone surrogates (possible in pasted text);
-// replace them with U+FFFD first.
-const enc = (s) => encodeURIComponent(s.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "�"));
+// replace them with U+FFFD first. No lookbehind: Safari < 16.4 cannot parse it.
+const enc = (s) => encodeURIComponent(s.replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (m) => (m.length === 2 ? m : "\ufffd")));
 
 const KINDS = {
   laden: "Das Prüfprogramm lädt nicht",
@@ -40,7 +40,7 @@ const preview = $("preview");
 const given = new URLSearchParams(location.hash.slice(1));
 // Remove them from the address bar, so they are not bookmarked or shared.
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-if (Object.hasOwn(KINDS, given.get("art") ?? "")) form.elements.kind.value = given.get("art");
+if (Object.prototype.hasOwnProperty.call(KINDS, given.get("art") ?? "")) form.elements.kind.value = given.get("art");
 
 // ---------- Technical details (from this browser only) ----------
 function diagnostics() {
@@ -66,11 +66,21 @@ function title() {
   return cut(`${t}${r}`, 120);
 }
 
-function body() {
+const SHORTENED = "… (gekürzt, vollständigen Text bitte einfügen)";
+const description = () => what.value.trim() || "(keine Beschreibung)";
+const details = () => (withDiag.checked ? diag.value.trim() : "");
+
+// The report text. For links that would be too long, fit() passes a shorter
+// description and details; the code block is always closed and the note
+// about the shortening stays outside it.
+function body({ desc = description(), info = details(), shortened = false, minimal = false } = {}) {
   const parts = [`**Worum geht es?** ${KINDS[kind()]}`];
-  if (kind() === "ergebnis" && rule.value.trim()) parts.push(`**Regel / Profil:** ${rule.value.trim()}`);
-  parts.push(`**Was ist passiert?**\n\n${what.value.trim() || "(keine Beschreibung)"}`);
-  if (withDiag.checked && diag.value.trim()) parts.push("**Technische Angaben**\n\n```\n" + diag.value.trim() + "\n```");
+  if (!minimal) {
+    if (kind() === "ergebnis" && rule.value.trim()) parts.push(`**Regel / Profil:** ${rule.value.trim()}`);
+    parts.push(`**Was ist passiert?**\n\n${desc}`);
+    if (info) parts.push("**Technische Angaben**\n\n```\n" + info + "\n```");
+  }
+  if (shortened) parts.push(SHORTENED);
   return parts.join("\n\n");
 }
 
@@ -80,22 +90,32 @@ function update() {
   const text = body();
   preview.textContent = `${title()}\n\n${text}`;
 
-  const github = fit((b) => `${REPO_ISSUE}?title=${enc(title())}&body=${enc(b)}`, text, MAX_URL);
-  const mail = fit((b) => `mailto:${MAIL}?subject=${enc("rechnungsprüfer.eu: " + title())}&body=${enc(b)}`, text, MAX_MAIL);
+  const github = fit((b) => `${REPO_ISSUE}?title=${enc(title())}&body=${enc(b)}`, MAX_URL);
+  const mail = fit((b) => `mailto:${MAIL}?subject=${enc("rechnungsprüfer.eu: " + title())}&body=${enc(b)}`, MAX_MAIL);
   $("too-long").classList.toggle("hidden", !github.cut && !mail.cut);
   $("send-github").href = github.url;
   $("send-mail").href = mail.url;
 }
 
-// Build the link; if it is longer than max, shorten the text until it fits.
-function fit(build, text, max) {
-  let url = build(text);
-  const shortened = url.length > max;
-  for (let n = text.length; url.length > max && n > 200; ) {
-    n = Math.floor(n * 0.9);
-    url = build(cut(text, n) + "\n\n… (gekürzt, vollständigen Text bitte einfügen)");
+// Build the link; if it is longer than max, shorten first the description,
+// then the technical details. If even that is too long (very long rule
+// field, text that encodes to many characters), keep only the kind and the
+// note: the visitor pastes the copied text instead.
+function fit(build, max) {
+  const full = build(body());
+  if (full.length <= max) return { url: full, cut: false };
+  const desc = description();
+  const info = details();
+  for (let n = Math.floor(desc.length * 0.9); n > 200; n = Math.floor(n * 0.9)) {
+    const url = build(body({ desc: cut(desc, n) + " …", shortened: true }));
+    if (url.length <= max) return { url, cut: true };
   }
-  return { url, cut: shortened };
+  const short = desc.length > 200 ? cut(desc, 200) + " …" : desc;
+  for (let n = info.length; n > 200; n = Math.floor(n * 0.9)) {
+    const url = build(body({ desc: short, info: cut(info, n), shortened: true }));
+    if (url.length <= max) return { url, cut: true };
+  }
+  return { url: build(body({ minimal: true, shortened: true })), cut: true };
 }
 
 form.addEventListener("input", update);
