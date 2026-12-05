@@ -11,9 +11,22 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Behoben
 
+- Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
+  weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
+  Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
+  hellen Grund gestaltet ist, bleibt immer hell.
 - Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
   abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
   passt sie ab 320 px Breite.
+  
+### Hinzugefügt
+
+- Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
+  Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
+  oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite
+  verlinkt sie bei unerwarteten Fehlern und unter jedem Ergebnis; die Fehlermeldung wird im
+  Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
+  ergänzt.
 
 ## [1.0.1] - 2026-12-04
 
