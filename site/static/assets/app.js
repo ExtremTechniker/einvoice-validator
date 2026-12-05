@@ -192,13 +192,24 @@ if (drop) {
     if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // The report pages use "color-scheme: light dark"; make them follow the
-  // theme chosen on this page instead of only the system setting.
+  // Our report pages use "color-scheme: light dark"; make them follow the
+  // theme chosen on this page instead of only the system setting. A report
+  // that declares no dark support (the KoSIT stylesheet's HTML, designed for a
+  // light background) stays light: forcing dark on it gives white text on its
+  // light table headers.
   function themeFrame() {
     const frame = $("report");
     try {
-      const doc = frame.contentDocument;
-      if (doc && doc.documentElement && window.siteTheme) doc.documentElement.style.colorScheme = window.siteTheme.effective();
+      const root = frame.contentDocument && frame.contentDocument.documentElement;
+      if (!root) return;
+      if (!("darkSupport" in root.dataset)) {
+        root.dataset.darkSupport = getComputedStyle(root).colorScheme.includes("dark") ? "1" : "0";
+      }
+      const dark = root.dataset.darkSupport === "1" && window.siteTheme && window.siteTheme.effective() === "dark";
+      root.style.colorScheme = dark ? "dark" : "light";
+      // a light-only report gets an explicit white background; browsers do
+      // not all paint one for a light frame inside a dark page
+      if (root.dataset.darkSupport === "0") root.style.backgroundColor = "#fff";
     } catch { /* not accessible */ }
   }
   document.addEventListener("themechange", themeFrame);
