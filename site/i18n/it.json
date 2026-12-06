@@ -1,0 +1,14 @@
+{
+  "theme.label": "Schema di colori",
+  "theme.auto": "Automatico",
+  "theme.light": "Chiaro",
+  "theme.dark": "Scuro",
+  "common.check": "Verifica fattura",
+  "common.imprint": "Note legali",
+  "common.privacy": "Privacy",
+  "common.report_bug": "Segnala un problema",
+  "common.licenses": "Licenze",
+  "common.source": "Codice sorgente",
+  "lang.label": "Lingua",
+  "legal.only_default": "Questa pagina è disponibile solo in tedesco. Fa fede la versione tedesca."
+}

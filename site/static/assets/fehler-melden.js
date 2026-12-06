@@ -20,13 +20,10 @@ function cut(s, n) {
 // replace them with U+FFFD first. No lookbehind: Safari < 16.4 cannot parse it.
 const enc = (s) => encodeURIComponent(s.replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (m) => (m.length === 2 ? m : "\ufffd")));
 
-const KINDS = {
-  laden: "Das Prüfprogramm lädt nicht",
-  ergebnis: "Ein Prüfergebnis scheint falsch",
-  datei: "Eine Datei lässt sich nicht prüfen",
-  bedienung: "Darstellung oder Bedienung",
-  sonstiges: "Etwas anderes",
-};
+// Texts in the page's language: assets/i18n/<lang>.js (keys js.report_*).
+const t = (key, vars) => self.I18N.t("report_" + key, vars);
+
+const KINDS = Object.fromEntries(["laden", "ergebnis", "datei", "bedienung", "sonstiges"].map((k) => [k, t("kind_" + k)]));
 
 const $ = (id) => document.getElementById(id);
 const form = $("report");
@@ -44,15 +41,16 @@ if (Object.prototype.hasOwnProperty.call(KINDS, given.get("art") ?? "")) form.el
 
 // ---------- Technical details (from this browser only) ----------
 function diagnostics() {
+  const yes = (b) => (b ? t("yes") : t("no"));
   const lines = [
-    `Website: ${SITE_VERSION}`,
-    `Prüfprogramm: ${given.get("version") || "unbekannt"}`,
-    `Browser: ${navigator.userAgent}`,
-    `Als App installiert: ${matchMedia("(display-mode: standalone)").matches || navigator.standalone === true ? "ja" : "nein"}`,
-    `WebAssembly: ${typeof WebAssembly === "object" ? "ja" : "nein"}, DecompressionStream: ${"DecompressionStream" in self ? "ja" : "nein"}`,
-    `Sprache: ${navigator.language}, Fenster: ${innerWidth}×${innerHeight}`,
+    t("diag_site", { v: SITE_VERSION }),
+    t("diag_validator", { v: given.get("version") || t("unknown") }),
+    t("diag_browser", { v: navigator.userAgent }),
+    t("diag_installed", { v: yes(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) }),
+    t("diag_features", { wasm: yes(typeof WebAssembly === "object"), ds: yes("DecompressionStream" in self) }),
+    t("diag_window", { lang: navigator.language, w: innerWidth, h: innerHeight }),
   ];
-  if (given.get("fehler")) lines.push(`Fehlermeldung: ${cut(given.get("fehler"), 500)}`);
+  if (given.get("fehler")) lines.push(t("diag_error", { v: cut(given.get("fehler"), 500) }));
   return lines.join("\n");
 }
 diag.value = diagnostics();
@@ -66,19 +64,19 @@ function title() {
   return cut(`${t}${r}`, 120);
 }
 
-const SHORTENED = "… (gekürzt, vollständigen Text bitte einfügen)";
-const description = () => what.value.trim() || "(keine Beschreibung)";
+const SHORTENED = t("shortened");
+const description = () => what.value.trim() || t("no_description");
 const details = () => (withDiag.checked ? diag.value.trim() : "");
 
 // The report text. For links that would be too long, fit() passes a shorter
 // description and details; the code block is always closed and the note
 // about the shortening stays outside it.
 function body({ desc = description(), info = details(), shortened = false, minimal = false } = {}) {
-  const parts = [`**Worum geht es?** ${KINDS[kind()]}`];
+  const parts = [`**${t("h_kind")}** ${KINDS[kind()]}`];
   if (!minimal) {
-    if (kind() === "ergebnis" && rule.value.trim()) parts.push(`**Regel / Profil:** ${rule.value.trim()}`);
-    parts.push(`**Was ist passiert?**\n\n${desc}`);
-    if (info) parts.push("**Technische Angaben**\n\n```\n" + info + "\n```");
+    if (kind() === "ergebnis" && rule.value.trim()) parts.push(`**${t("h_rule")}** ${rule.value.trim()}`);
+    parts.push(`**${t("h_what")}**\n\n${desc}`);
+    if (info) parts.push(`**${t("h_diag")}**\n\n` + "```\n" + info + "\n```");
   }
   if (shortened) parts.push(SHORTENED);
   return parts.join("\n\n");
@@ -126,11 +124,11 @@ $("copy").addEventListener("click", async () => {
   const note = $("copy-note");
   try {
     await navigator.clipboard.writeText(preview.textContent);
-    note.textContent = "Kopiert.";
+    note.textContent = t("copied");
   } catch {
     // no clipboard permission: select the preview for manual copying
     getSelection().selectAllChildren(preview);
-    note.textContent = "Text markiert – mit Strg+C bzw. ⌘+C kopieren.";
+    note.textContent = t("selected");
   }
 });
 

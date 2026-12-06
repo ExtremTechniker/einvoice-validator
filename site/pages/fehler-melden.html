@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{t "report.title"}} | rechnungsprüfer.eu</title>
+<meta name="description" content="{{t "report.description"}}">
+<link rel="canonical" href="{{.BaseURL}}{{.Path}}">
+{{hreflang}}<meta name="robots" content="{{robots "noindex, follow"}}">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{t "common.short_name"}}">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/fehler-melden.js?v=__VERSION__" defer></script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="container-page flex-1 py-12 sm:py-16">
+<div class="max-w-3xl">
+  <h1 class="text-3xl font-bold tracking-tight">{{t "report.title"}}</h1>
+  <p class="mt-4 leading-relaxed">{{t "report.intro"}}</p>
+
+  <div class="mt-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100" role="note">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="mt-0.5 size-5 shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+    <p>{{t "report.warning"}}</p>
+  </div>
+
+  <form id="report" class="mt-10 space-y-8" novalidate>
+    <fieldset>
+      <legend class="font-semibold text-slate-900 dark:text-white">{{t "js.report_h_kind"}}</legend>
+      <div class="mt-3 grid gap-2 sm:grid-cols-2">
+        <label class="choice"><input type="radio" name="kind" value="laden"> <span>{{t "js.report_kind_laden"}}</span></label>
+        <label class="choice"><input type="radio" name="kind" value="ergebnis"> <span>{{t "js.report_kind_ergebnis"}}</span></label>
+        <label class="choice"><input type="radio" name="kind" value="datei"> <span>{{t "js.report_kind_datei"}}</span></label>
+        <label class="choice"><input type="radio" name="kind" value="bedienung"> <span>{{t "js.report_kind_bedienung"}}</span></label>
+        <label class="choice sm:col-span-2"><input type="radio" name="kind" value="sonstiges" checked> <span>{{t "js.report_kind_sonstiges"}}</span></label>
+      </div>
+    </fieldset>
+
+    <div id="rule-field" hidden>
+      <label for="rule" class="font-semibold text-slate-900 dark:text-white">{{t "report.rule"}}</label>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "report.rule_help"}}</p>
+      <input id="rule" name="rule" type="text" maxlength="200" autocomplete="off" class="field mt-2" placeholder="{{t "report.rule_placeholder"}}">
+    </div>
+
+    <div>
+      <label for="what" class="font-semibold text-slate-900 dark:text-white">{{t "js.report_h_what"}}</label>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "report.what_help"}}</p>
+      <textarea id="what" name="what" rows="6" class="field mt-2" placeholder="{{t "report.what_placeholder"}}"></textarea>
+    </div>
+
+    <div>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <label for="diag" class="font-semibold text-slate-900 dark:text-white">{{t "js.report_h_diag"}}</label>
+        <label class="inline-flex items-center gap-2 text-sm"><input id="with-diag" type="checkbox" checked> {{t "report.diag_send"}}</label>
+      </div>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "report.diag_help"}}</p>
+      <textarea id="diag" name="diag" rows="7" class="field mt-2 font-mono text-[13px]" spellcheck="false"></textarea>
+    </div>
+
+    <div>
+      <h2 class="font-semibold text-slate-900 dark:text-white">{{t "report.preview"}}</h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{t "report.preview_help"}}</p>
+      <pre id="preview" class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[13px] leading-relaxed dark:border-slate-800 dark:bg-slate-900"></pre>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <a id="send-github" href="https://github.com/ExtremTechniker/einvoice-validator/issues/new" rel="noopener" target="_blank" class="btn-primary w-full">{{t "report.github"}}</a>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">{{t "report.github_help"}}</p>
+      </div>
+      <div>
+        <a id="send-mail" href="mailto:hi@extremtechniker.dev" class="btn-secondary w-full">{{t "report.mail"}}</a>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">{{t "report.mail_help"}}</p>
+      </div>
+      <div>
+        <button id="copy" type="button" class="btn-secondary w-full">{{t "report.copy"}}</button>
+        <p id="copy-note" class="mt-2 text-xs text-slate-500 dark:text-slate-400" aria-live="polite">{{t "report.copy_help"}}</p>
+      </div>
+    </div>
+    <p id="too-long" class="hidden text-sm text-amber-700 dark:text-amber-300" role="status">{{t "report.too_long"}}</p>
+  </form>
+
+  <p class="mt-12 text-sm text-slate-500 dark:text-slate-400">{{t "report.privacy"}}</p>
+</div>
+</main>
+{{template "footer" .}}
+</body>
+</html>

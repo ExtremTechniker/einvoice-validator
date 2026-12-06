@@ -1,0 +1,14 @@
+{
+  "theme.label": "Thème de couleur",
+  "theme.auto": "Automatique",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre",
+  "common.check": "Vérifier une facture",
+  "common.imprint": "Mentions légales",
+  "common.privacy": "Confidentialité",
+  "common.report_bug": "Signaler un problème",
+  "common.licenses": "Licences",
+  "common.source": "Code source",
+  "lang.label": "Langue",
+  "legal.only_default": "Cette page n’existe qu’en allemand. Seule la version allemande fait foi."
+}

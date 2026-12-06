@@ -5,6 +5,9 @@
 
 const MAX_BYTES = 20 << 20;
 const $ = (id) => document.getElementById(id);
+// Texts in the page's language: assets/i18n/<lang>.js, generated from
+// site/i18n/<lang>.json (keys js.*) by tools/gensite.
+const t = (key, vars) => self.I18N.t(key, vars);
 
 // ---------- Integration tabs ----------
 for (const tabs of document.querySelectorAll("[data-tabs]")) {
@@ -53,7 +56,7 @@ if (drop) {
     const p = new URLSearchParams({ art: kind });
     if (error) p.set("fehler", String(error).slice(0, 500));
     if (validatorVersion) p.set("version", validatorVersion);
-    return "/fehler-melden.html#" + p.toString();
+    return self.I18N.url("/fehler-melden.html") + "#" + p.toString();
   }
   function showStatusReport(error) {
     const a = $("status-report");
@@ -67,7 +70,7 @@ if (drop) {
     fatalError = error;
     isReady = false;
     progress.classList.add("hidden");
-    setStatus("Fehler: " + error, "bad");
+    setStatus(t("status_error", { error }), "bad");
     showStatusReport(error);
     for (const [, p] of pending) p({ error, fatal: true });
     pending.clear();
@@ -86,7 +89,7 @@ if (drop) {
   function startWorker() {
     if (worker) return;
     worker = new Worker("/assets/worker.js?v=__VERSION__");
-    setStatus("Prüfprogramm wird geladen …", "busy");
+    setStatus(t("status_loading"), "busy");
     progress.classList.remove("hidden");
     worker.onmessage = (e) => {
       const m = e.data;
@@ -94,22 +97,22 @@ if (drop) {
         case "progress": {
           const total = m.total || 5.2e6;
           progressBar.style.width = Math.min(100, (m.loaded / total) * 100).toFixed(1) + "%";
-          setStatus(`Prüfprogramm wird geladen … ${(m.loaded / 1e6).toFixed(1)} MB`, "busy");
+          setStatus(t("status_loading_mb", { mb: (m.loaded / 1e6).toFixed(1) }), "busy");
           break;
         }
         case "phase":
           progressBar.style.width = "100%";
-          setStatus("Regelwerke werden vorbereitet (einmalig einige Sekunden) …", "busy");
+          setStatus(t("status_preparing"), "busy");
           break;
         case "ready":
           isReady = true;
           validatorVersion = m.version || "";
           $("status-report").hidden = true;
           progress.classList.add("hidden");
-          setStatus("Prüfprogramm geladen", "ok");
+          setStatus(t("status_ready"), "ok");
           break;
         case "fatal":
-          fail(m.error);
+          fail(m.key ? t(m.key, m.vars) : m.error);
           break;
         case "result": {
           const p = pending.get(m.id);
@@ -121,7 +124,7 @@ if (drop) {
       }
     };
     worker.onerror = (e) => {
-      fail("Fehler beim Laden: " + (e.message || "Worker-Fehler"));
+      fail(t("load_error", { error: e.message || t("worker_error") }));
     };
     worker.postMessage({ type: "load" });
   }
@@ -146,8 +149,8 @@ if (drop) {
     last = { bytes, name };
     const id = ++seq;
     if (fatalError) return Promise.resolve(show({ error: fatalError, fatal: true }, name));
-    if (!isReady) setStatus("Prüfung startet, sobald das Prüfprogramm geladen ist …", "busy");
-    else setStatus(`Prüfe ${name} …`, "busy");
+    if (!isReady) setStatus(t("status_waiting"), "busy");
+    else setStatus(t("status_checking", { name }), "busy");
     // Send a copy so the original stays available for re-runs with other options.
     const copy = bytes.slice(0);
     return new Promise((resolve) => {
@@ -193,36 +196,36 @@ if (drop) {
 
     if (r.error) {
       setTone("bad");
-      title.textContent = "Nicht prüfbar";
+      title.textContent = t("not_checkable");
       sub.textContent = `${name}: ${translateError(r.error)}`;
       // Known problems of the file itself (not a PDF/XML, no embedded
       // invoice, empty, too large) are no fault of the validator.
-      const known = translateError(r.error) !== r.error || /größer als/.test(r.error);
+      const known = r.known || translateError(r.error) !== r.error;
       // the validator itself did not load: report that, not the file
-      if (r.fatal) report("Das Prüfprogramm konnte nicht geladen werden.", "laden", r.error);
-      else report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
+      if (r.fatal) report(t("report_load"), "laden", r.error);
+      else report(known ? "" : t("report_checker"), "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
-      if (r.fatal) setStatus("Fehler: " + r.error, "bad");
-      else setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
+      if (r.fatal) setStatus(t("status_error", { error: r.error }), "bad");
+      else setStatus(isReady ? t("status_ready") : t("status_failed"), isReady ? "ok" : "bad");
       return;
     }
 
     const rep = JSON.parse(r.json);
     setTone(rep.accepted ? (rep.warnings > 0 ? "warn" : "ok") : "bad");
-    title.textContent = r.verdict;
+    title.textContent = verdictTitle(rep);
     const parts = [name];
     if (rep.scenario_matched && rep.scenario) parts.push(rep.scenario);
-    parts.push(`${rep.errors} Fehler, ${rep.warnings} Warnungen`);
+    parts.push(t("counts", { errors: rep.errors, warnings: rep.warnings }));
     parts.push(`${rep.duration_ms} ms`);
     sub.textContent = parts.join(" · ");
-    if (rep.processing_error) report("Die Prüfung konnte nicht abgeschlossen werden.", "datei", rep.processing_error);
-    else report("Ergebnis kommt Ihnen falsch vor?", "ergebnis", "");
+    if (rep.processing_error) report(t("report_incomplete"), "datei", rep.processing_error);
+    else report(t("report_result"), "ergebnis", "");
 
-    const base = name.replace(/\.[^.]+$/, "") || "rechnung";
+    const base = name.replace(/\.[^.]+$/, "") || t("file_invoice");
     $("downloads").classList.remove("hidden");
-    download($("dl-html"), r.html, "text/html;charset=utf-8", `${base}-pruefbericht.html`);
-    download($("dl-json"), r.json, "application/json", `${base}-pruefbericht.json`);
+    download($("dl-html"), r.html, "text/html;charset=utf-8", `${base}-${t("file_report")}.html`);
+    download($("dl-json"), r.json, "application/json", `${base}-${t("file_report")}.json`);
     download($("dl-xml"), r.xml, "application/xml", `${base}-kosit-report.xml`);
 
     frame.classList.remove("hidden");
@@ -234,7 +237,7 @@ if (drop) {
       } catch { /* cross-origin: keep the default height */ }
     };
     frame.srcdoc = r.html;
-    setStatus("Prüfprogramm geladen", "ok");
+    setStatus(t("status_ready"), "ok");
     if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -260,17 +263,26 @@ if (drop) {
   }
   document.addEventListener("themechange", themeFrame);
 
+  // The verdict in the page's language; the same rules as
+  // report.ClerkVerdict in Go (whose German title the validator returns).
+  function verdictTitle(rep) {
+    if (rep.processing_error) return t("verdict_incomplete");
+    if (!rep.scenario_matched || !rep.accepted) return t("verdict_rejected");
+    return rep.warnings > 0 ? t("verdict_accepted_notes") : t("verdict_accepted");
+  }
+
+  // Known errors of the validator (English, from Go) in the page's language.
   function translateError(msg) {
-    if (/neither a PDF nor XML/.test(msg)) return "Die Datei ist weder PDF noch XML.";
-    if (/does not contain an embedded invoice XML/.test(msg)) return "Die PDF enthält keine eingebettete Rechnungs-XML (factur-x.xml, zugferd-invoice.xml oder xrechnung.xml) – sie ist also keine ZUGFeRD-/Factur-X-Rechnung.";
-    if (/empty document/.test(msg)) return "Die Datei ist leer.";
+    if (/neither a PDF nor XML/.test(msg)) return t("error_not_pdf_xml");
+    if (/does not contain an embedded invoice XML/.test(msg)) return t("error_no_xml");
+    if (/empty document/.test(msg)) return t("error_empty");
     return msg;
   }
 
   async function handleFile(file) {
     if (!file) return;
     if (file.size > MAX_BYTES) {
-      show({ error: "Die Datei ist größer als 20 MB." }, file.name);
+      show({ error: t("error_too_large"), known: true }, file.name);
       return;
     }
     validate(await file.arrayBuffer(), file.name);

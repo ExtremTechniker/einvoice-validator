@@ -1,0 +1,22 @@
+{
+  "base_url": "https://xn--rechnungsprfer-qsb.eu",
+  "default": "de",
+  "languages": [
+    { "code": "de", "name": "Deutsch", "bcp47": "de-DE", "og_locale": "de_DE", "published": true },
+    { "code": "en", "name": "English", "bcp47": "en", "og_locale": "en_GB", "published": true },
+    { "code": "es", "name": "Español", "bcp47": "es", "og_locale": "es_ES", "published": false },
+    { "code": "it", "name": "Italiano", "bcp47": "it", "og_locale": "it_IT", "published": false },
+    { "code": "fr", "name": "Français", "bcp47": "fr", "og_locale": "fr_FR", "published": false }
+  ],
+  "pages": [
+    { "file": "index.html", "sitemap": true },
+    { "file": "app.html" },
+    { "file": "impressum.html" },
+    { "file": "datenschutz.html", "sitemap": true },
+    { "file": "fehler-melden.html" },
+    { "file": "404.html", "languages": ["de"] },
+    { "file": "manifest.webmanifest" },
+    { "file": "sw.js", "languages": ["de"] }
+  ],
+  "sitemap_extra": ["/llms.txt"]
+}

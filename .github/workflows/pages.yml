@@ -10,6 +10,7 @@ on:
     paths:
       - "site/**"
       - "cmd/wasm/**"
+      - "tools/gensite/**"
       - "internal/**"
       - "rules/**"
       - "go.mod"

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{t "notfound.title"}} | rechnungsprüfer.eu</title>
+<meta name="description" content="{{t "notfound.description"}}">
+<meta name="robots" content="{{robots "noindex"}}">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{t "common.short_name"}}">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="container-page flex-1 py-12 sm:py-16">
+<div class="mx-auto max-w-xl py-16 text-center">
+<p class="eyebrow">{{t "notfound.eyebrow"}}</p>
+<h1 class="mt-2 text-3xl font-bold tracking-tight">{{t "notfound.heading"}}</h1>
+<p class="mt-4">{{t "notfound.text"}}</p>
+<p class="mt-8"><a href="{{url "/"}}" class="btn-primary">{{t "notfound.home"}}</a></p>
+</div>
+</main>
+{{template "footer" .}}
+</body>
+</html>

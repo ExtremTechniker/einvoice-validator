@@ -12,7 +12,7 @@ function post(type, data) {
 
 async function download() {
   const res = await fetch(WASM_URL);
-  if (!res.ok) throw new Error(`Prüfprogramm nicht ladbar (HTTP ${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { key: "worker_http", vars: { status: res.status } });
   const total = Number(res.headers.get("Content-Length")) || 0;
   const reader = res.body.getReader();
   const chunks = [];
@@ -45,7 +45,7 @@ async function load() {
     self.addEventListener("einvoice-ready", resolve, { once: true });
     self.addEventListener("einvoice-error", (e) => reject(new Error(e.detail)), { once: true });
   });
-  go.run(instance).then(() => post("fatal", { error: "Prüfprogramm wurde beendet." }));
+  go.run(instance).then(() => post("fatal", { error: "validator exited", key: "worker_exited" }));
   await started;
   post("ready", { version: self.einvoiceVersion });
 }
@@ -54,7 +54,8 @@ self.onmessage = async (e) => {
   const msg = e.data;
   if (!ready) {
     ready = load();
-    ready.catch((err) => post("fatal", { error: String(err && err.message || err) }));
+    // key/vars: a text of assets/i18n/<lang>.js, translated by the page
+    ready.catch((err) => post("fatal", { error: String(err && err.message || err), key: err && err.key, vars: err && err.vars }));
   }
   if (msg.type === "load") return;
   if (msg.type === "validate") {

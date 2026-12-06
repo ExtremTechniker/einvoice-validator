@@ -3,6 +3,7 @@
 > Kostenloser Open-Source-Validator für elektronische Rechnungen (E-Rechnungen) in Deutschland und der EU. Prüft ZUGFeRD 2.x / Factur-X (alle Profile, PDF oder XML), XRechnung 3.0 (UBL und CII) und EN 16931 mit den offiziellen Regelwerken von FeRD und KoSIT und liefert dasselbe Ergebnis wie der KoSIT-Validator (219 von 219 Testdokumenten mit identischem Prüfbericht). Läuft im Browser ohne Upload (WebAssembly), als Docker-HTTP-Service und als Kommandozeilenprogramm. Lizenz: Apache 2.0. Quelltext: https://github.com/ExtremTechniker/einvoice-validator
 
 Website: https://rechnungsprüfer.eu/ (Punycode: https://xn--rechnungsprfer-qsb.eu/)
+Englische Fassung: https://xn--rechnungsprfer-qsb.eu/en/
 
 ## Kernaussagen
 
