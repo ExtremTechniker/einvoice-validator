@@ -76,6 +76,7 @@
         { "@type": "Question", "name": "Wird meine Rechnung hochgeladen?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. Die Prüfung läuft vollständig in Ihrem Browser (WebAssembly). Die Datei wird weder an diesen Server noch an Dritte übertragen. Geladen werden nur das Prüfprogramm und die Regelwerke." } },
         { "@type": "Question", "name": "Welche Formate werden geprüft?", "acceptedAnswer": { "@type": "Answer", "text": "ZUGFeRD 2.x und Factur-X in allen Profilen (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED) als PDF/A-3 mit eingebetteter XML oder als reine XML; XRechnung 3.0 in UBL (Rechnung und Gutschrift) und CII, auch Extension; EN 16931 in UBL und CII. Nicht enthalten sind Peppol BIS (keine freie Lizenz der Regeln) und ZUGFeRD 1.0 (nicht mehr gültig)." } },
         { "@type": "Question", "name": "Ist das Ergebnis verbindlich?", "acceptedAnswer": { "@type": "Answer", "text": "Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit, nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen." } },
+        { "@type": "Question", "name": "Was bedeuten Fehlercodes wie BR-DE-15 oder BR-CO-10?", "acceptedAnswer": { "@type": "Answer", "text": "Jede Meldung im Prüfbericht hat den Code der verletzten Regel: BR-DE-… kommt von der KoSIT (XRechnung), BR-… und BR-CO-… aus der EN 16931, UBL-… und CII-… aus den Syntaxregeln. Unter rechnungsprüfer.eu/fehlercodes/ ist jeder Code erklärt, mit Ursache und Lösung." } },
         { "@type": "Question", "name": "Was ist der Unterschied zwischen ZUGFeRD und XRechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Beide setzen die europäische Norm EN 16931 um. XRechnung ist der deutsche Standard der KoSIT für Rechnungen an öffentliche Auftraggeber, eine reine XML-Datei in UBL oder CII. ZUGFeRD (in Frankreich Factur-X) kommt vom FeRD und verbindet ein lesbares PDF mit eingebetteter CII-XML; das Profil XRECHNUNG bzw. EN 16931 erfüllt auch die Anforderungen der E-Rechnungspflicht." } },
         { "@type": "Question", "name": "Gelten ZUGFeRD MINIMUM und BASIC WL als E-Rechnung?", "acceptedAnswer": { "@type": "Answer", "text": "Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten deshalb nach § 14 UStG nicht als E-Rechnung, sondern als sonstige Rechnung. Der Validator prüft sie trotzdem gegen ihr Profil." } },
         { "@type": "Question", "name": "Ab wann ist die E-Rechnung in Deutschland Pflicht?", "acceptedAnswer": { "@type": "Answer", "text": "Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papier- und PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein." } },
@@ -233,7 +234,7 @@
                 <a class="btn-secondary !py-1.5 !text-xs" id="dl-xml" download>KoSIT-XML</a>
               </div>
             </div>
-            <iframe id="report" title="Prüfbericht" sandbox="allow-same-origin" class="min-h-96 w-full flex-1 rounded-b-2xl bg-white dark:bg-slate-900"></iframe>
+            <iframe id="report" title="Prüfbericht" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" class="min-h-96 w-full flex-1 rounded-b-2xl bg-white dark:bg-slate-900"></iframe>
           </div>
         </div>
       </div>
@@ -498,6 +499,10 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
           <p class="mt-3 text-sm leading-relaxed">Geprüft wird mit den offiziellen Regelwerken (FeRD für ZUGFeRD/Factur-X, KoSIT für XRechnung und EN 16931). Das Ergebnis stimmt in allen 219 Vergleichsdokumenten mit dem KoSIT-Validator überein. Das Werkzeug ist aber kein offizielles Produkt von KoSIT oder FeRD, und es prüft die technische Gültigkeit, nicht, ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen.</p>
         </details>
         <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeuten Fehlercodes wie BR-DE-15 oder BR-CO-10?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Jede Meldung im Prüfbericht hat den Code der verletzten Regel: BR-DE-… kommt von der KoSIT (XRechnung), BR-… und BR-CO-… aus der EN 16931, UBL-… und CII-… aus den Syntaxregeln. Unter <a href="/fehlercodes/" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Fehlercodes</a> ist jeder Code erklärt, mit Ursache und Lösung. Im Prüfbericht führen die Codes direkt dorthin.</p>
+        </details>
+        <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist der Unterschied zwischen ZUGFeRD und XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Beide setzen die europäische Norm EN 16931 um. XRechnung ist der deutsche Standard der KoSIT für Rechnungen an öffentliche Auftraggeber, eine reine XML-Datei in UBL oder CII. ZUGFeRD (in Frankreich Factur-X) kommt vom FeRD und verbindet ein lesbares PDF mit eingebetteter CII-XML; das Profil XRECHNUNG bzw. EN 16931 erfüllt auch die Anforderungen der E-Rechnungspflicht.</p>
         </details>
@@ -531,7 +536,8 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
     <div class="flex flex-wrap items-center justify-between gap-4">
       <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu <span class="font-normal text-slate-500">· einvoice-validator __VERSION__</span></p>
       <nav aria-label="Rechtliches" class="flex flex-wrap gap-x-6 gap-y-2">
-        <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
+        <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+      <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
         <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
         <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>
         <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">Lizenzen</a>

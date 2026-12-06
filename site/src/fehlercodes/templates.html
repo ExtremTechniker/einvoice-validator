@@ -1,0 +1,265 @@
+{{/* Page templates for the error code pages, rendered by tools/genfehlercodes.
+     Lives in site/src so Tailwind picks up the classes (see site.css). */}}
+
+{{define "head"}}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rechnungsprüfer">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{{end}}
+
+{{define "header"}}<header class="border-b border-slate-200 dark:border-slate-800">
+  <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
+    <a href="/" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="rechnungsprüfer.eu, Startseite">
+      <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 shrink-0 max-[360px]:size-7">
+      <span class="truncate">rechnungsprüfer<span class="text-brand-600 dark:text-brand-300">.eu</span></span>
+    </a>
+    <div class="flex items-center gap-2 max-[360px]:gap-1.5">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema">
+      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="Automatisch (wie System)" aria-label="Automatisch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="Hell" aria-label="Hell"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="Dunkel" aria-label="Dunkel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
+    </div>
+    <a href="/#pruefen" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="Rechnung prüfen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">Rechnung prüfen</span></a>
+    </div>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}<footer class="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm">
+    <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu</p>
+    <nav aria-label="Rechtliches" class="flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+      <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
+      <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
+      <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>
+      <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">Lizenzen</a>
+      <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">Quelltext</a>
+    </nav>
+  </div>
+</footer>
+{{end}}
+
+{{define "cta"}}<aside class="card mt-10 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <p class="font-semibold text-slate-900 dark:text-white">Rechnung prüfen</p>
+    <p class="mt-1 text-sm">XRechnung oder ZUGFeRD prüfen, mit den offiziellen Regeln von KoSIT und FeRD. Kostenlos, im Browser, ohne Upload.</p>
+  </div>
+  <a href="/#pruefen" class="btn-primary">Jetzt prüfen</a>
+</aside>
+{{end}}
+
+{{define "rule"}}<!doctype html>
+<html lang="de">
+<head>
+{{template "head"}}<title>{{.Code}}: {{.Title}} | rechnungsprüfer.eu</title>
+<meta name="description" content="{{.Desc}}">
+<link rel="canonical" href="{{abs (url .Code)}}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{{abs (url .Code)}}">
+<meta property="og:title" content="{{.Code}}: {{.Title}}">
+<meta property="og:description" content="{{.Desc}}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": {{json (printf "%s: %s" .Code .Title)}},
+      "description": {{json .Desc}},
+      "url": {{json (abs (url .Code))}},
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE__",
+      "about": {{json (printf "Validierungsregel %s (%s)" .Code (join .Sets ", "))}},
+      "isPartOf": { "@id": "https://xn--rechnungsprfer-qsb.eu/#website" },
+      "publisher": { "@type": "Person", "name": "Robert Hesselmann" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://xn--rechnungsprfer-qsb.eu/" },
+        { "@type": "ListItem", "position": 2, "name": "Fehlercodes", "item": "https://xn--rechnungsprfer-qsb.eu/fehlercodes/" },
+        { "@type": "ListItem", "position": 3, "name": {{json .Code}}, "item": {{json (abs (url .Code))}} }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header"}}
+<main class="container-page flex-1 py-10 sm:py-14">
+<nav aria-label="Brotkrumen" class="breadcrumb">
+  <a href="/">Startseite</a> <span aria-hidden="true">›</span>
+  <a href="/fehlercodes/">Fehlercodes</a> <span aria-hidden="true">›</span>
+  <span aria-current="page">{{.Code}}</span>
+</nav>
+<article class="prose-rule mt-6">
+<p class="eyebrow">{{.Group.Title}}</p>
+<h1><span class="font-mono">{{.Code}}</span>: {{.Title}}</h1>
+<div class="mt-5 flex flex-wrap gap-2">
+  {{range .Levels}}<span class="badge badge-{{.}}">{{levelName .}}</span>{{end}}
+  {{range .Sets}}<span class="badge">{{.}}</span>{{end}}
+</div>
+
+<figure class="rule-text">
+  <figcaption>Regeltext</figcaption>
+  {{range .Texts}}<blockquote lang="{{if or (has . " muss ") (has . " soll ") (has . " darf ") (has . " müssen ")}}de{{else}}en{{end}}">{{.}}</blockquote>{{end}}
+</figure>
+
+<h2>Was bedeutet {{.Code}}?</h2>
+{{.Explain}}
+
+<h2>So beheben Sie {{.Code}}</h2>
+{{.Fix}}
+
+{{template "cta"}}
+
+{{if .Terms}}<h2>Betroffene Rechnungsfelder</h2>
+<ul class="terms">
+{{range .Terms}}<li><span class="font-mono font-semibold">{{.ID}}</span>{{with .Name}} {{.}}{{end}}</li>
+{{end}}</ul>
+{{end}}
+
+<h2>Wo die Regel gilt</h2>
+<p>{{.Code}} stammt von {{join .Sources " und "}}. So wird ein Verstoß in den Prüfszenarien des Validators bewertet:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Prüfszenario</th><th scope="col">Stufe</th></tr></thead>
+<tbody>
+{{range .Scenarios}}<tr><td>{{.Scenario}}</td><td><span class="badge badge-{{.Level}}">{{levelName .Level}}</span> <span class="text-sm text-slate-500 dark:text-slate-400">{{levelNote .Level}}</span></td></tr>
+{{end}}</tbody>
+</table>
+</div>
+
+<h2>Technische Details</h2>
+<p>So steht die Regel im Schematron: der Kontext (wo geprüft wird) und der XPath-Ausdruck, der erfüllt sein muss.</p>
+{{range .Tech}}<details class="tech">
+<summary>{{.Syntax}}: {{join .Sets ", "}}</summary>
+{{with .Context}}<p class="label">Kontext</p><pre class="code"><code>{{.}}</code></pre>{{end}}
+{{with .Test}}<p class="label">Test</p><pre class="code"><code>{{.}}</code></pre>{{end}}
+</details>
+{{end}}
+
+{{if .Related}}<h2>Verwandte Fehlercodes</h2>
+<ul class="rule-list">
+{{range .Related}}<li><a href="{{url .Code}}"><span class="font-mono font-semibold">{{.Code}}</span> {{.Title}}</a></li>
+{{end}}</ul>
+{{end}}
+
+<nav aria-label="Weitere Fehlercodes" class="pager">
+  {{with .Prev}}<a href="{{url .Code}}" rel="prev">‹ <span class="font-mono">{{.Code}}</span></a>{{else}}<span></span>{{end}}
+  <a href="/fehlercodes/{{if .Group.Own}}{{.Group.Slug}}.html{{else}}#{{.Group.Slug}}{{end}}">Alle Regeln der Gruppe</a>
+  {{with .Next}}<a href="{{url .Code}}" rel="next"><span class="font-mono">{{.Code}}</span> ›</a>{{else}}<span></span>{{end}}
+</nav>
+<p class="source-note">Regeltexte und Schematron: CEN (EN 16931, EUPL 1.2), KoSIT (XRechnung, Apache 2.0), FeRD (ZUGFeRD). Erklärungen: rechnungsprüfer.eu. Keine Rechts- oder Steuerberatung.</p>
+</article>
+</main>
+{{template "footer"}}
+</body>
+</html>
+{{end}}
+
+{{define "codelist"}}<ul class="rule-list" data-filter-list>
+{{range .}}<li data-code="{{.Code}} {{.Title}}"><a href="{{url .Code}}"><span class="font-mono font-semibold">{{.Code}}</span> {{.Title}}</a></li>
+{{end}}</ul>
+{{end}}
+
+{{define "index"}}<!doctype html>
+<html lang="de">
+<head>
+{{template "head"}}<title>Fehlercodes der E-Rechnung erklärt: XRechnung, ZUGFeRD, EN 16931 | rechnungsprüfer.eu</title>
+<meta name="description" content="Alle Fehlercodes der Prüfung von XRechnung und ZUGFeRD erklärt: BR-DE, BR-CO, BR-S, PEPPOL, UBL-CR, CII-SR und mehr. Was die Meldung bedeutet und wie Sie sie beheben.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/fehlercodes/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/fehlercodes/">
+<meta property="og:title" content="Fehlercodes der E-Rechnung erklärt">
+<meta property="og:description" content="Was BR-DE-15, BR-CO-10, UBL-CR-646 und die anderen Meldungen der KoSIT- und EN-16931-Prüfung bedeuten und wie Sie sie beheben.">
+<script src="/assets/fehlercodes.js?v=__VERSION__" defer></script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header"}}
+<main class="container-page flex-1 py-10 sm:py-14">
+<div class="prose-rule">
+<p class="eyebrow">Fehlercodes</p>
+<h1>Fehlercodes der E-Rechnung erklärt</h1>
+<p class="lead">Wer eine XRechnung oder ZUGFeRD-Rechnung prüft, bekommt Meldungen wie <a href="/fehlercodes/BR-DE-15.html">BR-DE-15</a>, <a href="/fehlercodes/BR-CO-10.html">BR-CO-10</a> oder <a href="/fehlercodes/UBL-CR-646.html">UBL-CR-646</a>. Hier steht zu jedem Code, was er bedeutet, warum er auftritt und wie Sie ihn beheben. Grundlage sind die offiziellen Regelwerke, die auch der Validator auf dieser Seite verwendet: EN 16931 (CEN), XRechnung 3.0.2 (KoSIT) und ZUGFeRD 2.5.2 (FeRD).</p>
+<div class="search">
+  <label for="code-search" class="label">Fehlercode suchen</label>
+  <input id="code-search" type="search" class="field" placeholder="z. B. BR-DE-15 oder Leitweg" autocomplete="off" spellcheck="false">
+  <p id="code-search-hint" class="mt-2 text-sm text-slate-500 dark:text-slate-400" hidden></p>
+</div>
+<nav aria-label="Gruppen" class="toc">
+<ul>
+{{range .Groups}}<li><a href="{{if .Own}}/fehlercodes/{{.Slug}}.html{{else}}#{{.Slug}}{{end}}">{{.Title}}</a> <span class="text-slate-500 dark:text-slate-400">({{len .Rules}})</span></li>
+{{end}}</ul>
+</nav>
+{{range .Groups}}<section id="{{.Slug}}" class="group">
+<h2>{{.Title}}</h2>
+<p>{{.Intro}}</p>
+{{if .Own}}<p><a href="/fehlercodes/{{.Slug}}.html">Alle {{len .Rules}} Regeln ansehen ›</a></p>
+{{else}}{{template "codelist" .Rules}}{{end}}
+</section>
+{{end}}
+<h2>Fehler, Warnung, Hinweis</h2>
+<p><strong>Fehler</strong> (im Schematron <code>fatal</code>) führen dazu, dass die Rechnung abgelehnt wird. <strong>Warnungen</strong> sollten geklärt werden, die Rechnung gilt aber als gültig. <strong>Hinweise</strong> dienen nur der Information. Die KoSIT stuft in den XRechnung-Szenarien einzelne Regeln der EN 16931 hoch oder herab; die Seite zu jedem Code zeigt die Stufe je Prüfszenario.</p>
+{{template "cta"}}
+<p class="source-note">Regeltexte und Schematron: CEN (EN 16931, EUPL 1.2), KoSIT (XRechnung, Apache 2.0), FeRD (ZUGFeRD). Die strukturellen Prüfungen von FeRD (FX-SCH-A-…) nennen das betroffene Element bereits in der Meldung und haben keine eigene Seite. Keine Rechts- oder Steuerberatung.</p>
+</div>
+</main>
+{{template "footer"}}
+</body>
+</html>
+{{end}}
+
+{{define "group"}}<!doctype html>
+<html lang="de">
+<head>
+{{template "head"}}<title>{{.Title}}: alle Fehlercodes erklärt | rechnungsprüfer.eu</title>
+<meta name="description" content="{{.Intro}}">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/fehlercodes/{{.Slug}}.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/fehlercodes/{{.Slug}}.html">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Intro}}">
+<script src="/assets/fehlercodes.js?v=__VERSION__" defer></script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header"}}
+<main class="container-page flex-1 py-10 sm:py-14">
+<nav aria-label="Brotkrumen" class="breadcrumb">
+  <a href="/">Startseite</a> <span aria-hidden="true">›</span>
+  <a href="/fehlercodes/">Fehlercodes</a> <span aria-hidden="true">›</span>
+  <span aria-current="page">{{.Title}}</span>
+</nav>
+<div class="prose-rule mt-6">
+<p class="eyebrow">Fehlercodes</p>
+<h1>{{.Title}}</h1>
+<p class="lead">{{.Intro}}</p>
+<div class="search">
+  <label for="code-search" class="label">In dieser Gruppe suchen</label>
+  <input id="code-search" type="search" class="field" placeholder="Code oder Elementname" autocomplete="off" spellcheck="false">
+  <p id="code-search-hint" class="mt-2 text-sm text-slate-500 dark:text-slate-400" hidden></p>
+</div>
+{{template "codelist" .Rules}}
+{{template "cta"}}
+</div>
+</main>
+{{template "footer"}}
+</body>
+</html>
+{{end}}
