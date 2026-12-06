@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -141,14 +142,39 @@ func TestMissingDefaultText(t *testing.T) {
 	}
 }
 
-// The real website builds, and every text it uses exists in German.
+// Links to a page of this site (not to files like /assets/… or /lizenzen/…).
+var pageLink = regexp.MustCompile(`<a [^>]*href="(/[^"]*)"[^>]*>`)
+
+// The real website builds, every text it uses exists in German, and pages in
+// other languages link to pages of their own language (except language links,
+// which carry hreflang).
 func TestSite(t *testing.T) {
 	s, err := Load(filepath.Join("..", "..", "site"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Build(t.TempDir()); err != nil {
+	out := t.TempDir()
+	if err := s.Build(out); err != nil {
 		t.Fatal(err)
+	}
+	for _, l := range s.Config.Languages {
+		if l.Prefix == "" {
+			continue
+		}
+		for _, p := range s.Config.Pages {
+			if !p.In(l.Code) || !strings.HasSuffix(p.File, ".html") {
+				continue
+			}
+			body := read(t, filepath.Join(out, l.Code, p.File))
+			for _, m := range pageLink.FindAllStringSubmatch(body, -1) {
+				href := m[1]
+				if strings.Contains(m[0], "hreflang=") || strings.HasPrefix(href, l.Prefix+"/") ||
+					strings.HasPrefix(href, "/lizenzen/") || strings.HasPrefix(href, "/assets/") || strings.HasPrefix(href, "/samples/") {
+					continue
+				}
+				t.Errorf("%s/%s: Link auf %s (Standardsprache) ohne hreflang: %s", l.Code, p.File, href, m[0])
+			}
+		}
 	}
 	// Texts in a language that the default language lacks are never shown:
 	// most likely a renamed key.

@@ -43,9 +43,9 @@
   <div class="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm">
     <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu</p>
     <nav aria-label="{{t "common.legal_nav"}}" class="flex flex-wrap gap-x-6 gap-y-2">
-      <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.imprint"}}</a>
-      <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.privacy"}}</a>
-      <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.report_bug"}}</a>
+      <a href="{{url "/impressum.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.imprint"}}</a>
+      <a href="{{url "/datenschutz.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.privacy"}}</a>
+      <a href="{{url "/fehler-melden.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.report_bug"}}</a>
       <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.licenses"}}</a>
       <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.source"}}</a>
       {{template "lang-links" .}}
