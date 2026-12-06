@@ -27,8 +27,9 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   `customLevel` der KoSIT) sowie Kontext und XPath-Test aus dem Schematron. Für alle Regeln von
   KoSIT, PEPPOL, EN 16931 (BR, BR-CO, BR-CL) und die Syntaxregeln gibt es deutsche Erklärungen
   (handgeschrieben in `site/src/fehlercodes/*.md` oder aus Vorlagen für USt-Kategorien,
-  Nachkommastellen und UBL/CII-Syntaxregeln). Dazu eine Übersicht mit Suche und die Einträge in
-  der Sitemap. Im Prüfbericht auf der Website führen die Codes direkt zu ihrer Seite.
+  Nachkommastellen und UBL/CII-Syntaxregeln). Dazu eine Übersicht mit Suche und eine eigene Sitemap
+  `sitemap-fehlercodes.xml`; `sitemap.xml` ist jetzt ein Sitemap-Index auf sie und auf
+  `sitemap-seiten.xml` mit den übrigen Seiten. Im Prüfbericht auf der Website führen die Codes direkt zu ihrer Seite.
 - Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
   Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
   oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite
