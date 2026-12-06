@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/</loc><lastmod>__DATE__</lastmod></url>
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/datenschutz.html</loc><lastmod>__DATE__</lastmod></url>
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/llms.txt</loc><lastmod>__DATE__</lastmod></url>
-</urlset>
+<!-- Sitemap-Index: Seiten der Website und die Fehlercode-Seiten
+     (sitemap-fehlercodes.xml erzeugt tools/genfehlercodes beim Bauen). -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://xn--rechnungsprfer-qsb.eu/sitemap-seiten.xml</loc><lastmod>__DATE__</lastmod></sitemap>
+  <sitemap><loc>https://xn--rechnungsprfer-qsb.eu/sitemap-fehlercodes.xml</loc><lastmod>__DATE__</lastmod></sitemap>
+</sitemapindex>

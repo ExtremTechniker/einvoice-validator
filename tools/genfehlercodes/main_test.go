@@ -83,10 +83,6 @@ func TestNoDashes(t *testing.T) {
 func TestWrite(t *testing.T) {
 	s := buildSite(t)
 	out := t.TempDir()
-	sitemap := `<?xml version="1.0" encoding="UTF-8"?>` + "\n<urlset>\n</urlset>\n"
-	if err := os.WriteFile(filepath.Join(out, "sitemap.xml"), []byte(sitemap), 0o644); err != nil {
-		t.Fatal(err)
-	}
 	if err := s.write(out); err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +111,7 @@ func TestWrite(t *testing.T) {
 			}
 		}
 	}
-	sm, _ := os.ReadFile(filepath.Join(out, "sitemap.xml"))
+	sm, _ := os.ReadFile(filepath.Join(out, "sitemap-fehlercodes.xml"))
 	if n := strings.Count(string(sm), "<url>"); n != len(s.Rules)+1+2 {
 		t.Errorf("sitemap has %d URLs, want %d", n, len(s.Rules)+3)
 	}

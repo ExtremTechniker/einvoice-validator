@@ -1,7 +1,7 @@
 // Command genfehlercodes writes one web page per validation rule (error code)
 // of the built-in rule sets into the website: what the rule means, how to fix
 // it, which invoice fields and scenarios it concerns, and the rule as it is
-// checked (context and XPath test). Plus an overview and the sitemap entries.
+// checked (context and XPath test). Plus an overview and sitemap-fehlercodes.xml.
 //
 //	go run ./tools/genfehlercodes -out site/dist
 //
@@ -419,7 +419,7 @@ func loadTermNames(fsys fs.FS, file string) (map[string]string, error) {
 	return names, sc.Err()
 }
 
-// write renders all pages into out/fehlercodes and adds them to out/sitemap.xml.
+// write renders all pages into out/fehlercodes and their sitemap out/sitemap-fehlercodes.xml.
 func (s *Site) write(out string) error {
 	dir := filepath.Join(out, "fehlercodes")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -450,23 +450,17 @@ func (s *Site) write(out string) error {
 		}
 		urls = append(urls, pageURL(r.Code))
 	}
-	return addToSitemap(filepath.Join(out, "sitemap.xml"), urls)
+	return writeSitemap(filepath.Join(out, "sitemap-fehlercodes.xml"), urls)
 }
 
-func addToSitemap(file string, urls []string) error {
-	data, err := os.ReadFile(file)
-	if err != nil {
-		return err
-	}
+// writeSitemap writes the sitemap of the error code pages; sitemap.xml (a
+// sitemap index, site/static) points to it. __DATE__ is set by build.sh.
+func writeSitemap(file string, urls []string) error {
 	var b strings.Builder
+	b.WriteString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
 	for _, u := range urls {
 		fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>__DATE__</lastmod></url>\n", baseURL, u)
 	}
-	const end = "</urlset>"
-	i := bytes.LastIndex(data, []byte(end))
-	if i < 0 {
-		return fmt.Errorf("%s: no %s", file, end)
-	}
-	out := append(append(append([]byte{}, data[:i]...), b.String()...), data[i:]...)
-	return os.WriteFile(file, out, 0o644)
+	b.WriteString("</urlset>\n")
+	return os.WriteFile(file, []byte(b.String()), 0o644)
 }
