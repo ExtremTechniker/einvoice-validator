@@ -22,9 +22,14 @@ Website: https://rechnungsprüfer.eu/ (Punycode: https://xn--rechnungsprfer-qsb.
 - Kubernetes: Helm-Chart als OCI-Artefakt, `helm install einvoice-validator oci://ghcr.io/extremtechniker/charts/einvoice-validator` (Chart-Version = Image-Version; Ingress, Gateway-API-HTTPRoute, HPA, eigene KoSIT-Konfigurationen als Volumes).
 - CI: JUnit-Ausgabe, eine Rechnung je Testfall. Ordner als Argument prüfen alle .xml/.pdf darin.
 
+## Fehlercodes
+
+Zu jedem Fehlercode der Prüfung (BR-DE-…, BR-…, BR-CO-…, BR-CL-…, BR-S-… usw., PEPPOL-EN16931-…, UBL-CR/SR/DT-…, CII-SR/DT-…, BR-FXEXT-…) gibt es eine Seite mit Bedeutung, Lösung, betroffenen Rechnungsfeldern (BT/BG), Stufe je Prüfszenario und dem Schematron-Test: https://xn--rechnungsprfer-qsb.eu/fehlercodes/CODE.html, z. B. https://xn--rechnungsprfer-qsb.eu/fehlercodes/BR-DE-15.html. Übersicht: https://xn--rechnungsprfer-qsb.eu/fehlercodes/
+
 ## Links
 
 - [Startseite mit Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/)
+- [Fehlercodes erklärt](https://xn--rechnungsprfer-qsb.eu/fehlercodes/)
 - [Quelltext und Dokumentation (README)](https://github.com/ExtremTechniker/einvoice-validator)
 - [Lizenzhinweise](https://xn--rechnungsprfer-qsb.eu/lizenzen/NOTICE.txt)
 - [Datenschutz](https://xn--rechnungsprfer-qsb.eu/datenschutz.html)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the website into site/dist: static pages, Tailwind CSS, the validator
-# as WebAssembly (gzip-compressed), sample invoices and license texts.
+# Builds the website into site/dist: static pages, one page per error code
+# (tools/genfehlercodes), Tailwind CSS, the validator as WebAssembly
+# (gzip-compressed), sample invoices and license texts.
 # Needs Go and Node (npm ci in site/ once). Used locally and by
 # .github/workflows/pages.yml.
 set -euo pipefail
@@ -23,6 +24,9 @@ fi
 mkdir -p "$out"
 find "$out" -mindepth 1 -delete
 cp -R static/. "$out/"
+
+echo "fehlercodes"
+(cd .. && go run ./tools/genfehlercodes -rules rules -src site/src/fehlercodes -out "site/$out")
 
 echo "wasm ($version)"
 GOOS=js GOARCH=wasm go build -trimpath -ldflags "-s -w -X main.version=$version" \

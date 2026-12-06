@@ -21,6 +21,14 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   
 ### Hinzugefügt
 
+- Website: eine Seite je Fehlercode unter `/fehlercodes/` (z. B. `/fehlercodes/BR-DE-15.html`),
+  erzeugt von `tools/genfehlercodes` aus den eingebauten Regelwerken: was die Regel bedeutet, wie
+  man den Fehler behebt, betroffene Rechnungsfelder, Stufe je Prüfszenario (inklusive
+  `customLevel` der KoSIT) sowie Kontext und XPath-Test aus dem Schematron. Für alle Regeln von
+  KoSIT, PEPPOL, EN 16931 (BR, BR-CO, BR-CL) und die Syntaxregeln gibt es deutsche Erklärungen
+  (handgeschrieben in `site/src/fehlercodes/*.md` oder aus Vorlagen für USt-Kategorien,
+  Nachkommastellen und UBL/CII-Syntaxregeln). Dazu eine Übersicht mit Suche und die Einträge in
+  der Sitemap. Im Prüfbericht auf der Website führen die Codes direkt zu ihrer Seite.
 - Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
   Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
   oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite

@@ -228,6 +228,7 @@ if (drop) {
     frame.classList.remove("hidden");
     frame.onload = () => {
       themeFrame();
+      linkCodes();
       try {
         const h = frame.contentDocument.documentElement.scrollHeight;
         frame.style.height = Math.max(384, h + 16) + "px";
@@ -236,6 +237,42 @@ if (drop) {
     frame.srcdoc = r.html;
     setStatus("Prüfprogramm geladen", "ok");
     if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Rule codes in the report (BR-DE-15, UBL-CR-646, …) link to their page
+  // under /fehlercodes/ with explanation and fix. Only the shown report is
+  // changed; the downloads stay as the validator wrote them.
+  const CODE_RE = /\b(?:BR|UBL|CII|PEPPOL)-[A-Z0-9]+(?:-[A-Za-z0-9]+)*\b/g;
+  function linkCodes() {
+    let doc;
+    try { doc = $("report").contentDocument; } catch { return; }
+    if (!doc || !doc.body) return;
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && n.parentElement.closest("a, script, style, textarea")
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const nodes = [];
+    const has = new RegExp(CODE_RE.source); // without g: no lastIndex state
+    while (walker.nextNode()) if (has.test(walker.currentNode.data)) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const text = node.data;
+      const frag = doc.createDocumentFragment();
+      let last = 0;
+      for (const m of text.matchAll(CODE_RE)) {
+        if (!/\d/.test(m[0])) continue;
+        frag.append(text.slice(last, m.index));
+        const a = doc.createElement("a");
+        a.href = `${location.origin}/fehlercodes/${m[0]}.html`;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.title = `${m[0]}: Erklärung und Lösung`;
+        a.textContent = m[0];
+        frag.append(a);
+        last = m.index + m[0].length;
+      }
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    }
   }
 
   // Our report pages use "color-scheme: light dark"; make them follow the

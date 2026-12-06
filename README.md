@@ -300,6 +300,14 @@ cd site && npm ci && ./build.sh       # → site/dist
 python3 -m http.server -d dist 8000   # http://localhost:8000
 ```
 
+Unter `/fehlercodes/` hat jeder Fehlercode der eingebauten Regelwerke eine eigene Seite (Bedeutung,
+Lösung, betroffene Felder, Stufe je Szenario, Schematron-Test). `build.sh` erzeugt sie mit
+`go run ./tools/genfehlercodes` aus `rules/` und den Texten in `site/src/fehlercodes/`: dort
+stehen die Seitenvorlagen (`templates.html`) und die handgeschriebenen Erklärungen (`*.md`, ein
+Abschnitt `# CODE` je Regel: Titel, Erklärung, `---`, Lösung). Regeln ohne eigenen Text bekommen
+ihn aus Vorlagen in `tools/genfehlercodes/families.go`. Ein Text für einen Code, den es in den
+Regelwerken nicht gibt, bricht den Build ab.
+
 Vor dem ersten Veröffentlichen die Platzhalter in `site/static/impressum.html` und
 `datenschutz.html` ausfüllen; in CI bricht `build.sh` sonst ab. `og.png` entsteht aus
 `site/src/og.html` (Befehl steht in der Datei).
