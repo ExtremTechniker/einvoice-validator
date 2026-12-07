@@ -177,7 +177,7 @@ window.InvoiceView = (function () {
         const desc = el("td", "py-3 pr-3 align-top",
           mark(el("span", "font-medium text-slate-900 dark:text-white", l.name || "–"), l.name ? k + "name" : ""));
         const extra = [[l.description !== l.name ? l.description : "", "description"], [l.note, "note"],
-          [l.period_start || l.period_end ? "Zeitraum: " + period(l.period_start, l.period_end) : "", "period_start"],
+          [l.period_start || l.period_end ? "Zeitraum: " + period(l.period_start, l.period_end) : "", l.period_start ? "period_start" : "period_end"],
           [l.seller_id ? "Art.-Nr.: " + l.seller_id : "", "seller_id"]].filter((x) => x[0]);
         for (const [x, key] of extra) desc.append(mark(el("span", "mt-0.5 block whitespace-pre-line text-xs text-slate-500 dark:text-slate-400", x), k + key));
         const unit = UNITS[l.unit] || l.unit || "";

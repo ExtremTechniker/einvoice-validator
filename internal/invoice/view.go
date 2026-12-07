@@ -136,7 +136,7 @@ func Read(doc []byte) (*Data, error) {
 	if err != nil {
 		return nil, err
 	}
-	return read(d, nil)
+	return (&reader{}).read(d)
 }
 
 // ReadDocument is Read for a parsed document; with origins it also notes
@@ -146,16 +146,16 @@ func ReadDocument(doc *xmltree.Document, withOrigins bool) (*Data, Origins, erro
 	if withOrigins {
 		o = Origins{}
 	}
-	d, err := read(doc, o)
+	r := &reader{o: o}
+	d, err := r.read(doc)
 	return d, o, err
 }
 
-func read(doc *xmltree.Document, o Origins) (*Data, error) {
+func (r *reader) read(doc *xmltree.Document) (*Data, error) {
 	root := doc.Element()
 	if root == nil {
 		return nil, ErrNotInvoice
 	}
-	r := &reader{o: o}
 	switch {
 	case root.Local == "CrossIndustryInvoice":
 		return r.cii(root), nil

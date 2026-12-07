@@ -126,7 +126,7 @@
   .xv-row[aria-selected="true"] { @apply bg-brand-100 dark:bg-brand-900/50; }
   .xv-row.xv-err .xv-ln { @apply bg-red-100 font-bold text-red-700 dark:bg-red-950 dark:text-red-300; }
   .xv-row.xv-warn .xv-ln { @apply bg-amber-100 font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300; }
-  .xv-more { @apply rounded border border-dashed border-slate-400 px-1.5 font-sans text-[11px] text-slate-600 hover:bg-slate-200 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800; }
+  .xv-more { @apply inline-block cursor-pointer rounded border border-dashed border-slate-400 px-1.5 font-sans text-[11px] text-slate-600 hover:bg-slate-200 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800; }
   .xml-t { @apply text-brand-700 dark:text-brand-300; }
   .xml-a { @apply text-amber-700 dark:text-amber-300; }
   .xml-v { @apply text-emerald-700 dark:text-emerald-300; }

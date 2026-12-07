@@ -55,7 +55,9 @@
     box.append(more);
   }
 
+  let shown = 0; // counts results shown: a late result must not cover a newer one
   function showError(text) {
+    shown++;
     if (window.Experten) window.Experten.detach();
     $("result").hidden = false;
     const box = $("check");
@@ -85,9 +87,11 @@
   }
 
   async function show(r, name) {
+    const view = ++shown;
     if (r.error) { showError(translateError(r.error)); return; }
     const rep = JSON.parse(r.json);
     if (rep.errors > 0) await loadTitles();
+    if (view !== shown) return;
     if (!r.invoice) {
       showError("Die Datei ist keine E-Rechnung im Format XRechnung, ZUGFeRD 2 oder Factur-X (UBL oder CII).");
       return;
@@ -97,7 +101,8 @@
     $("print").hidden = false;
     if (window.Experten) window.Experten.detach();
     window.InvoiceView.render($("doc"), JSON.parse(r.invoice), rep.source || {});
-    await showExpert(r);
+    await showExpert(r, view);
+    if (view !== shown) return; // a newer file or the switch took over
     renderCheck(r, rep);
     const dl = $("dl-xml");
     dl.hidden = !r.invoice_xml;
@@ -130,26 +135,32 @@
   // container-page otherwise); the switch decides, not the file.
   const setWide = () => $("result").classList.toggle("max-w-none", expert.checked);
   setWide();
-  async function showExpert(r) {
+  // view: the number of the result (see show); after each wait the view is
+  // only attached if that result is still the one shown and the switch on.
+  async function showExpert(r, view) {
     if (!expert.checked || !r.expert) return;
     try {
       await loadExpert();
       const ex = JSON.parse(r.expert);
       if (ex.findings && ex.findings.length) await loadTitles();
+      if (view !== shown || !expert.checked) return;
       window.Experten.attach($("doc"), ex, { titles });
     } catch (e) {
       setStatus(String(e.message || e), "bad");
     }
   }
-  let last = null; // the open file, to open it again with the expert data
+  // the open file (a File or Blob, not a copy of its bytes), to open it
+  // again with the expert data
+  let last = null;
   expert.addEventListener("change", () => {
     // stored only while on, like the theme (see datenschutz.html)
     try { if (expert.checked) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* storage blocked */ }
     setWide();
     if (!expert.checked) {
+      shown++; // a view still loading stays away
       if (window.Experten) window.Experten.detach();
     } else if (last) {
-      open(last.bytes.slice(0), last.name);
+      open(last.file, last.name);
     }
   });
 
@@ -195,11 +206,13 @@
     pending.clear();
   }
 
-  function open(bytes, name) {
+  async function open(file, name) {
     startWorker();
-    last = { bytes: bytes.slice(0), name }; // the worker gets (and detaches) the original
+    last = { file, name };
     if (fatal) { showError(fatal); return; }
     const id = ++seq;
+    const bytes = await file.arrayBuffer(); // transferred to the worker
+    if (id !== seq) return;
     setStatus(isReady ? `Öffne ${name} …` : "Wird geöffnet, sobald das Anzeigeprogramm geladen ist …", "busy");
     new Promise((resolve) => {
       pending.set(id, resolve);
@@ -218,7 +231,7 @@
   async function handleFile(file) {
     if (!file) return;
     if (file.size > MAX_BYTES) { showError("Die Datei ist größer als 20 MB."); return; }
-    open(await file.arrayBuffer(), file.name);
+    open(file, file.name);
   }
 
   const input = $("file");
@@ -233,7 +246,7 @@
       startWorker();
       const url = btn.dataset.sample;
       const res = await fetch(url);
-      open(await res.arrayBuffer(), url.split("/").pop());
+      open(await res.blob(), url.split("/").pop());
     });
   }
   $("again").addEventListener("click", () => { drop.scrollIntoView({ behavior: "smooth", block: "center" }); input.click(); });

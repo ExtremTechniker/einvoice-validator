@@ -274,7 +274,11 @@ if (drop) {
       document.head.append(s);
     });
   }
+  // Each call (and switching off, hiding the invoice) counts up; after each
+  // wait the view is attached only if no newer result or switch came since.
+  let expertTurn = 0;
   async function showExpert(r) {
+    const turn = ++expertTurn;
     if (window.Experten) window.Experten.detach();
     if (!expert || !expert.checked || !r.expert) return;
     try {
@@ -284,6 +288,7 @@ if (drop) {
       if (!titles && ex.findings && ex.findings.length) {
         try { titles = await (await fetch("/fehlercodes/titel.json?v=__VERSION__")).json(); } catch { titles = {}; }
       }
+      if (turn !== expertTurn || !expert.checked) return;
       window.Experten.attach($("invoice-doc"), ex, { titles });
     } catch (e) {
       expertScript = null;
@@ -295,11 +300,12 @@ if (drop) {
     expert.addEventListener("change", () => {
       // stored only while on, like the theme (see datenschutz.html)
       try { if (expert.checked) localStorage.setItem(EXPERT_KEY, "1"); else localStorage.removeItem(EXPERT_KEY); } catch { /* storage blocked */ }
-      if (!expert.checked) { if (window.Experten) window.Experten.detach(); return; }
+      if (!expert.checked) { expertTurn++; if (window.Experten) window.Experten.detach(); return; }
       if (last) { view = "invoice"; validate(last.bytes, last.name); }
     });
   }
   function hideInvoice() {
+    expertTurn++;
     if (window.Experten) window.Experten.detach();
     if (!tabs) return;
     tabs.hidden = true;
