@@ -145,7 +145,8 @@ window.Experten = (function () {
     grid.append(left);
     left.append(doc);
 
-    const status = el("p", "xv-status", "Feld in der Rechnung berühren oder XML-Zeile anklicken.");
+    const HINT = "Feld in der Rechnung berühren oder XML-Zeile anklicken.";
+    const status = el("p", "xv-status", HINT);
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     const code = el("div", "xv-code");
@@ -427,6 +428,19 @@ window.Experten = (function () {
       }
     }
 
+    // A click into the invoice ends a selection made in the XML (line and
+    // field); with Shift held it stays, to compare it with other fields.
+    function clearSelection() {
+      for (const e of selected) e.classList.remove("xv-sel");
+      selected = [];
+      const r = rowAt(active);
+      if (r) { r.classList.remove("xv-active"); r.setAttribute("aria-selected", "false"); }
+      active = 0;
+      code.removeAttribute("aria-activedescendant");
+      status.textContent = HINT;
+      if (!on) clearField();
+    }
+
     // ---- events ----
     const onOver = (e) => {
       const t = e.target.closest("[data-f]");
@@ -441,11 +455,13 @@ window.Experten = (function () {
     };
     const onBlur = () => clearField();
     const onKeyDoc = (e) => { if (e.key === "Escape") clearField(); };
+    const onClickDoc = (e) => { if (!e.shiftKey && (active || selected.length)) clearSelection(); };
     doc.addEventListener("mouseover", onOver);
     doc.addEventListener("mouseout", onOut);
     doc.addEventListener("focusin", onFocus);
     doc.addEventListener("focusout", onBlur);
     doc.addEventListener("keydown", onKeyDoc);
+    doc.addEventListener("click", onClickDoc);
 
     code.addEventListener("click", (e) => {
       const r = e.target.closest(".xv-row");
@@ -490,6 +506,7 @@ window.Experten = (function () {
         doc.removeEventListener("focusin", onFocus);
         doc.removeEventListener("focusout", onBlur);
         doc.removeEventListener("keydown", onKeyDoc);
+        doc.removeEventListener("click", onClickDoc);
         window.removeEventListener("scroll", onScroll, { capture: true });
         resized.disconnect();
         unmarkFields();
