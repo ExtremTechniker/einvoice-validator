@@ -44,10 +44,11 @@ lastmod() {
   d=$(git log -1 --format=%cs -- "$@" 2>/dev/null || true)
   echo "${d:-$date}"
 }
-# sitemap-seiten.xml: __DATE:file__ per page, file relative to static/
-for p in $(grep -o '__DATE:[^_]*__' "$out/sitemap-seiten.xml" | sort -u); do
+# __DATE:file__ (file relative to static/): sitemap-seiten.xml and
+# dateModified of the pages
+for p in $(grep -oh '__DATE:[^_]*__' "$out/sitemap-seiten.xml" "$out"/*.html | sort -u); do
   f=${p#__DATE:}
-  sed -i "s|$p|$(lastmod "static/${f%__}")|g" "$out/sitemap-seiten.xml"
+  sed -i "s|$p|$(lastmod "static/${f%__}")|g" "$out/sitemap-seiten.xml" "$out"/*.html
 done
 pages_date=$(grep -o '<lastmod>[0-9-]*' "$out/sitemap-seiten.xml" | cut -c10- | sort | tail -n1)
 # error code pages: rules, explanations and the generator

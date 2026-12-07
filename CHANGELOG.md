@@ -11,6 +11,9 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Hinzugefügt
 
+- Website: Vergleichsseite `/kosit-validator.html` (KoSIT-Validator online und ohne Java):
+  Unterschiede in einer Tabelle, wie die Übereinstimmung geprüft wird, wo es Abweichungen gibt und
+  wann der KoSIT-Validator die bessere Wahl ist; mit FAQ.
 - Website: XRechnung-Viewer (`/xrechnung-viewer.html`) für Nicht-Techniker. Zeigt XRechnung und
   ZUGFeRD/Factur-X als gewohnte Rechnung an (Absender, Empfänger, Positionen, Nachlässe, USt. je
   Satz, Zahlbetrag, Bankverbindung, Hinweise), mit Drucken/als PDF speichern, Anhängen zum

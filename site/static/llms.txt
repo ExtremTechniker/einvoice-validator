@@ -30,6 +30,7 @@ Zu jedem Fehlercode der Prüfung (BR-DE-…, BR-…, BR-CO-…, BR-CL-…, BR-S-
 
 - [Startseite mit Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/)
 - [XRechnung-Viewer: E-Rechnung (XRechnung, ZUGFeRD) lesbar anzeigen, drucken, Anhänge und eingebettete XML herunterladen](https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html)
+- [Vergleich mit dem KoSIT-Validator: gleiche Konfiguration, identischer Prüfbericht, ohne Java](https://xn--rechnungsprfer-qsb.eu/kosit-validator.html)
 - [Fehlercodes erklärt](https://xn--rechnungsprfer-qsb.eu/fehlercodes/)
 - [Quelltext und Dokumentation (README)](https://github.com/ExtremTechniker/einvoice-validator)
 - [Lizenzhinweise](https://xn--rechnungsprfer-qsb.eu/lizenzen/NOTICE.txt)
