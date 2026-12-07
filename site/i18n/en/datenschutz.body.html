@@ -1,0 +1,54 @@
+<h1>Privacy policy</h1>
+<p class="text-sm text-slate-500">As of: December 2026</p>
+<p>This is a translation of the German <a href="/datenschutz.html" hreflang="de">Datenschutzerklärung</a>; the German version is binding.</p>
+
+<h2>Summary</h2>
+<ul>
+<li><strong>Your invoices are not transmitted.</strong> The check runs entirely in your browser. Files that you select or drag in do not leave your device.</li>
+<li>No cookies, no tracking, no analytics or advertising services, no fonts or scripts from third parties. The browser only stores whether you chose the light or dark theme and whether you switched on the expert view, and only if you choose to. If you install the site as an app, the browser also stores the program files for offline use.</li>
+<li>When you visit the site, the content delivery network Cloudflare and the hosting provider GitHub process technically necessary connection data (e.g. your IP address).</li>
+</ul>
+
+<h2>1. Controller</h2>
+<address>
+Robert Hesselmann<br>
+Kronprinzenstraße 83<br>
+40217 Düsseldorf<br>
+Germany<br>
+E-mail: <a href="mailto:hi@extremtechniker.dev">hi@extremtechniker.dev</a>
+</address>
+
+<h2>2. Provision of the website (hosting)</h2>
+<p>This website is provided via GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When the pages are accessed, GitHub processes the data technically necessary to deliver them, in particular your IP address, the date and time of the request, the address requested, the referrer and information about your browser and operating system. According to GitHub, it uses this data to deliver the pages and to ensure security, and it may store it in server log files.</p>
+<p>The legal basis is Art. 6(1)(f) GDPR. The legitimate interest lies in providing the website securely and reliably. GitHub may process data in the USA; GitHub is certified under the EU-US Data Privacy Framework (adequacy decision of the European Commission, Art. 45 GDPR). For details see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>. We have no influence on how long GitHub stores data; we do not receive any log files ourselves. Because requests pass through Cloudflare (see below), GitHub usually does not receive your IP address but that of a Cloudflare server.</p>
+
+<h3>Content delivery network (Cloudflare)</h3>
+<p>The website is delivered via the content delivery network and security service of Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. All requests pass through Cloudflare servers, which cache the content, deliver it faster and fend off attacks (e.g. denial-of-service attacks). For this purpose Cloudflare processes the connection data of your request, in particular IP address, date and time, the address requested, referrer and information about your browser and operating system, and may store it in logs. The content of your invoices does not reach Cloudflare, because invoices are not transmitted (section 3).</p>
+<p>The legal basis is Art. 6(1)(f) GDPR; the legitimate interest lies in providing the website quickly, securely and reliably. A data processing agreement pursuant to Art. 28 GDPR is in place with Cloudflare. Cloudflare may process data in the USA and is certified under the EU-US Data Privacy Framework (Art. 45 GDPR); the EU standard contractual clauses apply in addition. For details see the <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>. Cloudflare does not set any cookies on this website.</p>
+
+<h2>3. Checking invoices</h2>
+<p>For the check, your browser downloads the validator program with the rule sets (a WebAssembly file of about 5&nbsp;MB) from this website and, if needed, sample invoices. The browser reads your own files locally and passes them to the validator program, which runs in a background process (web worker) on your device. Your invoices and the validation results are not transmitted to us or to third parties (not to GitHub or Cloudflare either). Downloads of the validation reports are also created locally in the browser. Once you close or reload the page, the file and the result are removed from the browser's memory.</p>
+<p>By means of a Content Security Policy, the page restricts scripts to connecting only to this website.</p>
+
+<h2>4. Cookies and local storage</h2>
+<p>This website does not set any cookies. If you choose the light or dark theme with the selector at the top right, your choice is stored in your browser's local storage (entry <code>theme</code> with the value <code>light</code> or <code>dark</code>) so that it is kept the next time you visit. The entry does not leave your device and contains no information about you. Storing it is strictly necessary for this function, which you have expressly requested (Section 25(2) No. 2 TDDDG, German Telecommunications Digital Services Data Protection Act). If you choose “Automatic” (theme as in your system, the default), the entry is deleted; you can also remove it at any time in your browser settings. As long as you choose nothing, nothing is stored. Likewise, the browser remembers when you switch on the expert view in the XRechnung viewer or in the app (entry <code>rp-expertenansicht</code> with the value <code>1</code>); when you switch it off, the entry is deleted. For the installed app see section 5.</p>
+
+<h2>5. Installation as an app and offline use</h2>
+<p>You can install the site as an app (progressive web app). Only then is a so-called service worker activated, which stores the program files of this website (pages, scripts, stylesheet, icons, sample invoices and the validator program) in your browser's cache storage so that the app also works without an internet connection and starts faster. Only files of this website are stored, no invoices, validation results or information about you. They are stored because you expressly initiated the app installation, and storing them is strictly necessary for it (Section 25(2) No. 2 TDDDG). When you uninstall the app or delete the site data in your browser, the files are removed. If you use “Open with” for a PDF or XML file in the installed app, the app reads the file locally; it is no more transmitted than when you drag it in.</p>
+
+<h2>6. External links</h2>
+<p>The site links to GitHub (source code, questions and bug reports). Data is transmitted to GitHub only when you follow such a link; the GitHub privacy statement applies to it. If you create an issue there, your information is publicly visible.</p>
+
+<h2 id="fehler-melden">7. Reporting a problem</h2>
+<p>On the page <a href="{{url `/fehler-melden.html`}}">Report a problem</a> you can put together a bug report. The page itself does not transmit any data and stores nothing: your input and the technical details stay in your browser until you choose one of the buttons yourself.</p>
+<p>The page determines the technical details in your browser: version of the website and of the validator program, browser identification (user agent), whether the site is installed as an app, whether WebAssembly and DecompressionStream are available, language and window size and, if applicable, the most recent error message. If you come from the validation page via a “Report a problem” link, the error message is passed in the fragment of the address (the part after “#”), which your browser does not send to the server; the page then removes it from the address bar. You see all details before sending and can change them or leave them out entirely.</p>
+<p>If you choose “Open as GitHub issue”, your browser opens github.com with the pre-filled text in the address; only when you submit the issue there is it created, and it is then publicly visible (see section 6). If you choose “Send by e-mail”, your e-mail program opens with the text; section 8 applies. “Copy text” only puts the text on your clipboard. Please do not enter any content from invoices.</p>
+
+<h2>8. Contact by e-mail</h2>
+<p>If you contact us by e-mail, we process your information to handle your request (Art. 6(1)(f) GDPR, for contract-related requests point (b)). The data is deleted when it is no longer needed for this purpose and no statutory retention obligations apply. Please do not send us invoices containing personal data by e-mail.</p>
+
+<h2>9. Your rights</h2>
+<p>You have the right of access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and to object to processing based on Art. 6(1)(f) GDPR (Art. 21). You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), for example the authority at your place of residence or the authority responsible for us.</p>
+
+<h2>10. Self-operated installations</h2>
+<p>If you run the validator yourself as a program or Docker service, no connection to us takes place. You are responsible for these installations yourself.</p>
