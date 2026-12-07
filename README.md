@@ -121,6 +121,19 @@ einvoice-validator version
 einvoice-validator healthcheck   # Exit 0, wenn der Dienst auf $LISTEN bereit ist (Container-Healthcheck)
 ```
 
+### Konfiguration
+
+Umgebungsvariablen (`RULES_DIR`, `RULES_SCENARIOS` und `REPORT_XSL` gelten auch für `check`):
+
+| Variable | Default | |
+|---|---|---|
+| `LISTEN` | `:8080` | Adresse des Dienstes |
+| `RULES_DIR` | – | statt der eingebetteten Regelwerke: KoSIT-Konfigurationsordner, mit `:` getrennt, der erste hat Vorrang |
+| `RULES_SCENARIOS` | `scenarios.xml` | Szenariodatei relativ zu jedem `RULES_DIR` |
+| `REPORT_XSL` | – | KoSIT-Report-XSL statt der der Konfiguration |
+| `MAX_BODY_MB` | `20` | größte angenommene Datei, darüber 413 |
+| `LOG_FORMAT` | `json` | oder `text` |
+
 ### Binaries
 
 Zu jedem Release liegen fertige Binaries unter
@@ -152,8 +165,9 @@ docker run --rm -v "$PWD/eingang:/data:ro" ghcr.io/extremtechniker/einvoice-vali
   check -f junit /data > junit.xml   # Ordner: alle .xml/.pdf darin (im Container expandiert kein Glob)
 ```
 
-Das Image ist distroless (keine Shell, kein curl) und läuft als UID 65532; eingebundene Dateien
-müssen für alle lesbar sein. Für Healthchecks prüft sich das Binary selbst:
+Der Dienst lauscht im Container auf **8080**, braucht kein Volume und kommt mit ~150 MiB
+Speicher aus. Das Image ist distroless (keine Shell, kein curl) und läuft als UID 65532;
+eingebundene Dateien müssen für alle lesbar sein. Für Healthchecks prüft sich das Binary selbst:
 `/einvoice-validator healthcheck`.
 
 ### Docker Compose
@@ -194,15 +208,6 @@ Tag erstellt der Job `release` außerdem das GitHub-Release mit den Binaries fü
 Windows (amd64, arm64), `SHA256SUMS` und `.sha256` je Binary; die Release-Notes sind der Abschnitt
 der Version aus [CHANGELOG.md](CHANGELOG.md) (`tools/release-notes.sh`). Fehlt er, scheitert
 schon der Test-Job des Tags, bevor Image und Chart veröffentlicht werden.
-
-| Variable | Default | |
-|---|---|---|
-| `LISTEN` | `:8080` | |
-| `RULES_DIR` | – | statt der eingebetteten Regelwerke: KoSIT-Konfigurationsordner, mit `:` getrennt, der erste hat Vorrang |
-| `RULES_SCENARIOS` | `scenarios.xml` | Szenariodatei relativ zu jedem `RULES_DIR` |
-| `REPORT_XSL` | – | KoSIT-Report-XSL statt der der Konfiguration |
-| `MAX_BODY_MB` | `20` | |
-| `LOG_FORMAT` | `json` | oder `text` |
 
 ## Regelwerke
 
@@ -247,8 +252,7 @@ Beide `scenarios.xml` laufen auch im KoSIT-Validator (`java -jar validator.jar -
 
 `POST /validator` antwortet im Format des früheren PHP-Dienstes `xrechnung-validator`
 (`{filename, command_line, exit_code, output, result}`), damit bestehende Clients weiterlaufen.
-Der Container lauscht auf **8080**, läuft als UID 65532 (distroless, ohne Shell) und braucht
-kein Volume; ~150 MiB Speicher reichen.
+`exit_code`: 0 = akzeptiert, 1 = abgelehnt, 2 = kein lesbares PDF/XML (dann trotzdem Status 200).
 
 ## Lizenz
 
