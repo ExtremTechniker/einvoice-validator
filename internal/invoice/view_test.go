@@ -3,7 +3,12 @@ package invoice
 import (
 	"os"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/ExtremTechniker/einvoice-validator/internal/fields"
+	"github.com/ExtremTechniker/einvoice-validator/internal/report"
+	"github.com/ExtremTechniker/einvoice-validator/internal/xmltree"
 )
 
 func readFile(t *testing.T, file string) *Data {
@@ -63,5 +68,140 @@ func TestReadCIIDetails(t *testing.T) {
 	d := readFile(t, "../../testdata/valid-en16931.xml")
 	if d.Number == "" || d.Seller.Name == "" || d.Buyer.Name == "" || len(d.Lines) == 0 || d.Totals.Due == "" {
 		t.Errorf("incomplete: %+v", d)
+	}
+}
+
+func readOrigins(t *testing.T, file string) ([]string, *Data, Origins, *xmltree.Document) {
+	t.Helper()
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := xmltree.Parse(b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, o, err := ReadDocument(doc, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Split(string(b), "\n"), d, o, doc
+}
+
+// Every field read has an origin, and the origin's lines contain the value.
+func TestOrigins(t *testing.T) {
+	for _, c := range []struct {
+		file string
+		want map[string]string // key → business term
+		path map[string]string // key → path
+	}{
+		{"../../testdata/xrechnung/01.01a-INVOICE_ubl.xml",
+			map[string]string{"number": "BT-1", "seller.name": "BT-27", "buyer.name": "BT-44", "totals.due": "BT-115",
+				"lines.0.amount": "BT-131", "lines.0": "BG-25", "vat.0.rate": "BT-119", "payment.iban": "BT-84", "notes.0": "BT-22"},
+			map[string]string{"totals.due": "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount", "number": "/ubl:Invoice/cbc:ID"}},
+		{"../../testdata/xrechnung/01.01a-INVOICE_uncefact.xml",
+			map[string]string{"number": "BT-1", "seller.name": "BT-27", "buyer.name": "BT-44", "totals.due": "BT-115",
+				"lines.0.amount": "BT-131", "lines.0": "BG-25", "vat.0.rate": "BT-119", "payment.iban": "BT-84", "issue_date": "BT-2"},
+			map[string]string{"number": "/rsm:CrossIndustryInvoice/rsm:ExchangedDocument/ram:ID"}},
+	} {
+		lines, d, o, _ := readOrigins(t, c.file)
+		for k, bt := range c.want {
+			got, ok := o[k]
+			if !ok {
+				t.Errorf("%s: no origin for %s", c.file, k)
+				continue
+			}
+			if got.Term != bt {
+				t.Errorf("%s: %s is %s, want %s", c.file, k, got.Term, bt)
+			}
+			if got.Line < 1 || got.EndLine < got.Line || got.EndLine > len(lines) {
+				t.Errorf("%s: %s lines %d–%d", c.file, k, got.Line, got.EndLine)
+			}
+		}
+		for k, p := range c.path {
+			if got := o[k].Path; got != p {
+				t.Errorf("%s: path of %s = %s, want %s", c.file, k, got, p)
+			}
+		}
+		// the value read appears on the origin's lines
+		for k, v := range map[string]string{"number": d.Number, "seller.name": d.Seller.Name, "totals.due": d.Totals.Due, "lines.0.amount": d.Lines[0].Amount} {
+			src := strings.Join(lines[o[k].Line-1:o[k].EndLine], "\n")
+			if !strings.Contains(src, v) {
+				t.Errorf("%s: %s = %q not in lines %d–%d: %s", c.file, k, v, o[k].Line, o[k].EndLine, src)
+			}
+		}
+	}
+}
+
+// A located element maps back to its field; an element inside a line to
+// the line too, one above all fields to nothing.
+func TestOriginsAt(t *testing.T) {
+	_, _, o, doc := readOrigins(t, "../../testdata/xrechnung/01.01a-INVOICE_ubl.xml")
+	n := doc.Resolve("/Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}InvoiceLine[1]/Q{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}LineExtensionAmount[1]")
+	if n == nil {
+		t.Fatal("not resolved")
+	}
+	if got := o.At(n); len(got) < 2 || got[0] != "lines.0.amount" || got[len(got)-1] != "lines.0" {
+		t.Errorf("At = %v", got)
+	}
+	if got := o.At(doc.Element()); len(got) != 0 {
+		t.Errorf("At(root) = %v, want none", got)
+	}
+	if got := o.AtLine(o["totals.due"].Line); len(got) == 0 || got[0] != "totals.due" {
+		t.Errorf("AtLine = %v", got)
+	}
+}
+
+// Read and ReadDocument give the same data.
+func TestReadDocumentSameAsRead(t *testing.T) {
+	for _, f := range []string{"../../testdata/xrechnung/01.01a-INVOICE_ubl.xml", "../../testdata/valid-en16931.xml"} {
+		_, d, _, _ := readOrigins(t, f)
+		if !reflect.DeepEqual(d, readFile(t, f)) {
+			t.Errorf("%s: differs", f)
+		}
+	}
+}
+
+// Findings land on their element and field; schema errors by line.
+func TestReadExpert(t *testing.T) {
+	b, err := os.ReadFile("../../testdata/xrechnung/01.01a-INVOICE_ubl.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const inv = "Q{urn:oasis:names:specification:ubl:schema:xsd:Invoice-2}Invoice[1]"
+	const cac = "Q{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}"
+	const cbc = "Q{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
+	_, ex, err := ReadExpert(b, []report.Message{
+		{Level: "error", Code: "BR-CO-15", Text: "x", Location: "/" + inv + "/" + cac + "LegalMonetaryTotal[1]/" + cbc + "TaxInclusiveAmount[1]"},
+		{Level: "information", Text: "left out"},
+		{Level: "warning", Text: "schema", Line: 0},
+		{Level: "error", Text: "xsd", Line: 0},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ex.Findings) != 3 {
+		t.Fatalf("findings %d, want 3", len(ex.Findings))
+	}
+	f := ex.Findings[0]
+	if f.Line != ex.Origins["totals.gross"].Line || len(f.Fields) == 0 || f.Fields[0] != "totals.gross" {
+		t.Errorf("finding %+v, origin %+v", f, ex.Origins["totals.gross"])
+	}
+	if f.Path != "/ubl:Invoice/cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount" {
+		t.Errorf("path %s", f.Path)
+	}
+	// on a container: the business term the message names
+	_, ex, _ = ReadExpert(b, []report.Message{{Level: "error", Code: "BR-CO-16", Text: "y",
+		Location: "/" + inv + "/" + cac + "LegalMonetaryTotal[1]",
+		Terms:    []fields.Term{{ID: "BT-115"}, {ID: "BT-112"}}}})
+	if got := ex.Findings[0].Fields; len(got) == 0 || got[0] != "totals.due" {
+		t.Errorf("by term: %v", got)
+	}
+	_, ex, _ = ReadExpert(b, []report.Message{{Level: "error", Text: "xsd", Line: ex.Origins["number"].Line}})
+	if got := ex.Findings[0].Fields; len(got) == 0 || got[0] != "number" {
+		t.Errorf("by line: %v", got)
+	}
+	if !strings.HasPrefix(ex.XML, "<?xml") {
+		t.Errorf("xml %q…", ex.XML[:20])
 	}
 }

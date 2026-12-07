@@ -2,6 +2,7 @@ package invoice
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/ExtremTechniker/einvoice-validator/internal/xmltree"
@@ -135,16 +136,32 @@ func Read(doc []byte) (*Data, error) {
 	if err != nil {
 		return nil, err
 	}
-	root := d.Element()
+	return read(d, nil)
+}
+
+// ReadDocument is Read for a parsed document; with origins it also notes
+// where each field comes from (see Origins).
+func ReadDocument(doc *xmltree.Document, withOrigins bool) (*Data, Origins, error) {
+	var o Origins
+	if withOrigins {
+		o = Origins{}
+	}
+	d, err := read(doc, o)
+	return d, o, err
+}
+
+func read(doc *xmltree.Document, o Origins) (*Data, error) {
+	root := doc.Element()
 	if root == nil {
 		return nil, ErrNotInvoice
 	}
+	r := &reader{o: o}
 	switch {
 	case root.Local == "CrossIndustryInvoice":
-		return readCII(root), nil
+		return r.cii(root), nil
 	case root.Local == "Invoice" && strings.HasPrefix(root.Space, "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"),
 		root.Local == "CreditNote" && strings.HasPrefix(root.Space, "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"):
-		return readUBL(root), nil
+		return r.ubl(root), nil
 	}
 	return nil, ErrNotInvoice
 }
@@ -185,19 +202,50 @@ func text(n *xmltree.Node, path string) string {
 	return ""
 }
 
-func texts(n *xmltree.Node, path string) []string {
+func attr(n *xmltree.Node, path, name string) string {
+	if e := first(n, path); e != nil {
+		v, _ := e.Attr(name)
+		return v
+	}
+	return ""
+}
+
+// text reads the element at path and notes it as the origin of key.
+func (r *reader) text(key string, n *xmltree.Node, path string) string {
+	if e := first(n, path); e != nil {
+		v := strings.TrimSpace(e.StringValue())
+		if v != "" {
+			r.note(key, e)
+		}
+		return v
+	}
+	return ""
+}
+
+// texts reads all elements at path; key gets the first one, key.i each.
+// An empty key notes nothing.
+func (r *reader) texts(key string, n *xmltree.Node, path string) []string {
 	var out []string
 	for _, e := range all(n, path) {
 		if t := strings.TrimSpace(e.StringValue()); t != "" {
+			if key != "" {
+				if len(out) == 0 {
+					r.note(key, e)
+				}
+				r.note(key+"."+strconv.Itoa(len(out)), e)
+			}
 			out = append(out, t)
 		}
 	}
 	return out
 }
 
-func attr(n *xmltree.Node, path, name string) string {
+func (r *reader) attr(key string, n *xmltree.Node, path, name string) string {
 	if e := first(n, path); e != nil {
 		v, _ := e.Attr(name)
+		if v != "" {
+			r.note(key, e)
+		}
 		return v
 	}
 	return ""
@@ -215,14 +263,16 @@ func date(s string) string {
 // amountIn returns the first amount at path in the given currency, or the
 // first one if none states it (tax totals can come twice: invoice and VAT
 // accounting currency).
-func amountIn(n *xmltree.Node, path, currency string) string {
+func (r *reader) amountIn(key string, n *xmltree.Node, path, currency string) string {
 	els := all(n, path)
 	for _, e := range els {
 		if c, ok := e.Attr("currencyID"); ok && c == currency {
+			r.note(key, e)
 			return strings.TrimSpace(e.StringValue())
 		}
 	}
 	if len(els) > 0 {
+		r.note(key, els[0])
 		return strings.TrimSpace(els[0].StringValue())
 	}
 	return ""
@@ -230,101 +280,107 @@ func amountIn(n *xmltree.Node, path, currency string) string {
 
 // ---------- CII ----------
 
-func readCII(root *xmltree.Node) *Data {
+func (r *reader) cii(root *xmltree.Node) *Data {
 	doc := first(root, "ExchangedDocument")
 	tx := first(root, "SupplyChainTradeTransaction")
 	agr := first(tx, "ApplicableHeaderTradeAgreement")
 	set := first(tx, "ApplicableHeaderTradeSettlement")
 	d := &Data{
 		Syntax:           "CII",
-		Number:           text(doc, "ID"),
-		TypeCode:         text(doc, "TypeCode"),
-		IssueDate:        date(text(doc, "IssueDateTime/DateTimeString")),
-		Notes:            texts(doc, "IncludedNote/Content"),
-		BuyerReference:   text(agr, "BuyerReference"),
-		OrderReference:   text(agr, "BuyerOrderReferencedDocument/IssuerAssignedID"),
-		ContractRef:      text(agr, "ContractReferencedDocument/IssuerAssignedID"),
-		ProjectReference: text(agr, "SpecifiedProcuringProject/ID"),
-		DeliveryDate:     date(text(tx, "ApplicableHeaderTradeDelivery/ActualDeliverySupplyChainEvent/OccurrenceDateTime/DateTimeString")),
-		Currency:         text(set, "InvoiceCurrencyCode"),
-		PrecedingInvoice: text(set, "InvoiceReferencedDocument/IssuerAssignedID"),
-		PeriodStart:      date(text(set, "BillingSpecifiedPeriod/StartDateTime/DateTimeString")),
-		PeriodEnd:        date(text(set, "BillingSpecifiedPeriod/EndDateTime/DateTimeString")),
-		DueDate:          date(text(set, "SpecifiedTradePaymentTerms/DueDateDateTime/DateTimeString")),
-		Seller:           ciiParty(first(agr, "SellerTradeParty")),
-		Buyer:            ciiParty(first(agr, "BuyerTradeParty")),
+		Number:           r.text("number", doc, "ID"),
+		TypeCode:         r.text("type_code", doc, "TypeCode"),
+		IssueDate:        date(r.text("issue_date", doc, "IssueDateTime/DateTimeString")),
+		Notes:            r.texts("notes", doc, "IncludedNote/Content"),
+		BuyerReference:   r.text("buyer_reference", agr, "BuyerReference"),
+		OrderReference:   r.text("order_reference", agr, "BuyerOrderReferencedDocument/IssuerAssignedID"),
+		ContractRef:      r.text("contract_reference", agr, "ContractReferencedDocument/IssuerAssignedID"),
+		ProjectReference: r.text("project_reference", agr, "SpecifiedProcuringProject/ID"),
+		DeliveryDate:     date(r.text("delivery_date", tx, "ApplicableHeaderTradeDelivery/ActualDeliverySupplyChainEvent/OccurrenceDateTime/DateTimeString")),
+		Currency:         r.text("currency", set, "InvoiceCurrencyCode"),
+		PrecedingInvoice: r.text("preceding_invoice", set, "InvoiceReferencedDocument/IssuerAssignedID"),
+		PeriodStart:      date(r.text("period_start", set, "BillingSpecifiedPeriod/StartDateTime/DateTimeString")),
+		PeriodEnd:        date(r.text("period_end", set, "BillingSpecifiedPeriod/EndDateTime/DateTimeString")),
+		DueDate:          date(r.text("due_date", set, "SpecifiedTradePaymentTerms/DueDateDateTime/DateTimeString")),
+		Seller:           r.ciiParty("seller.", first(agr, "SellerTradeParty")),
+		Buyer:            r.ciiParty("buyer.", first(agr, "BuyerTradeParty")),
 	}
 
 	pm := first(set, "SpecifiedTradeSettlementPaymentMeans")
 	d.Payment = Payment{
-		MeansCode:   text(pm, "TypeCode"),
-		MeansText:   text(pm, "Information"),
-		Reference:   text(set, "PaymentReference"),
-		IBAN:        text(pm, "PayeePartyCreditorFinancialAccount/IBANID"),
-		AccountName: text(pm, "PayeePartyCreditorFinancialAccount/AccountName"),
-		BIC:         text(pm, "PayeeSpecifiedCreditorFinancialInstitution/BICID"),
-		Terms:       strings.Join(texts(set, "SpecifiedTradePaymentTerms/Description"), "\n"),
-		MandateID:   text(set, "SpecifiedTradePaymentTerms/DirectDebitMandateID"),
-		DebitedIBAN: text(pm, "PayerPartyDebtorFinancialAccount/IBANID"),
+		MeansCode:   r.text("payment.means_code", pm, "TypeCode"),
+		MeansText:   r.text("payment.means_text", pm, "Information"),
+		Reference:   r.text("payment.reference", set, "PaymentReference"),
+		IBAN:        r.text("payment.iban", pm, "PayeePartyCreditorFinancialAccount/IBANID"),
+		AccountName: r.text("payment.account_name", pm, "PayeePartyCreditorFinancialAccount/AccountName"),
+		BIC:         r.text("payment.bic", pm, "PayeeSpecifiedCreditorFinancialInstitution/BICID"),
+		Terms:       strings.Join(r.texts("payment.terms", set, "SpecifiedTradePaymentTerms/Description"), "\n"),
+		MandateID:   r.text("payment.mandate_id", set, "SpecifiedTradePaymentTerms/DirectDebitMandateID"),
+		DebitedIBAN: r.text("payment.debited_iban", pm, "PayerPartyDebtorFinancialAccount/IBANID"),
 	}
 	if d.Payment.IBAN == "" {
-		d.Payment.IBAN = text(pm, "PayeePartyCreditorFinancialAccount/ProprietaryID")
+		d.Payment.IBAN = r.text("payment.iban", pm, "PayeePartyCreditorFinancialAccount/ProprietaryID")
 	}
 
-	for _, ac := range all(set, "SpecifiedTradeAllowanceCharge") {
+	for i, ac := range all(set, "SpecifiedTradeAllowanceCharge") {
+		k := "allowances_charges." + strconv.Itoa(i) + "."
 		d.AllowancesCharges = append(d.AllowancesCharges, AllowanceCharge{
-			Charge:      text(ac, "ChargeIndicator/Indicator") == "true",
-			Amount:      text(ac, "ActualAmount"),
-			BaseAmount:  text(ac, "BasisAmount"),
-			Percent:     text(ac, "CalculationPercent"),
-			Reason:      text(ac, "Reason"),
-			VATCategory: text(ac, "CategoryTradeTax/CategoryCode"),
-			VATRate:     text(ac, "CategoryTradeTax/RateApplicablePercent"),
+			Charge:      r.text(k+"charge", ac, "ChargeIndicator/Indicator") == "true",
+			Amount:      r.text(k+"amount", ac, "ActualAmount"),
+			BaseAmount:  r.text(k+"base_amount", ac, "BasisAmount"),
+			Percent:     r.text(k+"percent", ac, "CalculationPercent"),
+			Reason:      r.text(k+"reason", ac, "Reason"),
+			VATCategory: r.text(k+"vat_category", ac, "CategoryTradeTax/CategoryCode"),
+			VATRate:     r.text(k+"vat_rate", ac, "CategoryTradeTax/RateApplicablePercent"),
 		})
+		r.group(k, ac)
 	}
 
-	for _, li := range all(tx, "IncludedSupplyChainTradeLineItem") {
+	for i, li := range all(tx, "IncludedSupplyChainTradeLineItem") {
+		k := "lines." + strconv.Itoa(i) + "."
 		price := first(li, "SpecifiedLineTradeAgreement/NetPriceProductTradePrice")
 		ls := first(li, "SpecifiedLineTradeSettlement")
 		d.Lines = append(d.Lines, Line{
-			ID:          text(li, "AssociatedDocumentLineDocument/LineID"),
-			Note:        strings.Join(texts(li, "AssociatedDocumentLineDocument/IncludedNote/Content"), "\n"),
-			Name:        text(li, "SpecifiedTradeProduct/Name"),
-			Description: text(li, "SpecifiedTradeProduct/Description"),
-			SellerID:    text(li, "SpecifiedTradeProduct/SellerAssignedID"),
-			Quantity:    text(li, "SpecifiedLineTradeDelivery/BilledQuantity"),
-			Unit:        attr(li, "SpecifiedLineTradeDelivery/BilledQuantity", "unitCode"),
-			NetPrice:    text(price, "ChargeAmount"),
-			PriceBase:   text(price, "BasisQuantity"),
-			Amount:      text(ls, "SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount"),
-			VATCategory: text(ls, "ApplicableTradeTax/CategoryCode"),
-			VATRate:     text(ls, "ApplicableTradeTax/RateApplicablePercent"),
-			PeriodStart: date(text(ls, "BillingSpecifiedPeriod/StartDateTime/DateTimeString")),
-			PeriodEnd:   date(text(ls, "BillingSpecifiedPeriod/EndDateTime/DateTimeString")),
+			ID:          r.text(k+"id", li, "AssociatedDocumentLineDocument/LineID"),
+			Note:        strings.Join(r.texts(k+"note", li, "AssociatedDocumentLineDocument/IncludedNote/Content"), "\n"),
+			Name:        r.text(k+"name", li, "SpecifiedTradeProduct/Name"),
+			Description: r.text(k+"description", li, "SpecifiedTradeProduct/Description"),
+			SellerID:    r.text(k+"seller_id", li, "SpecifiedTradeProduct/SellerAssignedID"),
+			Quantity:    r.text(k+"quantity", li, "SpecifiedLineTradeDelivery/BilledQuantity"),
+			Unit:        r.attr(k+"unit", li, "SpecifiedLineTradeDelivery/BilledQuantity", "unitCode"),
+			NetPrice:    r.text(k+"net_price", price, "ChargeAmount"),
+			PriceBase:   r.text(k+"price_base", price, "BasisQuantity"),
+			Amount:      r.text(k+"amount", ls, "SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount"),
+			VATCategory: r.text(k+"vat_category", ls, "ApplicableTradeTax/CategoryCode"),
+			VATRate:     r.text(k+"vat_rate", ls, "ApplicableTradeTax/RateApplicablePercent"),
+			PeriodStart: date(r.text(k+"period_start", ls, "BillingSpecifiedPeriod/StartDateTime/DateTimeString")),
+			PeriodEnd:   date(r.text(k+"period_end", ls, "BillingSpecifiedPeriod/EndDateTime/DateTimeString")),
 		})
+		r.group(k, li)
 	}
 
-	for _, t := range all(set, "ApplicableTradeTax") {
+	for i, t := range all(set, "ApplicableTradeTax") {
+		k := "vat." + strconv.Itoa(i) + "."
 		d.VAT = append(d.VAT, VATBreakdown{
-			Category:        text(t, "CategoryCode"),
-			Rate:            text(t, "RateApplicablePercent"),
-			Base:            text(t, "BasisAmount"),
-			Amount:          text(t, "CalculatedAmount"),
-			ExemptionReason: text(t, "ExemptionReason"),
+			Category:        r.text(k+"category", t, "CategoryCode"),
+			Rate:            r.text(k+"rate", t, "RateApplicablePercent"),
+			Base:            r.text(k+"base", t, "BasisAmount"),
+			Amount:          r.text(k+"amount", t, "CalculatedAmount"),
+			ExemptionReason: r.text(k+"exemption_reason", t, "ExemptionReason"),
 		})
+		r.group(k, t)
 	}
 
 	sum := first(set, "SpecifiedTradeSettlementHeaderMonetarySummation")
 	d.Totals = Totals{
-		Lines:      text(sum, "LineTotalAmount"),
-		Allowances: text(sum, "AllowanceTotalAmount"),
-		Charges:    text(sum, "ChargeTotalAmount"),
-		Net:        text(sum, "TaxBasisTotalAmount"),
-		VAT:        amountIn(sum, "TaxTotalAmount", d.Currency),
-		Gross:      text(sum, "GrandTotalAmount"),
-		Prepaid:    text(sum, "TotalPrepaidAmount"),
-		Rounding:   text(sum, "RoundingAmount"),
-		Due:        text(sum, "DuePayableAmount"),
+		Lines:      r.text("totals.lines", sum, "LineTotalAmount"),
+		Allowances: r.text("totals.allowances", sum, "AllowanceTotalAmount"),
+		Charges:    r.text("totals.charges", sum, "ChargeTotalAmount"),
+		Net:        r.text("totals.net", sum, "TaxBasisTotalAmount"),
+		VAT:        r.amountIn("totals.vat", sum, "TaxTotalAmount", d.Currency),
+		Gross:      r.text("totals.gross", sum, "GrandTotalAmount"),
+		Prepaid:    r.text("totals.prepaid", sum, "TotalPrepaidAmount"),
+		Rounding:   r.text("totals.rounding", sum, "RoundingAmount"),
+		Due:        r.text("totals.due", sum, "DuePayableAmount"),
 	}
 
 	for _, ref := range all(agr, "AdditionalReferencedDocument") {
@@ -333,58 +389,64 @@ func readCII(root *xmltree.Node) *Data {
 		if tc := text(ref, "TypeCode"); tc != "" && tc != "916" {
 			continue
 		}
+		k := "attachments." + strconv.Itoa(len(d.Attachments)) + "."
 		bin := first(ref, "AttachmentBinaryObject")
 		a := Attachment{
-			ID:          text(ref, "IssuerAssignedID"),
-			Description: text(ref, "Name"),
-			URI:         text(ref, "URIID"),
+			ID:          r.text(k+"id", ref, "IssuerAssignedID"),
+			Description: r.text(k+"description", ref, "Name"),
+			URI:         r.text(k+"uri", ref, "URIID"),
 		}
 		if bin != nil {
 			a.Data = strings.Join(strings.Fields(bin.StringValue()), "")
 			a.MimeType, _ = bin.Attr("mimeCode")
 			a.Filename, _ = bin.Attr("filename")
+			r.note(k+"data", bin)
 		}
 		d.Attachments = append(d.Attachments, a)
+		r.group(k, ref)
 	}
 	return d
 }
 
-func ciiParty(p *xmltree.Node) Party {
+func (r *reader) ciiParty(k string, p *xmltree.Node) Party {
 	if p == nil {
 		return Party{}
 	}
 	addr := first(p, "PostalTradeAddress")
 	pt := Party{
-		Name:              text(p, "Name"),
-		TradingName:       text(p, "SpecifiedLegalOrganization/TradingBusinessName"),
-		Street:            text(addr, "LineOne"),
-		AdditionalStreet:  strings.Join(append(texts(addr, "LineTwo"), texts(addr, "LineThree")...), ", "),
-		Postcode:          text(addr, "PostcodeCode"),
-		City:              text(addr, "CityName"),
-		Country:           text(addr, "CountryID"),
-		ElectronicAddress: text(p, "URIUniversalCommunication/URIID"),
-		ContactName:       text(p, "DefinedTradeContact/PersonName"),
-		ContactPhone:      text(p, "DefinedTradeContact/TelephoneUniversalCommunication/CompleteNumber"),
-		ContactEmail:      text(p, "DefinedTradeContact/EmailURIUniversalCommunication/URIID"),
+		Name:              r.text(k+"name", p, "Name"),
+		TradingName:       r.text(k+"trading_name", p, "SpecifiedLegalOrganization/TradingBusinessName"),
+		Street:            r.text(k+"street", addr, "LineOne"),
+		AdditionalStreet:  strings.Join(append(r.texts(k+"additional_street", addr, "LineTwo"), r.texts("", addr, "LineThree")...), ", "),
+		Postcode:          r.text(k+"postcode", addr, "PostcodeCode"),
+		City:              r.text(k+"city", addr, "CityName"),
+		Country:           r.text(k+"country", addr, "CountryID"),
+		ElectronicAddress: r.text(k+"electronic_address", p, "URIUniversalCommunication/URIID"),
+		ContactName:       r.text(k+"contact_name", p, "DefinedTradeContact/PersonName"),
+		ContactPhone:      r.text(k+"contact_phone", p, "DefinedTradeContact/TelephoneUniversalCommunication/CompleteNumber"),
+		ContactEmail:      r.text(k+"contact_email", p, "DefinedTradeContact/EmailURIUniversalCommunication/URIID"),
 	}
 	if pt.ContactName == "" {
-		pt.ContactName = text(p, "DefinedTradeContact/DepartmentName")
+		pt.ContactName = r.text(k+"contact_name", p, "DefinedTradeContact/DepartmentName")
 	}
 	for _, reg := range all(p, "SpecifiedTaxRegistration/ID") {
 		v := strings.TrimSpace(reg.StringValue())
 		switch s, _ := reg.Attr("schemeID"); s {
 		case "VA":
 			pt.VATID = v
+			r.note(k+"vat_id", reg)
 		case "FC":
 			pt.TaxNumber = v
+			r.note(k+"tax_number", reg)
 		}
 	}
+	r.group(k, p)
 	return pt
 }
 
 // ---------- UBL ----------
 
-func readUBL(root *xmltree.Node) *Data {
+func (r *reader) ubl(root *xmltree.Node) *Data {
 	credit := root.Local == "CreditNote"
 	lineEl, qtyEl, typeEl := "InvoiceLine", "InvoicedQuantity", "InvoiceTypeCode"
 	if credit {
@@ -392,70 +454,74 @@ func readUBL(root *xmltree.Node) *Data {
 	}
 	d := &Data{
 		Syntax:           "UBL",
-		Number:           text(root, "ID"),
-		TypeCode:         text(root, typeEl),
-		IssueDate:        text(root, "IssueDate"),
-		DueDate:          text(root, "DueDate"),
-		Notes:            ublNotes(texts(root, "Note")),
-		Currency:         text(root, "DocumentCurrencyCode"),
-		BuyerReference:   text(root, "BuyerReference"),
-		OrderReference:   text(root, "OrderReference/ID"),
-		ContractRef:      text(root, "ContractDocumentReference/ID"),
-		ProjectReference: text(root, "ProjectReference/ID"),
-		PrecedingInvoice: text(root, "BillingReference/InvoiceDocumentReference/ID"),
-		DeliveryDate:     text(root, "Delivery/ActualDeliveryDate"),
-		PeriodStart:      text(root, "InvoicePeriod/StartDate"),
-		PeriodEnd:        text(root, "InvoicePeriod/EndDate"),
-		Seller:           ublParty(first(root, "AccountingSupplierParty/Party")),
-		Buyer:            ublParty(first(root, "AccountingCustomerParty/Party")),
+		Number:           r.text("number", root, "ID"),
+		TypeCode:         r.text("type_code", root, typeEl),
+		IssueDate:        r.text("issue_date", root, "IssueDate"),
+		DueDate:          r.text("due_date", root, "DueDate"),
+		Notes:            ublNotes(r.texts("notes", root, "Note")),
+		Currency:         r.text("currency", root, "DocumentCurrencyCode"),
+		BuyerReference:   r.text("buyer_reference", root, "BuyerReference"),
+		OrderReference:   r.text("order_reference", root, "OrderReference/ID"),
+		ContractRef:      r.text("contract_reference", root, "ContractDocumentReference/ID"),
+		ProjectReference: r.text("project_reference", root, "ProjectReference/ID"),
+		PrecedingInvoice: r.text("preceding_invoice", root, "BillingReference/InvoiceDocumentReference/ID"),
+		DeliveryDate:     r.text("delivery_date", root, "Delivery/ActualDeliveryDate"),
+		PeriodStart:      r.text("period_start", root, "InvoicePeriod/StartDate"),
+		PeriodEnd:        r.text("period_end", root, "InvoicePeriod/EndDate"),
+		Seller:           r.ublParty("seller.", first(root, "AccountingSupplierParty/Party")),
+		Buyer:            r.ublParty("buyer.", first(root, "AccountingCustomerParty/Party")),
 	}
 
 	pm := first(root, "PaymentMeans")
 	d.Payment = Payment{
-		MeansCode:   text(pm, "PaymentMeansCode"),
-		MeansText:   attr(pm, "PaymentMeansCode", "name"),
-		Reference:   text(pm, "PaymentID"),
-		IBAN:        text(pm, "PayeeFinancialAccount/ID"),
-		AccountName: text(pm, "PayeeFinancialAccount/Name"),
-		BIC:         text(pm, "PayeeFinancialAccount/FinancialInstitutionBranch/ID"),
-		Terms:       strings.Join(texts(root, "PaymentTerms/Note"), "\n"),
-		MandateID:   text(pm, "PaymentMandate/ID"),
-		DebitedIBAN: text(pm, "PaymentMandate/PayerFinancialAccount/ID"),
+		MeansCode:   r.text("payment.means_code", pm, "PaymentMeansCode"),
+		MeansText:   r.attr("payment.means_text", pm, "PaymentMeansCode", "name"),
+		Reference:   r.text("payment.reference", pm, "PaymentID"),
+		IBAN:        r.text("payment.iban", pm, "PayeeFinancialAccount/ID"),
+		AccountName: r.text("payment.account_name", pm, "PayeeFinancialAccount/Name"),
+		BIC:         r.text("payment.bic", pm, "PayeeFinancialAccount/FinancialInstitutionBranch/ID"),
+		Terms:       strings.Join(r.texts("payment.terms", root, "PaymentTerms/Note"), "\n"),
+		MandateID:   r.text("payment.mandate_id", pm, "PaymentMandate/ID"),
+		DebitedIBAN: r.text("payment.debited_iban", pm, "PaymentMandate/PayerFinancialAccount/ID"),
 	}
 	if d.DueDate == "" { // CreditNote: due date sits in PaymentMeans
-		d.DueDate = text(pm, "PaymentDueDate")
+		d.DueDate = r.text("due_date", pm, "PaymentDueDate")
 	}
 
-	for _, ac := range all(root, "AllowanceCharge") {
+	for i, ac := range all(root, "AllowanceCharge") {
+		k := "allowances_charges." + strconv.Itoa(i) + "."
 		d.AllowancesCharges = append(d.AllowancesCharges, AllowanceCharge{
-			Charge:      text(ac, "ChargeIndicator") == "true",
-			Amount:      text(ac, "Amount"),
-			BaseAmount:  text(ac, "BaseAmount"),
-			Percent:     text(ac, "MultiplierFactorNumeric"),
-			Reason:      text(ac, "AllowanceChargeReason"),
-			VATCategory: text(ac, "TaxCategory/ID"),
-			VATRate:     text(ac, "TaxCategory/Percent"),
+			Charge:      r.text(k+"charge", ac, "ChargeIndicator") == "true",
+			Amount:      r.text(k+"amount", ac, "Amount"),
+			BaseAmount:  r.text(k+"base_amount", ac, "BaseAmount"),
+			Percent:     r.text(k+"percent", ac, "MultiplierFactorNumeric"),
+			Reason:      r.text(k+"reason", ac, "AllowanceChargeReason"),
+			VATCategory: r.text(k+"vat_category", ac, "TaxCategory/ID"),
+			VATRate:     r.text(k+"vat_rate", ac, "TaxCategory/Percent"),
 		})
+		r.group(k, ac)
 	}
 
-	for _, li := range all(root, lineEl) {
+	for i, li := range all(root, lineEl) {
+		k := "lines." + strconv.Itoa(i) + "."
 		item := first(li, "Item")
 		d.Lines = append(d.Lines, Line{
-			ID:          text(li, "ID"),
-			Note:        strings.Join(texts(li, "Note"), "\n"),
-			Name:        text(item, "Name"),
-			Description: text(item, "Description"),
-			SellerID:    text(item, "SellersItemIdentification/ID"),
-			Quantity:    text(li, qtyEl),
-			Unit:        attr(li, qtyEl, "unitCode"),
-			NetPrice:    text(li, "Price/PriceAmount"),
-			PriceBase:   text(li, "Price/BaseQuantity"),
-			Amount:      text(li, "LineExtensionAmount"),
-			VATCategory: text(item, "ClassifiedTaxCategory/ID"),
-			VATRate:     text(item, "ClassifiedTaxCategory/Percent"),
-			PeriodStart: text(li, "InvoicePeriod/StartDate"),
-			PeriodEnd:   text(li, "InvoicePeriod/EndDate"),
+			ID:          r.text(k+"id", li, "ID"),
+			Note:        strings.Join(r.texts(k+"note", li, "Note"), "\n"),
+			Name:        r.text(k+"name", item, "Name"),
+			Description: r.text(k+"description", item, "Description"),
+			SellerID:    r.text(k+"seller_id", item, "SellersItemIdentification/ID"),
+			Quantity:    r.text(k+"quantity", li, qtyEl),
+			Unit:        r.attr(k+"unit", li, qtyEl, "unitCode"),
+			NetPrice:    r.text(k+"net_price", li, "Price/PriceAmount"),
+			PriceBase:   r.text(k+"price_base", li, "Price/BaseQuantity"),
+			Amount:      r.text(k+"amount", li, "LineExtensionAmount"),
+			VATCategory: r.text(k+"vat_category", item, "ClassifiedTaxCategory/ID"),
+			VATRate:     r.text(k+"vat_rate", item, "ClassifiedTaxCategory/Percent"),
+			PeriodStart: r.text(k+"period_start", li, "InvoicePeriod/StartDate"),
+			PeriodEnd:   r.text(k+"period_end", li, "InvoicePeriod/EndDate"),
 		})
+		r.group(k, li)
 	}
 
 	// The tax total in the invoice currency carries the breakdown; a second
@@ -469,27 +535,29 @@ func readUBL(root *xmltree.Node) *Data {
 			}
 		}
 	}
-	for _, st := range all(taxTotal, "TaxSubtotal") {
+	for i, st := range all(taxTotal, "TaxSubtotal") {
+		k := "vat." + strconv.Itoa(i) + "."
 		d.VAT = append(d.VAT, VATBreakdown{
-			Category:        text(st, "TaxCategory/ID"),
-			Rate:            text(st, "TaxCategory/Percent"),
-			Base:            text(st, "TaxableAmount"),
-			Amount:          text(st, "TaxAmount"),
-			ExemptionReason: text(st, "TaxCategory/TaxExemptionReason"),
+			Category:        r.text(k+"category", st, "TaxCategory/ID"),
+			Rate:            r.text(k+"rate", st, "TaxCategory/Percent"),
+			Base:            r.text(k+"base", st, "TaxableAmount"),
+			Amount:          r.text(k+"amount", st, "TaxAmount"),
+			ExemptionReason: r.text(k+"exemption_reason", st, "TaxCategory/TaxExemptionReason"),
 		})
+		r.group(k, st)
 	}
 
 	sum := first(root, "LegalMonetaryTotal")
 	d.Totals = Totals{
-		Lines:      text(sum, "LineExtensionAmount"),
-		Allowances: text(sum, "AllowanceTotalAmount"),
-		Charges:    text(sum, "ChargeTotalAmount"),
-		Net:        text(sum, "TaxExclusiveAmount"),
-		VAT:        text(taxTotal, "TaxAmount"),
-		Gross:      text(sum, "TaxInclusiveAmount"),
-		Prepaid:    text(sum, "PrepaidAmount"),
-		Rounding:   text(sum, "PayableRoundingAmount"),
-		Due:        text(sum, "PayableAmount"),
+		Lines:      r.text("totals.lines", sum, "LineExtensionAmount"),
+		Allowances: r.text("totals.allowances", sum, "AllowanceTotalAmount"),
+		Charges:    r.text("totals.charges", sum, "ChargeTotalAmount"),
+		Net:        r.text("totals.net", sum, "TaxExclusiveAmount"),
+		VAT:        r.text("totals.vat", taxTotal, "TaxAmount"),
+		Gross:      r.text("totals.gross", sum, "TaxInclusiveAmount"),
+		Prepaid:    r.text("totals.prepaid", sum, "PrepaidAmount"),
+		Rounding:   r.text("totals.rounding", sum, "PayableRoundingAmount"),
+		Due:        r.text("totals.due", sum, "PayableAmount"),
 	}
 
 	for _, ref := range all(root, "AdditionalDocumentReference") {
@@ -498,18 +566,21 @@ func readUBL(root *xmltree.Node) *Data {
 		if tc := text(ref, "DocumentTypeCode"); tc == "50" || tc == "130" {
 			continue
 		}
+		k := "attachments." + strconv.Itoa(len(d.Attachments)) + "."
 		bin := first(ref, "Attachment/EmbeddedDocumentBinaryObject")
 		a := Attachment{
-			ID:          text(ref, "ID"),
-			Description: text(ref, "DocumentDescription"),
-			URI:         text(ref, "Attachment/ExternalReference/URI"),
+			ID:          r.text(k+"id", ref, "ID"),
+			Description: r.text(k+"description", ref, "DocumentDescription"),
+			URI:         r.text(k+"uri", ref, "Attachment/ExternalReference/URI"),
 		}
 		if bin != nil {
 			a.Data = strings.Join(strings.Fields(bin.StringValue()), "")
 			a.MimeType, _ = bin.Attr("mimeCode")
 			a.Filename, _ = bin.Attr("filename")
+			r.note(k+"data", bin)
 		}
 		d.Attachments = append(d.Attachments, a)
+		r.group(k, ref)
 	}
 	return d
 }
@@ -527,34 +598,38 @@ func ublNotes(notes []string) []string {
 	return notes
 }
 
-func ublParty(p *xmltree.Node) Party {
+func (r *reader) ublParty(k string, p *xmltree.Node) Party {
 	if p == nil {
 		return Party{}
 	}
 	addr := first(p, "PostalAddress")
 	pt := Party{
-		Name:              text(p, "PartyLegalEntity/RegistrationName"),
-		TradingName:       text(p, "PartyName/Name"),
-		Street:            text(addr, "StreetName"),
-		AdditionalStreet:  strings.Join(append(texts(addr, "AdditionalStreetName"), texts(addr, "AddressLine/Line")...), ", "),
-		Postcode:          text(addr, "PostalZone"),
-		City:              text(addr, "CityName"),
-		Country:           text(addr, "Country/IdentificationCode"),
-		ElectronicAddress: text(p, "EndpointID"),
-		ContactName:       text(p, "Contact/Name"),
-		ContactPhone:      text(p, "Contact/Telephone"),
-		ContactEmail:      text(p, "Contact/ElectronicMail"),
+		Name:              r.text(k+"name", p, "PartyLegalEntity/RegistrationName"),
+		TradingName:       r.text(k+"trading_name", p, "PartyName/Name"),
+		Street:            r.text(k+"street", addr, "StreetName"),
+		AdditionalStreet:  strings.Join(append(r.texts(k+"additional_street", addr, "AdditionalStreetName"), r.texts("", addr, "AddressLine/Line")...), ", "),
+		Postcode:          r.text(k+"postcode", addr, "PostalZone"),
+		City:              r.text(k+"city", addr, "CityName"),
+		Country:           r.text(k+"country", addr, "Country/IdentificationCode"),
+		ElectronicAddress: r.text(k+"electronic_address", p, "EndpointID"),
+		ContactName:       r.text(k+"contact_name", p, "Contact/Name"),
+		ContactPhone:      r.text(k+"contact_phone", p, "Contact/Telephone"),
+		ContactEmail:      r.text(k+"contact_email", p, "Contact/ElectronicMail"),
 	}
 	if pt.Name == "" {
 		pt.Name, pt.TradingName = pt.TradingName, ""
+		r.rename(k+"trading_name", k+"name")
 	}
 	for _, ts := range all(p, "PartyTaxScheme") {
 		v := text(ts, "CompanyID")
 		if text(ts, "TaxScheme/ID") == "VAT" {
 			pt.VATID = v
+			r.note(k+"vat_id", first(ts, "CompanyID"))
 		} else {
 			pt.TaxNumber = v
+			r.note(k+"tax_number", first(ts, "CompanyID"))
 		}
 	}
+	r.group(k, p)
 	return pt
 }
