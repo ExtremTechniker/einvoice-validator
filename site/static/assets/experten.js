@@ -135,10 +135,15 @@ window.Experten = (function () {
 
     // ---- layout: invoice left, XML right (stacked below 56rem) ----
     const wrap = el("div", "@container print:contents");
-    const grid = el("div", "grid items-start gap-4 @4xl:grid-cols-2 print:block");
+    // Side by side, the view has the height of the window and each column
+    // scrolls on its own: marking a field or line never moves the page, so
+    // the line or field under the pointer stays where it is.
+    const grid = el("div", "grid items-start gap-4 @4xl:h-[calc(100vh-2rem)] @4xl:grid-cols-2 @4xl:items-stretch print:block print:h-auto");
+    const left = el("div", "xv-left min-w-0 @4xl:h-full @4xl:overflow-y-auto @4xl:overscroll-contain @4xl:rounded-2xl print:h-auto print:overflow-visible");
     doc.replaceWith(wrap);
     wrap.append(grid);
-    grid.append(doc);
+    grid.append(left);
+    left.append(doc);
 
     const status = el("p", "xv-status", "Feld in der Rechnung berühren oder XML-Zeile anklicken.");
     status.setAttribute("role", "status");
@@ -148,7 +153,7 @@ window.Experten = (function () {
     code.tabIndex = 0;
     code.setAttribute("role", "listbox");
     code.setAttribute("aria-label", "Quell-XML der Rechnung, eine Zeile je Eintrag. Pfeiltasten wählen eine Zeile, Eingabetaste markiert ihr Feld in der Rechnung.");
-    const pane = el("section", "xv-pane print:hidden");
+    const pane = el("section", "xv-pane @4xl:h-full @4xl:max-h-none print:hidden");
     pane.setAttribute("aria-label", "Quell-XML");
     pane.append(el("div", "flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800",
       el("h2", "text-sm font-semibold", "Quell-XML"),
@@ -263,14 +268,16 @@ window.Experten = (function () {
     // and the invoice may still be hidden (app: other tab), so the fields are
     // set up again whenever the invoice changes size.
     const fieldFindings = new Map(); // key → findings on that field
-    function unmarkFields() {
+    // keepSelection: a new layout keeps the field chosen from the XML
+    function unmarkFields(keepSelection) {
       for (const e of doc.querySelectorAll(".xv-f")) {
-        e.classList.remove("xv-f", "xv-f-err", "xv-f-warn", "xv-sel", "xv-on");
+        e.classList.remove("xv-f", "xv-f-err", "xv-f-warn", "xv-on");
+        if (!keepSelection) e.classList.remove("xv-sel");
         if (e.getAttribute("aria-describedby") === "xv-tip") { e.removeAttribute("tabindex"); e.removeAttribute("aria-describedby"); }
       }
     }
     function markFields() {
-      unmarkFields();
+      unmarkFields(true);
       for (const e of doc.querySelectorAll("[data-f]")) {
         const o = origins[e.dataset.f];
         if (!o) continue;
@@ -380,6 +387,19 @@ window.Experten = (function () {
       code.setAttribute("aria-activedescendant", r.id);
       scrollCode(active);
     }
+    // reveal scrolls the invoice column to e; the page only when the columns
+    // are stacked (narrow screens), never scrollIntoView (it moves every
+    // scrollable ancestor, the page included).
+    function reveal(e, smooth) {
+      const behavior = smooth ? "smooth" : "auto";
+      const b = e.getBoundingClientRect();
+      if (left.scrollHeight > left.clientHeight + 1 && getComputedStyle(left).overflowY !== "visible") {
+        const lb = left.getBoundingClientRect();
+        if (b.top < lb.top || b.bottom > lb.bottom) left.scrollBy({ top: b.top - lb.top - left.clientHeight / 3, behavior });
+      } else {
+        window.scrollBy({ top: b.top - window.innerHeight / 3, behavior });
+      }
+    }
     function selectLine(line, fromList, finding) {
       setActive(line);
       for (const e of selected) e.classList.remove("xv-sel");
@@ -402,7 +422,7 @@ window.Experten = (function () {
       status.textContent = `Zeile ${line}: ${d.title} – in der Rechnung markiert.` + msg;
       if (target) {
         const b = target.getBoundingClientRect();
-        if (b.top < 0 || b.bottom > window.innerHeight) target.scrollIntoView({ block: "center", behavior: fromList ? "smooth" : "auto" });
+        if (b.top < 0 || b.bottom > window.innerHeight) reveal(target, fromList);
         showTip(target, d);
       }
     }
@@ -459,7 +479,8 @@ window.Experten = (function () {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; placeTip(); });
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // also scrolling of the columns (capture: scroll does not bubble)
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
 
     cur = {
       wrap, doc, pane, code,
@@ -469,7 +490,7 @@ window.Experten = (function () {
         doc.removeEventListener("focusin", onFocus);
         doc.removeEventListener("focusout", onBlur);
         doc.removeEventListener("keydown", onKeyDoc);
-        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("scroll", onScroll, { capture: true });
         resized.disconnect();
         unmarkFields();
       },
@@ -489,18 +510,30 @@ window.Experten = (function () {
   function showTip(target, d) {
     if (!target) return;
     ensureTip();
-    tip.replaceChildren(
+    // replaceChildren does not flatten arrays (an array would show as
+    // "[object HTMLParagraphElement]"), so the findings go into one list
+    const list = d.findings.length
+      ? el("ul", "xv-tip-list", d.findings.map((f) => el("li", f.level === "error" ? "xv-tip-err" : "xv-tip-warn",
+        `${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`)))
+      : "";
+    tip.replaceChildren(...[
       el("p", "font-semibold", d.title || "Feld"),
       el("p", "", d.lines),
       el("p", "xv-tip-path", d.path),
-      d.findings.map((f) => el("p", f.level === "error" ? "xv-tip-err" : "xv-tip-warn", `${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`)));
+      list,
+    ].filter(Boolean));
     tip.hidden = false;
     tipTarget = target;
     placeTip();
   }
   function placeTip() {
-    if (!tip || tip.hidden || !tipTarget) return;
+    if (!tip || !tipTarget) return;
     const b = tipTarget.getBoundingClientRect();
+    const box = tipTarget.closest(".xv-left");
+    const lb = box ? box.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    // out of view (column or page scrolled): hidden until it is back
+    tip.hidden = b.bottom < Math.max(0, lb.top) || b.top > Math.min(window.innerHeight, lb.bottom);
+    if (tip.hidden) return;
     const w = Math.min(384, window.innerWidth - 16);
     tip.style.maxWidth = w + "px";
     const left = Math.max(8, Math.min(b.left, window.innerWidth - w - 8));
