@@ -11,6 +11,12 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Hinzugefügt
 
+- Website: XRechnung-Viewer (`/xrechnung-viewer.html`) für Nicht-Techniker. Zeigt XRechnung und
+  ZUGFeRD/Factur-X als gewohnte Rechnung an (Absender, Empfänger, Positionen, Nachlässe, USt. je
+  Satz, Zahlbetrag, Bankverbindung, Hinweise), mit Drucken/als PDF speichern, Anhängen zum
+  Herunterladen und bei PDFs der eingebetteten XML. Nebenbei wird die Rechnung geprüft; Fehler
+  erscheinen mit den deutschen Titeln der Fehlercode-Seiten (`fehlercodes/titel.json`). Alles im
+  Browser, ohne Upload. Dafür liest `internal/invoice` (`Read`) die Rechnungsdaten aus UBL und CII.
 - Website: eine Seite je Fehlercode unter `/fehlercodes/` (z. B. `/fehlercodes/BR-DE-15.html`),
   erzeugt von `tools/genfehlercodes` aus den eingebauten Regelwerken: was die Regel bedeutet, wie
   man den Fehler behebt, betroffene Rechnungsfelder, Stufe je Prüfszenario (inklusive

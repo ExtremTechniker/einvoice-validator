@@ -14,6 +14,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"html/template"
@@ -459,7 +460,24 @@ func (s *Site) write(out string) error {
 		}
 		urls = append(urls, pageURL(r.Code))
 	}
+	if err := writeTitles(filepath.Join(dir, "titel.json"), s.Rules); err != nil {
+		return err
+	}
 	return writeSitemap(filepath.Join(out, "sitemap-fehlercodes.xml"), urls)
+}
+
+// writeTitles writes {code: German title} for all rules; the XRechnung viewer
+// shows these instead of the (English) rule texts.
+func writeTitles(file string, rules []*Rule) error {
+	m := make(map[string]string, len(rules))
+	for _, r := range rules {
+		m[r.Code] = r.Title
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, b, 0o644)
 }
 
 // writeSitemap writes the sitemap of the error code pages; sitemap.xml (a
