@@ -428,6 +428,19 @@ window.Experten = (function () {
       }
     }
 
+    function selectField(key, e) {
+      const o = origins[key];
+      setActive(o.line);
+      selected = fieldEls(key);
+      for (const f of selected) f.classList.add("xv-sel");
+      for (const r of marked) r.classList.remove("xv-hl");
+      marked = markLines(o.line, o.end_line, "xv-hl");
+      const fs = byLine.get(o.line) || [];
+      const msg = fs.map((f) => ` ${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`).join("");
+      const d = describe(key, e);
+      status.textContent = `Zeile ${o.line}: ${d.title} – ausgewählt.` + msg;
+      showTip(e, d);
+    }
     // A click into the invoice ends a selection made in the XML (line and
     // field); with Shift held it stays, to compare it with other fields.
     function clearSelection() {
@@ -455,7 +468,16 @@ window.Experten = (function () {
     };
     const onBlur = () => clearField();
     const onKeyDoc = (e) => { if (e.key === "Escape") clearField(); };
-    const onClickDoc = (e) => { if (!e.shiftKey && (active || selected.length)) clearSelection(); };
+    // Click: with nothing selected, it selects the field (and its XML line);
+    // with something selected, it ends that selection (Shift keeps it).
+    const onClickDoc = (e) => {
+      if (active || selected.length) {
+        if (!e.shiftKey) clearSelection();
+        return;
+      }
+      const t = e.target.closest("[data-f]");
+      if (t && origins[t.dataset.f]) selectField(t.dataset.f, t);
+    };
     doc.addEventListener("mouseover", onOver);
     doc.addEventListener("mouseout", onOut);
     doc.addEventListener("focusin", onFocus);
