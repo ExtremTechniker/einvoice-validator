@@ -126,9 +126,9 @@
     }
     return expertScript;
   }
-  // The expert view uses the full width of the window (the page is
-  // container-page otherwise); the switch decides, not the file.
-  const setWide = () => $("result").classList.toggle("max-w-none", expert.checked);
+  // The expert view uses the full width of the window: xv-wide lifts the
+  // max-width of every container-page (site.css); the switch decides.
+  const setWide = () => document.documentElement.classList.toggle("xv-wide", expert.checked);
   setWide();
   async function showExpert(r) {
     if (!expert.checked || !r.expert) return;
