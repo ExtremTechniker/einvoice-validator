@@ -12,6 +12,7 @@ on:
       - "cmd/wasm/**"
       - "internal/**"
       - "rules/**"
+      - "tools/genfehlercodes/**"
       - "go.mod"
       - "go.sum"
       - "testdata/valid-en16931.xml"
