@@ -139,7 +139,7 @@ window.Experten = (function () {
     // scrolls on its own: marking a field or line never moves the page, so
     // the line or field under the pointer stays where it is.
     const grid = el("div", "grid items-start gap-4 @4xl:h-[calc(100vh-2rem)] @4xl:grid-cols-2 @4xl:items-stretch print:block print:h-auto");
-    const left = el("div", "xv-left min-w-0 @4xl:h-full @4xl:overflow-y-auto @4xl:overscroll-contain @4xl:rounded-2xl print:h-auto print:overflow-visible");
+    const left = el("div", "xv-left min-w-0 @4xl:h-full @4xl:overflow-y-auto @4xl:rounded-2xl print:h-auto print:overflow-visible");
     doc.replaceWith(wrap);
     wrap.append(grid);
     grid.append(left);
