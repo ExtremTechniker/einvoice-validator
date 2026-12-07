@@ -3,8 +3,9 @@
 // Command wasm runs the validator in the browser (GOOS=js GOARCH=wasm). It
 // registers einvoiceValidate(bytes Uint8Array, name string, opts object) →
 // Promise<{verdict, advice, json, html, text, xml, invoice, invoice_xml}> on
-// the global object: invoice is the content for the viewer (JSON of
-// invoice.Data, empty if unreadable), invoice_xml the XML embedded in a PDF. Nothing leaves the
+// the global object. Only with opts.invoice set (viewer, installed app):
+// invoice is the content for the viewer (JSON of invoice.Data, empty if
+// unreadable), invoice_xml the XML embedded in a PDF. Nothing leaves the
 // browser: rules and engine are compiled in.
 package main
 
@@ -101,13 +102,17 @@ func validate(eng *engine.Engine, data []byte, name string, get func(string) str
 		"xml":     string(rep.XML()),
 		"invoice": "",
 	}
-	if data, err := invoice.Read(doc); err == nil {
-		data.Profile = src.Profile
-		b, _ := json.Marshal(data)
-		out["invoice"] = string(b)
-	}
-	if src.Type == "pdf" {
-		out["invoice_xml"] = string(doc)
+	// Reading the invoice parses the document a second time: only for the
+	// pages that show it.
+	if get("invoice") != "" {
+		if data, err := invoice.Read(doc); err == nil {
+			data.Profile = src.Profile
+			b, _ := json.Marshal(data)
+			out["invoice"] = string(b)
+		}
+		if src.Type == "pdf" {
+			out["invoice_xml"] = string(doc)
+		}
 	}
 	return out, nil
 }

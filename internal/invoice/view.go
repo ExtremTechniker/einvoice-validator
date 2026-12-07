@@ -140,7 +140,7 @@ func Read(doc []byte) (*Data, error) {
 		return nil, ErrNotInvoice
 	}
 	switch {
-	case root.Local == "CrossIndustryInvoice":
+	case root.Local == "CrossIndustryInvoice" && strings.HasPrefix(root.Space, "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice"):
 		return readCII(root), nil
 	case root.Local == "Invoice" && strings.HasPrefix(root.Space, "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"),
 		root.Local == "CreditNote" && strings.HasPrefix(root.Space, "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"):

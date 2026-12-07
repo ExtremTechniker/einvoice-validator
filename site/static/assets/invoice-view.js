@@ -12,6 +12,15 @@ window.InvoiceView = (function () {
     urls.push(u);
     return u;
   }
+  // Attachments are offered as same-origin blob: URLs; opened in a tab, the
+  // browser renders them as their type. Only types that cannot act as a page
+  // keep theirs, everything else (HTML, SVG, XML, …) becomes a plain download.
+  const SAFE_TYPES = new Set([
+    "application/pdf", "image/png", "image/jpeg", "image/gif", "text/csv",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.oasis.opendocument.spreadsheet",
+  ]);
+  const safeType = (t) => (SAFE_TYPES.has((t || "").toLowerCase().trim()) ? t.toLowerCase().trim() : "application/octet-stream");
   function base64Bytes(s) {
     try {
       const bin = atob(s);
@@ -258,7 +267,7 @@ window.InvoiceView = (function () {
           a.description && a.description !== name ? el("span", "text-slate-500 dark:text-slate-400", a.description) : "");
         if (a.data) {
           const btn = el("a", "btn-secondary !py-1 !text-xs print:hidden", "Herunterladen");
-          btn.href = blobURL(base64Bytes(a.data), a.mime_type || "application/octet-stream");
+          btn.href = blobURL(base64Bytes(a.data), safeType(a.mime_type));
           btn.download = name;
           li.append(btn);
         } else if (a.uri && /^https?:\/\//i.test(a.uri)) {
