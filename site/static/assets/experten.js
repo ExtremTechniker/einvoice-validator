@@ -145,7 +145,7 @@ window.Experten = (function () {
     grid.append(left);
     left.append(doc);
 
-    const HINT = "Feld in der Rechnung berühren oder XML-Zeile anklicken.";
+    const HINT = "Feld in der Rechnung berühren oder XML-Zeile anklicken. Tastatur: Tab in die Rechnung, Pfeiltasten wechseln das Feld.";
     const status = el("p", "xv-status", HINT);
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
@@ -153,7 +153,7 @@ window.Experten = (function () {
     code.id = "xv-code";
     code.tabIndex = 0;
     code.setAttribute("role", "listbox");
-    code.setAttribute("aria-label", "Quell-XML der Rechnung, eine Zeile je Eintrag. Pfeiltasten wählen eine Zeile, Eingabetaste markiert ihr Feld in der Rechnung.");
+    code.setAttribute("aria-label", "Quell-XML der Rechnung, eine Zeile je Eintrag. Pfeiltasten wählen eine Zeile, Eingabetaste blendet eingeklapptes Base64 ein oder markiert das Feld der Zeile in der Rechnung.");
     const pane = el("section", "xv-pane @4xl:h-full @4xl:max-h-none print:hidden");
     pane.setAttribute("aria-label", "Quell-XML");
     pane.append(el("div", "flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800",
@@ -197,28 +197,33 @@ window.Experten = (function () {
     grid.append(pane);
 
     // ---- XML rows (long Base64 runs collapsed) ----
+    // Expanders are spans, not buttons: the rows are options of a listbox,
+    // which must not hold controls; Enter on the row expands instead.
     const rows = []; // line (1-based) → row element
-    const frag = document.createDocumentFragment();
+    const more = (label, onOpen) => {
+      const m = el("span", "xv-more", label);
+      m.addEventListener("click", (e) => { e.stopPropagation(); onOpen(m); });
+      return m;
+    };
     function srcSpan(segs) {
       const s = el("span", "xv-src");
       for (const [c, t] of segs) {
         if (c === "b" && t.trim().length > 120) {
-          const head = t.slice(0, 60);
-          const rest = el("button", "xv-more", `… ${fmt(t.length - 60)} weitere Zeichen Base64 einblenden`);
-          rest.type = "button";
-          rest.tabIndex = -1;
-          rest.addEventListener("click", (e) => { e.stopPropagation(); rest.replaceWith(t.slice(60)); });
-          s.append(el("span", "xml-b", head), rest);
+          s.append(el("span", "xml-b", t.slice(0, 60)),
+            more(`… ${fmt(t.length - 60)} weitere Zeichen Base64 einblenden`, (m) => m.replaceWith(t.slice(60))));
         } else s.append(el("span", "xml-" + c, t));
       }
       return s;
     }
-    function row(line, segs) {
-      const r = el("div", "xv-row", el("span", "xv-ln", String(line)), srcSpan(segs));
+    function option(r, line) {
       r.id = "xv-l-" + line;
       r.dataset.line = line;
       r.setAttribute("role", "option");
       r.setAttribute("aria-selected", "false");
+      return r;
+    }
+    function row(line, segs) {
+      const r = option(el("div", "xv-row", el("span", "xv-ln", String(line)), srcSpan(segs)), line);
       const fs = byLine.get(line);
       if (fs) {
         r.classList.add(fs.some((f) => f.level === "error") ? "xv-err" : "xv-warn");
@@ -228,40 +233,73 @@ window.Experten = (function () {
       rows[line] = r;
       return r;
     }
-    for (let i = 0; i < xmlLines.length; i++) {
-      // a run of at least 3 Base64 lines becomes one expandable row
-      let j = i;
-      while (j < xmlLines.length && isB64Line(xmlLines[j])) j++;
-      if (j - i >= 3) {
-        const from = i + 1, to = j;
-        const chars = xmlLines.slice(i, j).reduce((a, l) => a + l.reduce((b, [, t]) => b + t.trim().length, 0), 0);
-        const btn = el("button", "xv-more", `Base64-Anhang, ${fmt(chars)} Zeichen – einblenden`);
-        btn.type = "button";
-        btn.tabIndex = -1;
-        const fold = el("div", "xv-row xv-fold", el("span", "xv-ln", `${from}–${to}`), el("span", "xv-src", btn));
-        fold.id = "xv-l-" + from;
-        fold.dataset.line = from;
-        fold.setAttribute("role", "option");
-        fold.setAttribute("aria-selected", "false");
-        const segsRange = xmlLines.slice(i, j);
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
+    // a run of at least 3 Base64 lines becomes one row; its number column
+    // shows the first line, the range is in the label (fits on phones too)
+    function fold(from, to) {
+      const segsRange = xmlLines.slice(from - 1, to);
+      const chars = segsRange.reduce((a, l) => a + l.reduce((b, [, t]) => b + t.trim().length, 0), 0);
+      const r = option(el("div", "xv-row xv-fold", el("span", "xv-ln", String(from)), el("span", "xv-src",
+        more(`Zeilen ${from}–${to}: Base64-Anhang, ${fmt(chars)} Zeichen – einblenden`, () => {
           const f2 = document.createDocumentFragment();
           segsRange.forEach((segs, k) => f2.append(row(from + k, segs)));
-          fold.replaceWith(f2);
-        });
-        for (let k = from; k <= to; k++) rows[k] = fold;
-        frag.append(fold);
-        i = j - 1;
-        continue;
-      }
-      frag.append(row(i + 1, xmlLines[i]));
+          r.replaceWith(f2);
+        }))), from);
+      r.dataset.to = to;
+      for (let k = from; k <= to; k++) rows[k] = r;
+      return r;
     }
-    code.append(frag);
-    const rowAt = (line) => rows[line] && rows[line].isConnected ? rows[line] : document.getElementById("xv-l-" + line) || rows[line];
+    const items = []; // [from, to]: a line, or a run of Base64 lines
+    for (let i = 0; i < xmlLines.length; i++) {
+      let j = i;
+      while (j < xmlLines.length && isB64Line(xmlLines[j])) j++;
+      if (j - i >= 3) { items.push([i + 1, j]); i = j - 1; } else items.push([i + 1, i + 1]);
+    }
+    // Rows are built in blocks as they come near the visible part of the
+    // pane: an invoice with thousands of lines has a hundred thousand XML
+    // lines, far too many elements to build at once. Until then a block is
+    // an empty box of about its height.
+    const BLOCK = 250, ROW_PX = 20;
+    const blocks = [], blockOf = [], boxes = new Map(); // blockOf: line → block; boxes: box → block
+    for (let k = 0; k < items.length; k += BLOCK) {
+      const its = items.slice(k, k + BLOCK);
+      const box = el("div");
+      const blk = { its, box, built: false };
+      box.style.height = its.length * ROW_PX + "px";
+      for (const [from, to] of its) for (let l = from; l <= to; l++) blockOf[l] = blk;
+      blocks.push(blk);
+      boxes.set(box, blk);
+      code.append(box);
+    }
+    let seen = null;
+    function build(blk) {
+      if (!blk || blk.built) return;
+      blk.built = true;
+      if (seen) seen.unobserve(blk.box);
+      const frag = document.createDocumentFragment();
+      for (const [from, to] of blk.its) frag.append(from === to ? row(from, xmlLines[from - 1]) : fold(from, to));
+      blk.box.replaceChildren(frag);
+      blk.box.style.height = "";
+    }
+    if (items.length <= 4 * BLOCK) blocks.forEach(build);
+    else {
+      seen = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) build(boxes.get(e.target));
+      }, { root: code, rootMargin: "1200px 0px" });
+      for (const b of blocks) seen.observe(b.box);
+    }
+    const rowAt = (line) => {
+      build(blockOf[line]);
+      return rows[line] && rows[line].isConnected ? rows[line] : document.getElementById("xv-l-" + line) || rows[line];
+    };
 
     // ---- invoice fields ----
-    const fieldEls = (key) => [...doc.querySelectorAll(`[data-f="${CSS.escape(key)}"]`)];
+    // the view does not change while attached: its fields are indexed once
+    const byKey = new Map();
+    for (const e of doc.querySelectorAll("[data-f]")) {
+      if (!byKey.has(e.dataset.f)) byKey.set(e.dataset.f, []);
+      byKey.get(e.dataset.f).push(e);
+    }
+    const fieldEls = (key) => byKey.get(key) || [];
     const visible = (e) => e.offsetParent !== null || e.getClientRects().length > 0;
     // the first field of a finding that the view shows
     const findingKey = (f) => (f.fields || []).find((k) => fieldEls(k).some(visible));
@@ -277,17 +315,32 @@ window.Experten = (function () {
         if (e.getAttribute("aria-describedby") === "xv-tip") { e.removeAttribute("tabindex"); e.removeAttribute("aria-describedby"); }
       }
     }
+    // Keyboard: the fields are one tab stop; the arrow keys move between
+    // them (roving tabindex), so Tab still reaches the XML in one step.
+    let stops = [], stop = null;
+    function rove(e) {
+      if (stop && stop !== e) stop.tabIndex = -1;
+      stop = e;
+      e.tabIndex = 0;
+    }
     function markFields() {
       unmarkFields(true);
-      for (const e of doc.querySelectorAll("[data-f]")) {
-        const o = origins[e.dataset.f];
+      stops = [];
+      for (const [key, els] of byKey) {
+        const o = origins[key];
         if (!o) continue;
-        e.classList.add("xv-f");
-        if (!/^BG-/.test(o.bt || "") && !e.matches("a, button, input") && visible(e)) {
-          e.tabIndex = 0;
-          e.setAttribute("aria-describedby", "xv-tip");
+        for (const e of els) {
+          e.classList.add("xv-f");
+          if (!/^BG-/.test(o.bt || "") && !e.matches("a, button, input") && visible(e)) {
+            e.tabIndex = -1;
+            e.setAttribute("aria-describedby", "xv-tip");
+            stops.push(e);
+          }
         }
       }
+      stops.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      if (!stops.includes(stop)) stop = stops[0] || null;
+      if (stop) rove(stop);
       // findings on fields: the first field of a finding that the view shows
       fieldFindings.clear();
       for (const f of findings) {
@@ -463,11 +516,11 @@ window.Experten = (function () {
       if (!e.relatedTarget || !doc.contains(e.relatedTarget)) clearField();
     };
     const onFocus = (e) => {
+      if (stops.includes(e.target)) rove(e.target);
       const t = e.target.closest("[data-f]");
       if (t && origins[t.dataset.f]) showField(t.dataset.f, t);
     };
     const onBlur = () => clearField();
-    const onKeyDoc = (e) => { if (e.key === "Escape") clearField(); };
     // Click: with nothing selected, it selects the field (and its XML line);
     // with something selected, it ends that selection (Shift keeps it).
     const onClickDoc = (e) => {
@@ -477,6 +530,17 @@ window.Experten = (function () {
       }
       const t = e.target.closest("[data-f]");
       if (t && origins[t.dataset.f]) selectField(t.dataset.f, t);
+    };
+    const onKeyDoc = (e) => {
+      if (e.key === "Escape") { clearField(); return; }
+      const i = stops.indexOf(e.target);
+      if (i < 0) return;
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      const j = step ? i + step : e.key === "Home" ? 0 : e.key === "End" ? stops.length - 1 : -1;
+      if (j < 0 || j >= stops.length) return;
+      e.preventDefault();
+      rove(stops[j]);
+      stops[j].focus();
     };
     doc.addEventListener("mouseover", onOver);
     doc.addEventListener("mouseout", onOut);
@@ -498,7 +562,7 @@ window.Experten = (function () {
         let l = active || 1;
         // skip over the lines of a collapsed row
         const r = rowAt(l);
-        if (step > 0 && r && r.classList.contains("xv-fold")) l = +r.querySelector(".xv-ln").textContent.split("–")[1];
+        if (step > 0 && r && r.dataset.to) l = +r.dataset.to;
         setActive(Math.max(1, Math.min(maxLine, l + step)));
       } else if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
@@ -506,8 +570,9 @@ window.Experten = (function () {
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         const r = rowAt(active);
-        const more = r && r.querySelector(".xv-more");
-        if (more && r.classList.contains("xv-fold")) more.click();
+        // a collapsed Base64 part expands first, then the line is chosen
+        const m = r && r.querySelector(".xv-more");
+        if (m) m.click();
         else selectLine(active || 1);
       } else if (e.key === "Escape") {
         hideTip();
@@ -531,6 +596,7 @@ window.Experten = (function () {
         doc.removeEventListener("click", onClickDoc);
         window.removeEventListener("scroll", onScroll, { capture: true });
         resized.disconnect();
+        if (seen) seen.disconnect();
         unmarkFields();
       },
     };
