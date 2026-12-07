@@ -120,6 +120,8 @@
               <div class="flex flex-wrap gap-2 px-5 pt-4 print:hidden">
                 <button id="invoice-print" type="button" class="btn-secondary !py-1.5 !text-xs">Drucken / als PDF speichern</button>
                 <a id="invoice-xml" class="btn-secondary !py-1.5 !text-xs" hidden>XML herunterladen</a>
+                <label class="xv-switch !py-1 !text-xs"><input id="expert" type="checkbox" role="switch" aria-describedby="expert-hint"> Expertenansicht</label>
+                <span id="expert-hint" class="sr-only">Zeigt das Quell-XML neben der Rechnung, mit Zeilennummern, BT-Nummern und Fehlerstellen.</span>
               </div>
               <article id="invoice-doc" class="print:border-0"></article>
             </div>
