@@ -177,7 +177,6 @@
   drop.addEventListener("drop", (e) => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); });
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => e.preventDefault());
-  for (const ev of ["pointerenter", "focusin"]) drop.addEventListener(ev, startWorker, { once: true });
   for (const btn of document.querySelectorAll("[data-sample]")) {
     btn.addEventListener("click", async () => {
       startWorker();

@@ -39,6 +39,12 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
   ergänzt.
 
+### Geändert
+
+- Website: Das Prüfprogramm (WebAssembly, ca. 5 MB) wird erst mit der ersten Datei geladen statt
+  schon beim Aufruf der Seite; wer nur liest, lädt es nicht herunter. Die App lädt es weiterhin
+  beim Start.
+
 ### Behoben
 
 - Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf

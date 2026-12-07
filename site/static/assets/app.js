@@ -126,14 +126,9 @@ if (drop) {
     worker.postMessage({ type: "load" });
   }
 
-  // Load when the validator section comes into view or on first interaction.
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { startWorker(); io.disconnect(); }
-    }, { rootMargin: "200px" });
-    io.observe($("pruefen"));
-  }
-  for (const ev of ["pointerenter", "focusin"]) drop.addEventListener(ev, startWorker, { once: true });
+  // The validator (~5 MB) is loaded only when the first file is chosen,
+  // dropped or a sample is opened: visitors who only read the page download
+  // nothing. The installed app loads it at start (from its offline cache).
 
   function options() {
     const o = { report: variant.value };
