@@ -9,16 +9,6 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
-### Behoben
-
-- Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
-  weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
-  Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
-  hellen Grund gestaltet ist, bleibt immer hell.
-- Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
-  abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
-  passt sie ab 320 px Breite.
-  
 ### Hinzugefügt
 
 - Website: eine Seite je Fehlercode unter `/fehlercodes/` (z. B. `/fehlercodes/BR-DE-15.html`),
@@ -36,6 +26,16 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   verlinkt sie bei unerwarteten Fehlern und unter jedem Ergebnis; die Fehlermeldung wird im
   Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
   ergänzt.
+
+### Behoben
+
+- Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
+  weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
+  Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
+  hellen Grund gestaltet ist, bleibt immer hell.
+- Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
+  abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
+  passt sie ab 320 px Breite.
 
 ## [1.0.1] - 2026-12-04
 
