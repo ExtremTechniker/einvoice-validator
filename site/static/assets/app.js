@@ -259,7 +259,7 @@ if (drop) {
       $(id).tabIndex = on ? 0 : -1;
     }
     $("panel-invoice").hidden = !inv;
-    $("report").classList.toggle("hidden", inv);
+    $("panel-report").hidden = inv;
     if (!inv) sizeFrame(); // measured as 0 while hidden
     if (focus) $(inv ? "tab-invoice" : "tab-report").focus();
   }
