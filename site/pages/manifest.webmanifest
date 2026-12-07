@@ -6,7 +6,7 @@
   "lang": {{json .Lang.BCP47}},
   "dir": "ltr",
   "start_url": {{json (url "/app.html")}},
-  "scope": {{json (url "/")}},
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1e3a8a",

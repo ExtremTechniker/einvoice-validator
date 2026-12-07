@@ -319,9 +319,10 @@ erzeugt sie mit `tools/gensite` aus Vorlagen und Übersetzungsdateien:
 | `site/pages/*` | Vorlagen (Go `text/template`), `_partials.html` mit Kopfzeile, Fußzeile, Sprachumschalter, Prüfoberfläche |
 | `site/static/` | Dateien ohne Text, unverändert kopiert (Skripte, Bilder, `llms.txt`, `robots.txt`) |
 
-In den Vorlagen: `{{t "schlüssel"}}` (Text der Seitensprache), `{{url "/pfad"}}` (Pfad in der
+In den Vorlagen: `{{t "schlüssel"}}` (Text der Seitensprache, HTML ungeprüft), `{{attr "schlüssel"}}`
+(derselbe Text maskiert, für Attributwerte wie `content="…"`, `aria-label="…"`), `{{url "/pfad"}}` (Pfad in der
 Seitensprache), `{{abs "/"}}` (absolute Adresse), `{{hreflang}}` (Alternativ-Links),
-`{{robots "index, follow"}}`, `{{json …}}` (für JSON-LD und Manifest), `{{langOf "schlüssel"}}`
+`{{robots "index, follow"}}`, `{{.BaseURL}}{{.Canonical}}` (canonical), `{{json …}}` (für JSON-LD, Manifest und Skripte), `{{langOf "schlüssel"}}`
 (` lang="de-DE"`, wenn der Text fehlt und Deutsch einspringt). Texte für JavaScript haben den
 Präfix `js.`; der Build schreibt sie nach `assets/i18n/<sprache>.js`, die Skripte holen sie mit
 `I18N.t("schlüssel", { name: … })` und Pfade mit `I18N.url("/pfad")`.
@@ -337,11 +338,16 @@ Präfix `js.`; der Build schreibt sie nach `assets/i18n/<sprache>.js`, die Skrip
   Übersetzung fertig, `"published": true` setzen. Vorbereitet sind `es`, `it` und `fr`.
 - **Seite ergänzen:** Vorlage in `site/pages/`, Eintrag in `pages` in `config.json`
   (`sitemap: true` für die Sitemap, `languages` um sie auf einzelne Sprachen zu beschränken, wie
-  bei `404.html` und `sw.js`).
+  bei `404.html` und `sw.js`; `main` mit dem Schlüssel des Hauptinhalts: fehlt er in einer
+  Sprache, gilt die Seite dort als nicht übersetzt – `noindex`, canonical auf die deutsche
+  Fassung, nicht in hreflang und Sitemap; `offline: true` hält sie in der installierten App
+  offline vor; `error: true` für die 404-Seite, deren Sprachumschalter auf die Startseiten führt).
 
-Die Sitemap `sitemap.xml` ist ein Index aller `sitemap-*.xml` in `dist/`; `gensite` schreibt
+Die Sitemap `sitemap.xml` ist ein Index aller `sitemap-*.xml` in `dist/` (am Ende von `build.sh`
+mit `gensite -sitemap-index` geschrieben); `gensite` schreibt
 `sitemap-seiten.xml` mit hreflang-Angaben. Weitere Generatoren (etwa für die Fehlercode-Seiten)
 legen ihre eigene `sitemap-*.xml` ab und erscheinen damit automatisch im Index.
 
 Noch nicht übersetzt sind der Prüfbericht selbst (HTML aus `internal/report`, immer Deutsch) und
-die Datenschutzerklärung (auf `/en/` mit Hinweis auf Deutsch).
+die Datenschutzerklärung (auf `/en/` mit Hinweis auf Deutsch, `noindex` und canonical auf die
+deutsche Fassung, bis `datenschutz.body` in `en` übersetzt ist).

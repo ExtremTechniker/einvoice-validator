@@ -12,7 +12,9 @@
 // Fehlt ein Text in einer Sprache, steht dort der Text der Standardsprache; die
 // Anzahl wird gemeldet (mit -strict ist das ein Fehler). Dazu kommen die Texte
 // für JavaScript (Schlüssel js.*) als assets/i18n/<sprache>.js und die Sitemap
-// der Seiten mit hreflang-Angaben (sitemap-seiten.xml).
+// der Seiten mit hreflang-Angaben (sitemap-seiten.xml). Mit -sitemap-index
+// schreibt es stattdessen nur den Sitemap-Index (sitemap.xml über alle
+// sitemap-*.xml im Ausgabeverzeichnis).
 package main
 
 import (
@@ -35,10 +37,16 @@ func main() {
 	out := flag.String("out", "site/dist", "Ausgabeverzeichnis")
 	strict := flag.Bool("strict", false, "fehlende Übersetzungen sind ein Fehler")
 	verbose := flag.Bool("v", false, "fehlende Übersetzungen einzeln auflisten")
+	index := flag.Bool("sitemap-index", false, "nur den Sitemap-Index sitemap.xml über alle sitemap-*.xml in -out schreiben")
 	flag.Parse()
 
 	s, err := Load(*site)
-	if err == nil {
+	if err == nil && *index {
+		err = s.WriteSitemapIndex(*out)
+		if err == nil {
+			return
+		}
+	} else if err == nil {
 		err = s.Build(*out)
 	}
 	if err != nil {
@@ -90,6 +98,15 @@ type Page struct {
 	// Nur in diesen Sprachen ausgeben (leer: alle). Der Sprachumschalter führt
 	// für fehlende Sprachen auf deren Startseite.
 	Languages []string `json:"languages"`
+	// Schlüssel des Hauptinhalts (z. B. datenschutz.body). Fehlt er in einer
+	// Sprache, steht dort zwar der Text der Standardsprache, die Seite gilt
+	// aber nicht als übersetzt: noindex, canonical auf die Fassung der
+	// Standardsprache, nicht in hreflang und Sitemap.
+	Main string `json:"main"`
+	// Fehlerseite (404): der Sprachumschalter führt auf die Startseiten.
+	Error bool `json:"error"`
+	// Im Service Worker für die Offline-Nutzung vorhalten (je freigeschalteter Sprache).
+	Offline bool `json:"offline"`
 }
 
 func (p Page) In(code string) bool {
@@ -105,6 +122,19 @@ func (p Page) URLPath() string {
 		return "/" + strings.TrimSuffix(p.File, "index.html")
 	}
 	return "/" + p.File
+}
+
+// Translated reports whether page p exists in language code with its own
+// main text (see Page.Main).
+func (s *Site) Translated(p Page, code string) bool {
+	if !p.In(code) {
+		return false
+	}
+	if p.Main == "" || code == s.Config.Default {
+		return true
+	}
+	_, ok := s.Messages[code][p.Main]
+	return ok
 }
 
 type Site struct {
@@ -222,11 +252,15 @@ type Alternate struct {
 
 // Data is what a template sees as ".".
 type Data struct {
-	Lang       Language
-	Default    Language
-	Languages  []Language
-	Page       Page
-	Path       string      // Adresse dieser Seite in dieser Sprache
+	Lang      Language
+	Default   Language
+	Languages []Language
+	Page      Page
+	Path      string // Adresse dieser Seite in dieser Sprache
+	// Adresse für <link rel="canonical"> (Pfad): Path, bei einer Seite ohne
+	// eigene Übersetzung (Page.Main) die Fassung der Standardsprache.
+	Canonical  string
+	Pages      []Page      // alle Seiten (für sw.js)
 	Alternates []Alternate // alle Sprachen (Seite oder deren Startseite)
 	BaseURL    string
 }
@@ -238,7 +272,7 @@ func (s *Site) alternates(p Page, cur Language) []Alternate {
 			continue
 		}
 		target := "/"
-		if p.In(l.Code) {
+		if p.In(l.Code) && !p.Error {
 			target = p.URLPath()
 		}
 		alts = append(alts, Alternate{Lang: l, URL: l.URL(target), Current: l.Code == cur.Code})
@@ -277,32 +311,38 @@ func (s *Site) funcs(d *Data) template.FuncMap {
 		"url": func(p string) string { return d.Lang.URL(p) },
 		// Absolute Adresse: abs "/" → https://…/en/.
 		"abs": func(p string) string { return s.Config.BaseURL + d.Lang.URL(p) },
-		// Wert als JSON-Literal (für JSON-LD, Manifest, Skripte).
+		// Wert als JSON-Literal (für JSON-LD, Manifest, Skripte). <, > und &
+		// werden als \u003c usw. geschrieben, damit ein Text das umgebende
+		// <script> nicht beenden kann.
 		"json": func(v any) (string, error) {
-			var b bytes.Buffer
-			enc := json.NewEncoder(&b)
-			enc.SetEscapeHTML(false)
-			err := enc.Encode(v)
-			return strings.TrimSuffix(b.String(), "\n"), err
+			b, err := json.Marshal(v)
+			return string(b), err
 		},
-		// Inhalt von <meta name="robots">: in einer Entwurfssprache immer
+		// Text als Attributwert: wie t, aber mit &, <, > und " maskiert.
+		// Für Texte ohne HTML (Beschreibungen, aria-label, title).
+		"attr": func(key string) (string, error) {
+			t, _, err := s.Text(d.Lang.Code, key)
+			return attrEscaper.Replace(t), err
+		},
+		// Inhalt von <meta name="robots">: in einer Entwurfssprache und auf
+		// einer Seite ohne eigene Übersetzung (Page.Main) immer
 		// "noindex, follow", sonst der angegebene Wert.
 		"robots": func(v string) string {
-			if !d.Lang.Published {
+			if !d.Lang.Published || !s.Translated(d.Page, d.Lang.Code) {
 				return "noindex, follow"
 			}
 			return v
 		},
 		// <link rel="alternate" hreflang> für alle freigeschalteten Sprachen,
-		// in denen es die Seite gibt, und x-default (Standardsprache). In einer
-		// Entwurfssprache nichts.
+		// in denen es die Seite übersetzt gibt, und x-default (Standardsprache).
+		// In einer Entwurfssprache und auf einer nicht übersetzten Seite nichts.
 		"hreflang": func() string {
-			if !d.Lang.Published {
+			if !d.Lang.Published || !s.Translated(d.Page, d.Lang.Code) {
 				return ""
 			}
 			var lines []string
 			for _, a := range d.Alternates {
-				if a.Lang.Published && d.Page.In(a.Lang.Code) {
+				if a.Lang.Published && s.Translated(d.Page, a.Lang.Code) {
 					lines = append(lines, fmt.Sprintf(`<link rel="alternate" hreflang="%s" href="%s%s">`, a.Lang.Code, s.Config.BaseURL, a.URL))
 				}
 			}
@@ -326,8 +366,12 @@ func (s *Site) Build(out string) error {
 			if !p.In(l.Code) {
 				continue
 			}
-			d := &Data{Lang: l, Default: def, Languages: s.Config.Languages, Page: p,
+			d := &Data{Lang: l, Default: def, Languages: s.Config.Languages, Page: p, Pages: s.Config.Pages,
 				Path: l.URL(p.URLPath()), Alternates: s.alternates(p, l), BaseURL: s.Config.BaseURL}
+			d.Canonical = d.Path
+			if !s.Translated(p, l.Code) {
+				d.Canonical = def.URL(p.URLPath())
+			}
 			tpl := template.New(p.File).Funcs(s.funcs(d)).Option("missingkey=error")
 			if len(s.partials) > 0 && strings.HasSuffix(p.File, ".html") {
 				if tpl, err = tpl.ParseFiles(s.partials...); err != nil {
@@ -354,6 +398,10 @@ func (s *Site) Build(out string) error {
 	}
 	return s.writeSitemap(filepath.Join(out, "sitemap-seiten.xml"))
 }
+
+// attrEscaper masks a text for a double-quoted attribute value; unlike
+// html.EscapeString it leaves ' alone (no change to existing pages).
+var attrEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&#34;")
 
 // writeScript writes assets/i18n/<code>.js: the js.* texts (with the default
 // language for missing ones) and the helpers I18N.t and I18N.url.
@@ -399,13 +447,13 @@ func (s *Site) writeSitemap(dst string) error {
 			continue
 		}
 		for _, l := range s.Config.Languages {
-			if !p.In(l.Code) || !l.Published {
+			if !l.Published || !s.Translated(p, l.Code) {
 				continue
 			}
 			fmt.Fprintf(&b, "  <url>\n    <loc>%s%s</loc>\n    <lastmod>__DATE__</lastmod>\n", s.Config.BaseURL, l.URL(p.URLPath()))
 			if len(p.Languages) != 1 {
 				for _, a := range s.Config.Languages {
-					if a.Published && p.In(a.Code) {
+					if a.Published && s.Translated(p, a.Code) {
 						fmt.Fprintf(&b, "    <xhtml:link rel=\"alternate\" hreflang=\"%s\" href=\"%s%s\"/>\n", a.Code, s.Config.BaseURL, a.URL(p.URLPath()))
 					}
 				}
@@ -419,6 +467,26 @@ func (s *Site) writeSitemap(dst string) error {
 	}
 	b.WriteString("</urlset>\n")
 	return write(dst, []byte(b.String()))
+}
+
+// WriteSitemapIndex writes sitemap.xml listing every sitemap-*.xml in out
+// (gensite's sitemap-seiten.xml, those from static/ and other generators).
+// build.sh runs it (-sitemap-index) after all sitemaps are written.
+func (s *Site) WriteSitemapIndex(out string) error {
+	files, err := filepath.Glob(filepath.Join(out, "sitemap-*.xml"))
+	if err != nil {
+		return err
+	}
+	sort.Strings(files)
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+`)
+	for _, f := range files {
+		fmt.Fprintf(&b, "  <sitemap><loc>%s/%s</loc><lastmod>__DATE__</lastmod></sitemap>\n", s.Config.BaseURL, filepath.Base(f))
+	}
+	b.WriteString("</sitemapindex>\n")
+	return write(filepath.Join(out, "sitemap.xml"), []byte(b.String()))
 }
 
 func write(name string, b []byte) error {

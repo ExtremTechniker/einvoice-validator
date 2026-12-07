@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -43,11 +44,12 @@ func TestBuild(t *testing.T) {
   "pages": [
     {"file": "index.html", "sitemap": true},
     {"file": "info.html", "sitemap": true},
-    {"file": "404.html", "languages": ["de"]}
+    {"file": "legal.html", "sitemap": true, "main": "legal.body"},
+    {"file": "404.html", "languages": ["de"], "error": true}
   ],
   "sitemap_extra": ["/llms.txt"]
 }`,
-		"i18n/de.json":      `{"hello": "Hallo", "only": "Nur deutsch", "link": "<a href=\"{{url ` + "`/info.html`" + `}}\">Info</a>", "js.ready": "Fertig {n}"}`,
+		"i18n/de.json":      `{"hello": "Hallo", "only": "Nur deutsch", "link": "<a href=\"{{url ` + "`/info.html`" + `}}\">Info</a>", "js.ready": "Fertig {n}", "legal.body": "Recht", "q": "a \"b\" <c> & d's"}`,
 		"i18n/en.json":      `{"hello": "Hello", "js.ready": "Done {n}"}`,
 		"i18n/fr.json":      `{}`,
 		"i18n/de/long.html": "<p>Lang</p>\n",
@@ -55,6 +57,7 @@ func TestBuild(t *testing.T) {
 		"pages/index.html":  `<html lang="{{.Lang.Code}}"><meta name="robots" content="{{robots "index"}}">{{hreflang}}{{t "hello"}}|{{t "link"}}|<div{{langOf "only"}}>{{t "only"}}</div>|{{t "long"}}|{{template "nav" .}}|{{abs "/"}}|{{json .Lang.BCP47}}`,
 		"pages/info.html":   `{{.Path}}`,
 		"pages/404.html":    `{{template "nav" .}}`,
+		"pages/legal.html":  `<link rel="canonical" href="{{.BaseURL}}{{.Canonical}}">{{hreflang}}<meta name="robots" content="{{robots "index"}}"><i title="{{attr "q"}}"></i>{{json (t "q")}}`,
 	})
 	s, err := Load(dir)
 	if err != nil {
@@ -102,8 +105,30 @@ func TestBuild(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(out, "en", "404.html")); err == nil {
 		t.Error("404.html is only for de")
 	}
-	if got := read(t, filepath.Join(out, "404.html")); got != "[de /404.html *][en /en/]" {
-		t.Errorf("404.html switcher = %q (en has no 404: link to its home)", got)
+	if got := read(t, filepath.Join(out, "404.html")); got != "[de / *][en /en/]" {
+		t.Errorf("404.html switcher = %q (error page: link to the home pages)", got)
+	}
+
+	// legal.html has its main text only in German: in English it is built
+	// (with the German text) but noindex, canonical to the German page and
+	// neither in hreflang nor in the sitemap.
+	legalDE := read(t, filepath.Join(out, "legal.html"))
+	for _, want := range []string{
+		`<link rel="canonical" href="https://example.org/legal.html"><link rel="alternate" hreflang="de" href="https://example.org/legal.html">`,
+		`<link rel="alternate" hreflang="x-default"`, `content="index"`,
+		// attr masks for attributes, json for scripts (no "</script>").
+		`<i title="a &#34;b&#34; &lt;c&gt; &amp; d's"></i>"a \"b\" \u003cc\u003e \u0026 d's"`,
+	} {
+		if !strings.Contains(legalDE, want) {
+			t.Errorf("legal.html lacks %q:\n%s", want, legalDE)
+		}
+	}
+	if strings.Contains(legalDE, `hreflang="en"`) {
+		t.Errorf("legal.html: hreflang for the untranslated en page:\n%s", legalDE)
+	}
+	legalEN := read(t, filepath.Join(out, "en", "legal.html"))
+	if !strings.HasPrefix(legalEN, `<link rel="canonical" href="https://example.org/legal.html"><meta name="robots" content="noindex, follow">`) {
+		t.Errorf("en/legal.html must be noindex with canonical to de, without hreflang:\n%s", legalEN)
 	}
 
 	js := read(t, filepath.Join(out, "assets", "i18n", "en.js"))
@@ -120,8 +145,22 @@ func TestBuild(t *testing.T) {
 	if strings.Contains(sm, "/fr/") {
 		t.Errorf("sitemap lists the draft language:\n%s", sm)
 	}
+	if strings.Contains(sm, "/en/legal.html") || !strings.Contains(sm, "<loc>https://example.org/legal.html</loc>") {
+		t.Errorf("sitemap: legal.html only in German:\n%s", sm)
+	}
 
-	if got := s.Missing("en"); strings.Join(got, ",") != "link,long,only" {
+	writeFiles(t, out, map[string]string{"sitemap-extra.xml": "<urlset/>"})
+	if err := s.WriteSitemapIndex(out); err != nil {
+		t.Fatal(err)
+	}
+	idx := read(t, filepath.Join(out, "sitemap.xml"))
+	for _, want := range []string{"<loc>https://example.org/sitemap-extra.xml</loc>", "<loc>https://example.org/sitemap-seiten.xml</loc>"} {
+		if !strings.Contains(idx, want) {
+			t.Errorf("sitemap.xml lacks %q:\n%s", want, idx)
+		}
+	}
+
+	if got := s.Missing("en"); strings.Join(got, ",") != "link,long,only,q" {
 		t.Errorf("Missing(en) = %v", got)
 	}
 }
@@ -177,12 +216,60 @@ func TestSite(t *testing.T) {
 		}
 	}
 	// Texts in a language that the default language lacks are never shown:
-	// most likely a renamed key.
+	// most likely a renamed key. Placeholders ({name}) and template commands
+	// ({{url …}}) must be the same as in the default language.
+	def := s.Messages[s.Config.Default]
 	for code, msgs := range s.Messages {
-		for k := range msgs {
-			if _, ok := s.Messages[s.Config.Default][k]; !ok {
+		for k, v := range msgs {
+			d, ok := def[k]
+			if !ok {
 				t.Errorf("i18n/%s: %q fehlt in %s", code, k, s.Config.Default)
+				continue
+			}
+			for _, re := range []*regexp.Regexp{placeholder, command} {
+				if a, b := sortedMatches(re, d), sortedMatches(re, v); a != b {
+					t.Errorf("i18n/%s: %q hat %s, %s hat %s", code, k, b, s.Config.Default, a)
+				}
 			}
 		}
 	}
+
+	// sw.js keeps the pages of every published language offline; each must
+	// have been built, or the service worker's install (cache.addAll) fails.
+	sw := read(t, filepath.Join(out, "sw.js"))
+	urls := regexp.MustCompile(`(?s)const SHELL_URLS = \[(.*?)\];`).FindStringSubmatch(sw)
+	if urls == nil {
+		t.Fatalf("sw.js: SHELL_URLS fehlt:\n%s", sw)
+	}
+	for _, want := range []string{`"/en/app.html"`, `"/en/"`, `"/app.html"`, `"/assets/i18n/en.js?v=__VERSION__"`} {
+		if !strings.Contains(urls[1], want) {
+			t.Errorf("sw.js: SHELL_URLS ohne %s", want)
+		}
+	}
+	for _, m := range regexp.MustCompile(`"(/[^"?]*)"`).FindAllStringSubmatch(urls[1], -1) {
+		u := m[1]
+		if strings.HasPrefix(u, "/icons/") || strings.HasPrefix(u, "/samples/") || u == "/favicon.svg" {
+			continue // from static/ or build.sh
+		}
+		if strings.HasSuffix(u, "/") {
+			u += "index.html"
+		}
+		if _, err := os.Stat(filepath.Join(out, filepath.FromSlash(u))); err != nil {
+			t.Errorf("sw.js: %s wurde nicht gebaut", m[1])
+		}
+	}
+	if strings.Contains(sw, `"/es"`) {
+		t.Errorf("sw.js: Entwurfssprache in PREFIXES:\n%s", sw)
+	}
+}
+
+var (
+	placeholder = regexp.MustCompile(`\{\w+\}`)
+	command     = regexp.MustCompile(`\{\{.*?\}\}`)
+)
+
+func sortedMatches(re *regexp.Regexp, s string) string {
+	m := re.FindAllString(s, -1)
+	slices.Sort(m)
+	return strings.Join(m, " ")
 }

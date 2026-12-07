@@ -9,13 +9,13 @@
     { "code": "fr", "name": "Français", "bcp47": "fr", "og_locale": "fr_FR", "published": false }
   ],
   "pages": [
-    { "file": "index.html", "sitemap": true },
-    { "file": "app.html" },
-    { "file": "impressum.html" },
-    { "file": "datenschutz.html", "sitemap": true },
-    { "file": "fehler-melden.html" },
-    { "file": "404.html", "languages": ["de"] },
-    { "file": "manifest.webmanifest" },
+    { "file": "index.html", "sitemap": true, "offline": true },
+    { "file": "app.html", "offline": true },
+    { "file": "impressum.html", "main": "impressum.body", "offline": true },
+    { "file": "datenschutz.html", "sitemap": true, "main": "datenschutz.body", "offline": true },
+    { "file": "fehler-melden.html", "offline": true },
+    { "file": "404.html", "languages": ["de"], "error": true },
+    { "file": "manifest.webmanifest", "offline": true },
     { "file": "sw.js", "languages": ["de"] }
   ],
   "sitemap_extra": ["/llms.txt"]

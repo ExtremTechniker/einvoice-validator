@@ -45,18 +45,12 @@ for f in LICENSE NOTICE THIRD_PARTY_LICENSES; do cp "../$f" "$out/lizenzen/$f.tx
 echo "css"
 npx --no-install tailwindcss -i src/site.css -o "$out/assets/site.css" --minify
 
+# Sitemap index sitemap.xml over every sitemap-*.xml written above (pages,
+# static/, later generators); before the placeholders for its __DATE__.
+(cd .. && go run ./tools/gensite -site site -out "site/$out" -sitemap-index)
+
 # Version placeholders: cache busting and the version shown on the page.
 find "$out" -type f \( -name '*.html' -o -name '*.js' -o -name '*.xml' \) -print0 |
   xargs -0 sed -i "s/__VERSION__/$version/g; s/__WASM_VERSION__/$wasm_hash/g; s/__DATE__/$date/g"
-
-# Sitemap index: every sitemap-*.xml written above (pages, later more).
-{
-  echo '<?xml version="1.0" encoding="UTF-8"?>'
-  echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-  for f in "$out"/sitemap-*.xml; do
-    echo "  <sitemap><loc>https://xn--rechnungsprfer-qsb.eu/${f##*/}</loc><lastmod>$date</lastmod></sitemap>"
-  done
-  echo '</sitemapindex>'
-} >"$out/sitemap.xml"
 
 du -sh "$out" "$out/assets/validator.wasm.gz"

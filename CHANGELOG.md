@@ -24,7 +24,8 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 - Website: mehrsprachig. Die Seiten entstehen beim Bauen (`tools/gensite`) aus Vorlagen
   (`site/pages/`) und Texten je Sprache (`site/i18n/`); Deutsch bleibt unter `/`, Englisch ist
   neu unter `/en/` (Startseite, App, Impressum, Fehler melden und Prüfoberfläche übersetzt; die
-  Datenschutzerklärung und der Prüfbericht selbst vorerst nur auf Deutsch). Sprachumschalter in
+  Datenschutzerklärung – bis zur Übersetzung `noindex` mit canonical auf die deutsche Fassung –
+  und der Prüfbericht selbst vorerst nur auf Deutsch). Sprachumschalter in
   Kopf- und Fußzeile, `hreflang`-Links, Sitemap je Sprache (`sitemap.xml` ist jetzt ein Index),
   App-Manifest je Sprache, Offline-Kopie der App in allen freigeschalteten Sprachen. Spanisch,
   Italienisch und Französisch sind als Entwurf angelegt (gebaut, aber `noindex` und nicht

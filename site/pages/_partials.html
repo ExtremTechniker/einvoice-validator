@@ -1,8 +1,8 @@
 {{/* Gemeinsame Bausteine aller Seiten; Aufruf mit {{template "name" .}}. */}}
-{{define "theme-switch"}}<div class="theme-switch" role="radiogroup" aria-label="{{t "theme.label"}}">
-      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="{{t "theme.auto_title"}}" aria-label="{{t "theme.auto"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
-      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="{{t "theme.light"}}" aria-label="{{t "theme.light"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
-      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="{{t "theme.dark"}}" aria-label="{{t "theme.dark"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
+{{define "theme-switch"}}<div class="theme-switch" role="radiogroup" aria-label="{{attr "theme.label"}}">
+      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="{{attr "theme.auto_title"}}" aria-label="{{attr "theme.auto"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="{{attr "theme.light"}}" aria-label="{{attr "theme.light"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="{{attr "theme.dark"}}" aria-label="{{attr "theme.dark"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
     </div>{{end}}
 
 {{/* Sprachumschalter in der Kopfzeile: Aufklappliste aller freigeschalteten Sprachen
@@ -10,7 +10,7 @@
      Breite ausgeblendet (sonst wird der Name gekürzt), auf der Startseite mit ihrer Navigation
      auch von 768 bis 860 px; dann bleiben die Links in der Fußzeile. */}}
 {{define "lang-switch"}}{{if gt (len .Alternates) 1}}<details class="lang-switch max-[414px]:hidden{{if eq .Page.File "index.html"}} md:max-[860px]:hidden{{end}}">
-      <summary title="{{t "lang.label"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg><span class="sr-only">{{t "lang.label"}}: {{.Lang.Name}}</span><span aria-hidden="true" class="max-sm:hidden">{{.Lang.Code}}</span></summary>
+      <summary title="{{attr "lang.label"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg><span class="sr-only">{{t "lang.label"}}: {{.Lang.Name}}</span><span aria-hidden="true" class="max-sm:hidden">{{.Lang.Code}}</span></summary>
       <ul>
         {{- range .Alternates}}
         <li><a href="{{.URL}}" hreflang="{{.Lang.Code}}" lang="{{.Lang.Code}}"{{if .Current}} aria-current="page"{{end}}>{{.Lang.Name}}</a></li>
@@ -26,14 +26,14 @@
 {{/* Kopfzeile der Unterseiten (Impressum, Datenschutz, Fehler melden, 404). */}}
 {{define "header"}}<header class="border-b border-slate-200 dark:border-slate-800">
   <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
-    <a href="{{url "/"}}" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="{{t "common.home_label"}}">
+    <a href="{{url "/"}}" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="{{attr "common.home_label"}}">
       <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 shrink-0 max-[360px]:size-7">
       <span class="truncate">rechnungsprüfer<span class="text-brand-600 dark:text-brand-300">.eu</span></span>
     </a>
     <div class="flex items-center gap-2 max-[360px]:gap-1.5">
     {{template "lang-switch" .}}
     {{template "theme-switch" .}}
-    <a href="{{url "/#pruefen"}}" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="{{t "common.check"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">{{t "common.check"}}</span></a>
+    <a href="{{url "/#pruefen"}}" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="{{attr "common.check"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">{{t "common.check"}}</span></a>
     </div>
   </div>
 </header>{{end}}
@@ -42,7 +42,7 @@
 {{define "footer"}}<footer class="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
   <div class="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm">
     <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu</p>
-    <nav aria-label="{{t "common.legal_nav"}}" class="flex flex-wrap gap-x-6 gap-y-2">
+    <nav aria-label="{{attr "common.legal_nav"}}" class="flex flex-wrap gap-x-6 gap-y-2">
       <a href="{{url "/impressum.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.imprint"}}</a>
       <a href="{{url "/datenschutz.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.privacy"}}</a>
       <a href="{{url "/fehler-melden.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.report_bug"}}</a>
@@ -121,7 +121,7 @@
                 <a class="btn-secondary !py-1.5 !text-xs" id="dl-xml" download>KoSIT-XML</a>
               </div>
             </div>
-            <iframe id="report" title="{{t "validator.report_frame"}}" sandbox="allow-same-origin" class="min-h-96 w-full flex-1 rounded-b-2xl bg-white dark:bg-slate-900"></iframe>
+            <iframe id="report" title="{{attr "validator.report_frame"}}" sandbox="allow-same-origin" class="min-h-96 w-full flex-1 rounded-b-2xl bg-white dark:bg-slate-900"></iframe>
           </div>
         </div>
       </div>{{end}}

@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{{t "impressum.title"}} | rechnungsprüfer.eu</title>
-<meta name="description" content="{{t "impressum.description"}}">
-<link rel="canonical" href="{{.BaseURL}}{{.Path}}">
+<meta name="description" content="{{attr "impressum.description"}}">
+<link rel="canonical" href="{{.BaseURL}}{{.Canonical}}">
 {{hreflang}}<meta name="robots" content="{{robots "noindex, follow"}}">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="{{url "/manifest.webmanifest"}}">
-<meta name="apple-mobile-web-app-title" content="{{t "common.short_name"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
 <script src="/assets/theme.js?v=__VERSION__"></script>
 <link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
 </head>
