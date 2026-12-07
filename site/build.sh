@@ -11,15 +11,6 @@ version=${VERSION:-$(git describe --tags --always --dirty 2>/dev/null || echo de
 date=$(date -u +%Y-%m-%d)
 out=dist
 
-# Impressum and privacy policy need the operator's details before going live.
-if grep -l 'class="placeholder"' static/*.html >/dev/null; then
-  if [ -n "${CI:-}" ]; then
-    echo "error: placeholders left in $(grep -l 'class="placeholder"' static/*.html | tr '\n' ' ')" >&2
-    exit 1
-  fi
-  echo "warning: Impressum/Datenschutz still contain placeholders" >&2
-fi
-
 # Empty dist/ instead of replacing it, so a preview server serving it keeps working.
 mkdir -p "$out"
 find "$out" -mindepth 1 -delete

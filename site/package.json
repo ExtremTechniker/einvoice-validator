@@ -5,7 +5,9 @@
   "license": "Apache-2.0",
   "scripts": {
     "css": "tailwindcss -i src/site.css -o dist/assets/site.css --minify",
-    "build": "./build.sh"
+    "build": "./build.sh",
+    "serve": "python3 -m http.server -d dist ${PORT:-8000}",
+    "dev": "./build.sh && npm run serve"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
