@@ -34,7 +34,7 @@
       const list = el("ul", "mt-2 list-disc space-y-1 pl-5");
       for (const m of [...seen.values()].slice(0, 10)) {
         const li = el("li");
-        if (m.code && /\d/.test(m.code)) {
+        if (m.code && titles && titles[m.code]) { // only codes with a page
           const a = el("a", "font-mono font-medium underline underline-offset-2", m.code);
           a.href = `/fehlercodes/${encodeURIComponent(m.code)}.html`;
           a.target = "_blank";
@@ -107,7 +107,8 @@
     const dl = $("dl-xml");
     dl.hidden = !r.invoice_xml;
     if (r.invoice_xml) {
-      dl.href = blobURL(r.invoice_xml, "application/xml");
+      // octet-stream: a same-origin blob must not render the file's content as a page
+      dl.href = blobURL(r.invoice_xml, "application/octet-stream");
       dl.download = (rep.source && rep.source.attachment) || (name.replace(/\.[^.]+$/, "") + ".xml");
     }
     document.title = `${name} – XRechnung Viewer`;
@@ -213,14 +214,14 @@
       pending.set(id, resolve);
       // short report: verdict and errors only, no XPath locations; the
       // expert view gets its findings with locations separately
-      const options = { report: "short" };
+      const options = { report: "short", invoice: "1" };
       if (expert.checked) options.expert = "true";
       worker.postMessage({ type: "validate", id, bytes, name, options }, [bytes]);
     }).then((r) => {
       if (id !== seq) return; // a newer file was opened meanwhile
       if (!fatal) setStatus("Bereit: Rechnung hineinziehen.", "ok");
-      show(r, name);
-    });
+      return show(r, name);
+    }).catch((e) => showError(String(e && e.message || e)));
   }
 
   async function handleFile(file) {
@@ -240,8 +241,13 @@
     btn.addEventListener("click", async () => {
       startWorker();
       const url = btn.dataset.sample;
-      const res = await fetch(url);
-      open(await res.blob(), url.split("/").pop());
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        open(await res.blob(), url.split("/").pop());
+      } catch (e) {
+        showError("Die Beispielrechnung konnte nicht geladen werden (" + e.message + ").");
+      }
     });
   }
   $("again").addEventListener("click", () => { drop.scrollIntoView({ behavior: "smooth", block: "center" }); input.click(); });

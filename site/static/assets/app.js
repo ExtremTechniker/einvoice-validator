@@ -134,6 +134,7 @@ if (drop) {
   function options() {
     const o = { report: variant.value };
     if (errorsOnly.checked) o.min_level = "error";
+    if ($("result-tabs")) o.invoice = "1"; // the app shows the invoice too
     if (expert && expert.checked) o.expert = "true";
     return o;
   }
@@ -310,6 +311,7 @@ if (drop) {
     if (!tabs) return;
     tabs.hidden = true;
     $("panel-invoice").hidden = true;
+    $("panel-report").hidden = false; // the report may have been behind the invoice tab
   }
   function showInvoice(r, rep, base) {
     if (!tabs) return;
@@ -319,7 +321,8 @@ if (drop) {
     showExpert(r);
     const xml = $("invoice-xml");
     xml.hidden = !r.invoice_xml;
-    if (r.invoice_xml) download(xml, r.invoice_xml, "application/xml", (rep.source && rep.source.attachment) || `${base}.xml`);
+    // octet-stream: a same-origin blob must not render the file's content as a page
+    if (r.invoice_xml) download(xml, r.invoice_xml, "application/octet-stream", (rep.source && rep.source.attachment) || `${base}.xml`);
     tabs.hidden = false;
     selectView(view);
   }
@@ -329,8 +332,9 @@ if (drop) {
       const btn = $("tab-" + v);
       btn.addEventListener("click", () => selectView(v));
       btn.addEventListener("keydown", (e) => {
-        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-        if (d) { e.preventDefault(); selectView(order[(order.indexOf(v) + d + 2) % 2], true); }
+        const next = { ArrowRight: order[(order.indexOf(v) + 1) % 2], ArrowLeft: order[(order.indexOf(v) + 1) % 2],
+          Home: order[0], End: order[order.length - 1] }[e.key];
+        if (next) { e.preventDefault(); selectView(next, true); }
       });
     }
     $("invoice-print").addEventListener("click", () => window.InvoiceView.print());
@@ -423,8 +427,16 @@ if (drop) {
     btn.addEventListener("click", async () => {
       startWorker();
       const url = btn.dataset.sample;
-      const res = await fetch(url);
-      validate(await res.arrayBuffer(), url.split("/").pop());
+      let bytes;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        bytes = await res.arrayBuffer();
+      } catch (e) {
+        show({ error: "Die Beispielrechnung konnte nicht geladen werden (" + e.message + ")." }, url.split("/").pop());
+        return;
+      }
+      validate(bytes, url.split("/").pop());
     });
   }
 
