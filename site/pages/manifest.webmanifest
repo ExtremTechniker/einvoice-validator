@@ -1,11 +1,11 @@
 {
-  "id": "/",
-  "name": "rechnungsprüfer.eu – E-Rechnungen prüfen",
-  "short_name": "Rechnungsprüfer",
-  "description": "ZUGFeRD, Factur-X und XRechnung lesbar anzeigen und mit den offiziellen Regeln von FeRD und KoSIT prüfen, mit demselben Ergebnis wie der KoSIT-Validator. Läuft lokal, auch offline.",
-  "lang": "de-DE",
+  "id": {{json (url "/")}},
+  "name": {{json (t "manifest.name")}},
+  "short_name": {{json (t "common.short_name")}},
+  "description": {{json (t "manifest.description")}},
+  "lang": {{json .Lang.BCP47}},
   "dir": "ltr",
-  "start_url": "/app.html",
+  "start_url": {{json (url "/app.html")}},
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -19,7 +19,7 @@
   ],
   "file_handlers": [
     {
-      "action": "/app.html",
+      "action": {{json (url "/app.html")}},
       "accept": {
         "application/pdf": [".pdf"],
         "application/xml": [".xml"],

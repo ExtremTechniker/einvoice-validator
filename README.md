@@ -293,7 +293,8 @@ XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schema
 
 ## Website
 
-`site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten, Tailwind CSS
+`site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten auf Deutsch
+und Englisch, Tailwind CSS
 (lokal gebaut, keine CDNs) und der Validator als WebAssembly (`cmd/wasm`), der die Rechnung im
 Browser prüft. Sie ist als App installierbar (PWA: startet `app.html` mit nur dem Validator, offline nutzbar, „Öffnen mit“ für PDF/XML; der
 Service Worker wird nur in der installierten App registriert). Gebaut und veröffentlicht wird sie
@@ -330,3 +331,50 @@ Regelwerken nicht gibt, bricht den Build ab.
 Prüfergebnis die Rechnungsdaten (`invoice.Read`, UBL und CII), `assets/viewer.js` stellt sie dar.
 
 `og.png` entsteht aus `site/src/og.html` (Befehl steht in der Datei).
+
+### Sprachen und Texte (i18n)
+
+Die Seiten gibt es in mehreren Sprachen: Deutsch ist die Standardsprache unter `/`, jede
+weitere Sprache liegt in einem Unterverzeichnis (`/en/`, `/en/impressum.html` …). `build.sh`
+erzeugt sie mit `tools/gensite` aus Vorlagen und Übersetzungsdateien:
+
+| Pfad | Inhalt |
+| --- | --- |
+| `site/i18n/config.json` | Sprachen (Code, Name, `bcp47`, `og_locale`, `published`), Seiten, Basis-URL |
+| `site/i18n/<sprache>.json` | Texte als `"schlüssel": "Text"`; HTML ist erlaubt, Links mit ``{{url `/impressum.html`}}`` |
+| `site/i18n/<sprache>/NAME.html` | lange Texte (Schlüssel `NAME`), z. B. `impressum.body.html` |
+| `site/pages/*` | Vorlagen (Go `text/template`), `_partials.html` mit Kopfzeile, Fußzeile, Sprachumschalter, Prüfoberfläche |
+| `site/static/` | Dateien ohne Text, unverändert kopiert (Skripte, Bilder, `llms.txt`, `robots.txt`) |
+
+In den Vorlagen: `{{t "schlüssel"}}` (Text der Seitensprache, HTML ungeprüft), `{{attr "schlüssel"}}`
+(derselbe Text maskiert, für Attributwerte wie `content="…"`, `aria-label="…"`), `{{url "/pfad"}}` (Pfad in der
+Seitensprache), `{{abs "/"}}` (absolute Adresse), `{{hreflang}}` (Alternativ-Links),
+`{{robots "index, follow"}}`, `{{.BaseURL}}{{.Canonical}}` (canonical), `{{json …}}` (für JSON-LD, Manifest und Skripte), `{{langOf "schlüssel"}}`
+(` lang="de-DE"`, wenn der Text fehlt und Deutsch einspringt). Texte für JavaScript haben den
+Präfix `js.`; der Build schreibt sie nach `assets/i18n/<sprache>.js`, die Skripte holen sie mit
+`I18N.t("schlüssel", { name: … })` und Pfade mit `I18N.url("/pfad")`.
+
+- **Text ergänzen oder ändern:** Schlüssel in `site/i18n/de.json` anlegen (Deutsch muss jeden
+  Schlüssel haben, sonst bricht der Build ab), in der Vorlage bzw. im Skript verwenden und in den
+  anderen Sprachdateien übersetzen. Fehlt eine Übersetzung, steht dort der deutsche Text; der
+  Build meldet, wie viele fehlen (`go run ./tools/gensite -v` listet sie, `-strict` macht daraus
+  einen Fehler).
+- **Sprache ergänzen:** Eintrag in `languages` in `config.json` mit `"published": false`, dazu
+  `site/i18n/<code>.json` (anfangs `{}`). Die Seiten werden dann unter `/<code>/` gebaut, sind
+  aber `noindex` und weder im Sprachumschalter noch in hreflang oder der Sitemap. Ist die
+  Übersetzung fertig, `"published": true` setzen. Vorbereitet sind `es`, `it` und `fr`.
+- **Seite ergänzen:** Vorlage in `site/pages/`, Eintrag in `pages` in `config.json`
+  (`sitemap: true` für die Sitemap, `languages` um sie auf einzelne Sprachen zu beschränken, wie
+  bei `404.html` und `sw.js`; `main` mit dem Schlüssel des Hauptinhalts: fehlt er in einer
+  Sprache, gilt die Seite dort als nicht übersetzt – `noindex`, canonical auf die deutsche
+  Fassung, nicht in hreflang und Sitemap; `offline: true` hält sie in der installierten App
+  offline vor; `error: true` für die 404-Seite, deren Sprachumschalter auf die Startseiten führt).
+
+Die Sitemap `sitemap.xml` ist ein Index aller `sitemap-*.xml` in `dist/` (am Ende von `build.sh`
+mit `gensite -sitemap-index` geschrieben); `gensite` schreibt
+`sitemap-seiten.xml` mit hreflang-Angaben. Weitere Generatoren (etwa für die Fehlercode-Seiten)
+legen ihre eigene `sitemap-*.xml` ab und erscheinen damit automatisch im Index.
+
+Noch nicht übersetzt sind der Prüfbericht selbst (HTML aus `internal/report`, immer Deutsch) und
+die Datenschutzerklärung (auf `/en/` mit Hinweis auf Deutsch, `noindex` und canonical auf die
+deutsche Fassung, bis `datenschutz.body` in `en` übersetzt ist).

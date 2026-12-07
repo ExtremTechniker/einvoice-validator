@@ -11,6 +11,17 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Hinzugefügt
 
+- Website: mehrsprachig. Die Seiten entstehen beim Bauen (`tools/gensite`) aus Vorlagen
+  (`site/pages/`) und Texten je Sprache (`site/i18n/`); Deutsch bleibt unter `/`, Englisch ist
+  neu unter `/en/` (Startseite, App, Impressum, Fehler melden und Prüfoberfläche übersetzt; die
+  Datenschutzerklärung – bis zur Übersetzung `noindex` mit canonical auf die deutsche Fassung –
+  und der Prüfbericht selbst vorerst nur auf Deutsch). Sprachumschalter in
+  Kopf- und Fußzeile, `hreflang`-Links, Sitemap je Sprache (`sitemap.xml` ist jetzt ein Index),
+  App-Manifest je Sprache, Offline-Kopie der App in allen freigeschalteten Sprachen. Spanisch,
+  Italienisch und Französisch sind als Entwurf angelegt (gebaut, aber `noindex` und nicht
+  verlinkt). Wie man Texte und Sprachen ergänzt, steht in der README unter „Sprachen und Texte“.
+  Die übrigen Seiten (XRechnung-Viewer, KoSIT-Vergleich, Leitweg-ID, XML-Vergleich,
+  Fehlercodes) gibt es vorerst nur auf Deutsch.
 - Website: Seite `/leitweg-id.html` mit Prüfer für die Leitweg-ID (Aufbau, Länderkennzahl,
   Prüfziffer nach ISO/IEC 7064 MOD 97-10; berechnet fehlende oder falsche Prüfziffern) und
   Erklärung nach der Format-Spezifikation 2.0.2 der KoSIT: Aufbau, Berechnung, Feld BT-10, Peppol

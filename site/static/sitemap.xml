@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Sitemap-Index: Seiten der Website und die Fehlercode-Seiten
-     (sitemap-fehlercodes.xml erzeugt tools/genfehlercodes beim Bauen). -->
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap><loc>https://xn--rechnungsprfer-qsb.eu/sitemap-seiten.xml</loc><lastmod>__PAGES_DATE__</lastmod></sitemap>
-  <sitemap><loc>https://xn--rechnungsprfer-qsb.eu/sitemap-fehlercodes.xml</loc><lastmod>__RULES_DATE__</lastmod></sitemap>
-</sitemapindex>
