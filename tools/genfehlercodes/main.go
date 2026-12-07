@@ -304,6 +304,15 @@ func build(rulesFS, srcFS fs.FS) (*Site, error) {
 		"join":      strings.Join,
 		"has":       strings.Contains,
 		"json":      jsonString,
+		// Cloudflare Email Obfuscation (on for the address in the Impressum)
+		// would hide example addresses in the explanations; html/template
+		// drops ordinary comments, so the markers come from here.
+		"emailOff": func(on bool) template.HTML {
+			if on {
+				return "<!--email_off-->"
+			}
+			return "<!--/email_off-->"
+		},
 	}).ParseFS(srcFS, "templates.html")
 	if err != nil {
 		return nil, err
