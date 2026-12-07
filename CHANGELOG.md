@@ -20,6 +20,9 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   Herunterladen und bei PDFs der eingebetteten XML. Nebenbei wird die Rechnung geprüft; Fehler
   erscheinen mit den deutschen Titeln der Fehlercode-Seiten (`fehlercodes/titel.json`). Alles im
   Browser, ohne Upload. Dafür liest `internal/invoice` (`Read`) die Rechnungsdaten aus UBL und CII.
+- App (PWA): nach dem Öffnen einer Rechnung die Reiter „Rechnung“ (Ansicht wie im XRechnung-Viewer,
+  drucken, eingebettete XML herunterladen) und „Prüfbericht“. Mit „Öffnen mit“ geöffnete Dateien
+  starten bei „Rechnung“. Viewer und Ansicht sind offline verfügbar.
 - Website: eine Seite je Fehlercode unter `/fehlercodes/` (z. B. `/fehlercodes/BR-DE-15.html`),
   erzeugt von `tools/genfehlercodes` aus den eingebauten Regelwerken: was die Regel bedeutet, wie
   man den Fehler behebt, betroffene Rechnungsfelder, Stufe je Prüfszenario (inklusive

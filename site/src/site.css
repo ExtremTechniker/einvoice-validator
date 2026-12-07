@@ -49,6 +49,8 @@
   .card { @apply rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900; }
   .code { @apply overflow-x-auto rounded-xl bg-slate-950 p-4 font-mono text-[13px] leading-relaxed text-slate-100 ring-1 ring-slate-800; }
   .code .c { @apply text-slate-400; }
+  .view-tab { @apply -mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
+  .view-tab[aria-selected="true"] { @apply border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white; }
   .tab { @apply rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
   .tab[aria-selected="true"] { @apply bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:text-white dark:ring-slate-700; }
   .prose-legal { @apply max-w-3xl; }
