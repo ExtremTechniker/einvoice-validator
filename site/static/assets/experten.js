@@ -193,7 +193,84 @@ window.Experten = (function () {
       det.open = n <= 5;
       pane.append(det);
     }
-    pane.append(status, code);
+    // ---- search in the XML ----
+    // The rows are built in blocks as they come into view, so the browser's
+    // own search (Ctrl+F) finds only lines already built; this one searches
+    // the source, builds the block of a hit and selects its line.
+    const findBar = el("div", "xv-find");
+    findBar.setAttribute("role", "search");
+    const q = el("input", "xv-find-input");
+    q.type = "search";
+    q.id = "xv-find";
+    q.placeholder = "Im XML suchen";
+    q.setAttribute("aria-label", "Im Quell-XML suchen. Eingabetaste: nächster Treffer, Umschalt+Eingabetaste: vorheriger.");
+    q.setAttribute("aria-controls", "xv-code");
+    q.autocomplete = "off";
+    q.spellcheck = false;
+    const count = el("span", "xv-find-count");
+    count.setAttribute("aria-live", "polite");
+    const stepBtn = (sym, name, dir) => {
+      const b = el("button", "xv-find-btn", sym);
+      b.type = "button";
+      b.setAttribute("aria-label", name);
+      b.title = name;
+      b.addEventListener("click", () => findStep(dir));
+      return b;
+    };
+    findBar.append(q, count, stepBtn("↑", "Vorheriger Treffer", -1), stepBtn("↓", "Nächster Treffer", 1));
+    let lineText = null, hits = [], hit = -1, findTimer = 0;
+    function findRun() {
+      const needle = q.value.trim().toLowerCase();
+      hits = [];
+      hit = -1;
+      if (!needle) { count.textContent = ""; return; }
+      lineText = lineText || xmlLines.map((segs) => segs.map(([, t]) => t).join("").toLowerCase());
+      lineText.forEach((t, i) => { if (t.includes(needle)) hits.push(i + 1); });
+      if (!hits.length) { count.textContent = "Keine Treffer"; return; }
+      // the first hit from the chosen line on
+      const from = active || 1;
+      hit = Math.max(0, hits.findIndex((l) => l >= from));
+      findShow();
+    }
+    function findShow() {
+      const line = hits[hit];
+      count.textContent = `${fmt(hit + 1)} von ${fmt(hits.length)}`;
+      setActive(line);
+      const r = rowAt(line);
+      if (r) code.scrollTop = Math.max(0, r.offsetTop - code.clientHeight / 3);
+    }
+    function findStep(dir) {
+      if (q.value.trim() && hit < 0 && !hits.length) findRun();
+      if (!hits.length) return;
+      hit = (hit + dir + hits.length) % hits.length;
+      findShow();
+    }
+    q.addEventListener("input", () => {
+      clearTimeout(findTimer);
+      findTimer = setTimeout(findRun, 150);
+    });
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(findTimer);
+        if (hit < 0) findRun();
+        else findStep(e.shiftKey ? -1 : 1);
+      } else if (e.key === "Escape" && q.value) {
+        e.preventDefault();
+        q.value = "";
+        findRun();
+      }
+    });
+    // Ctrl+F (Cmd+F) inside the expert view goes to this search
+    const onFindKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        q.focus();
+        q.select();
+      }
+    };
+    wrap.addEventListener("keydown", onFindKey);
+    pane.append(findBar, status, code);
     grid.append(pane);
 
     // ---- XML rows (long Base64 runs collapsed) ----
@@ -594,6 +671,8 @@ window.Experten = (function () {
         doc.removeEventListener("focusout", onBlur);
         doc.removeEventListener("keydown", onKeyDoc);
         doc.removeEventListener("click", onClickDoc);
+        wrap.removeEventListener("keydown", onFindKey);
+        clearTimeout(findTimer);
         window.removeEventListener("scroll", onScroll, { capture: true });
         resized.disconnect();
         if (seen) seen.disconnect();
