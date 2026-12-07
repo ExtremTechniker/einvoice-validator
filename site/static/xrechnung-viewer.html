@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>XRechnung Viewer: E-Rechnung öffnen und lesbar anzeigen</title>
-<meta name="description" content="XRechnung und ZUGFeRD kostenlos öffnen: Die E-Rechnung erscheint im Browser als lesbare Rechnung mit Positionen, Beträgen und Bankverbindung. Ohne Upload.">
+<title>XRechnung Viewer: öffnen, drucken und als PDF speichern</title>
+<meta name="description" content="XRechnung und ZUGFeRD kostenlos öffnen, drucken und in PDF umwandeln: lesbar im Browser auf Windows, Mac und Handy, ohne Upload und ohne Anmeldung.">
 <link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="rechnungsprüfer.eu">
 <meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html">
-<meta property="og:title" content="XRechnung Viewer: E-Rechnung öffnen und lesbar anzeigen">
+<meta property="og:title" content="XRechnung Viewer: öffnen, drucken und als PDF speichern">
 <meta property="og:description" content="XRechnung oder ZUGFeRD hineinziehen und als lesbare Rechnung sehen. Kostenlos, im Browser, ohne Upload.">
 <meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -49,7 +49,9 @@
         {"@type": "Question", "name": "Wird meine Rechnung hochgeladen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Die Datei wird in Ihrem Browser gelesen und angezeigt; das Programm dafür lädt die Seite einmalig herunter. Es wird nichts an einen Server gesendet und nichts gespeichert."}},
         {"@type": "Question", "name": "Kann ich die XRechnung als PDF speichern oder drucken?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, mit „Drucken / als PDF speichern“ über der angezeigten Rechnung. Für die Aufbewahrung zählt aber die XML-Datei selbst: Sie ist die eigentliche E-Rechnung, der Ausdruck nur eine Ansicht davon."}},
         {"@type": "Question", "name": "Ist die angezeigte Rechnung auch gültig?", "acceptedAnswer": {"@type": "Answer", "text": "Beim Öffnen wird die Rechnung nebenbei mit den offiziellen Regeln geprüft (KoSIT für XRechnung, FeRD für ZUGFeRD). Über der Rechnung steht, ob sie den Regeln entspricht, und falls nicht, was fehlt."}},
-        {"@type": "Question", "name": "Funktioniert das auch mit ZUGFeRD und Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern."}}
+        {"@type": "Question", "name": "Funktioniert das auch mit ZUGFeRD und Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern."}},
+        {"@type": "Question", "name": "Wie wandle ich eine XRechnung in eine PDF um?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung hier öffnen, „Drucken / als PDF speichern“ klicken und im Druckfenster „Als PDF speichern“ (Mac: „PDF“ → „Als PDF sichern“) wählen. Das kostet nichts und die Datei verlässt Ihr Gerät nicht. Aufbewahrt werden muss weiterhin die XML-Datei."}},
+        {"@type": "Question", "name": "Kann ich eine XRechnung auf dem Mac öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Der Viewer läuft in Safari, Chrome und Firefox auf dem Mac genauso wie unter Windows, Linux und auf dem Handy. Es ist nichts zu installieren."}}
       ]
     }
   ]
@@ -124,7 +126,7 @@
       <div>
         <h2 class="text-2xl font-bold tracking-tight">Was der Viewer anzeigt</h2>
         <ul class="mt-6 list-disc space-y-2 pl-5">
-          <li>Rechnungsnummer, Datum, Fälligkeit, Leistungszeitraum und Leitweg-ID</li>
+          <li>Rechnungsnummer, Datum, Fälligkeit, Leistungszeitraum und <a href="/leitweg-id.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Leitweg-ID</a></li>
           <li>Absender und Empfänger mit Anschrift, Ansprechpartner und Steuernummern</li>
           <li>alle Positionen mit Menge, Einzelpreis und Umsatzsteuersatz</li>
           <li>Nachlässe, Zuschläge, Umsatzsteuer je Satz und den Zahlbetrag</li>
@@ -134,6 +136,20 @@
         </ul>
         <h2 class="mt-10 text-2xl font-bold tracking-tight">ZUGFeRD: XML aus der PDF holen</h2>
         <p class="mt-4 leading-relaxed">In einer ZUGFeRD- oder Factur-X-Rechnung steckt die XML-Datei als Anhang der PDF. Öffnen Sie die PDF hier, erscheint über der Rechnung „XML herunterladen“: Damit speichern Sie die eingebettete <code class="font-mono text-sm">factur-x.xml</code> bzw. <code class="font-mono text-sm">zugferd-invoice.xml</code> einzeln, etwa für eine Software, die nur XML einliest.</p>
+      </div>
+      <div>
+        <h2 id="pdf-title" class="text-2xl font-bold tracking-tight">XRechnung in PDF umwandeln</h2>
+        <p class="mt-4 leading-relaxed">Eine XRechnung wird zur PDF, indem Sie die angezeigte Rechnung „drucken“ und als Drucker die PDF-Ausgabe wählen:</p>
+        <ol class="mt-4 list-decimal space-y-2 pl-5">
+          <li>XRechnung oben öffnen.</li>
+          <li>„Drucken / als PDF speichern“ klicken.</li>
+          <li>Im Druckfenster als Ziel <strong>„Als PDF speichern“</strong> wählen (Chrome, Edge), unter Windows auch „Microsoft Print to PDF“, auf dem Mac unten links <strong>„PDF“ → „Als PDF sichern“</strong>.</li>
+        </ol>
+        <p class="mt-4 leading-relaxed">Die PDF ist eine Ansicht zum Lesen, Weiterleiten oder Abheften. Die eigentliche E-Rechnung bleibt die XML-Datei; sie ist aufzubewahren, nicht der Ausdruck.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Auf Mac, Windows, Linux und Handy</h2>
+        <p class="mt-4 leading-relaxed">Der Viewer läuft im Browser und braucht keine Installation: XRechnung öffnen auf dem Mac mit Safari, Chrome oder Firefox, unter Windows mit Edge oder Chrome, ebenso unter Linux, auf dem iPhone, iPad und Android. Wer oft Rechnungen öffnet, kann die Seite als App installieren; dann öffnet sie Rechnungen auch ohne Internetverbindung.</p>
       </div>
     </div>
   </section>
@@ -169,6 +185,14 @@
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Funktioniert das auch mit ZUGFeRD und Factur-X?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern.</p>
         </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie wandle ich eine XRechnung in eine PDF um?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">XRechnung hier öffnen, „Drucken / als PDF speichern“ klicken und im Druckfenster „Als PDF speichern“ (Mac: „PDF“ → „Als PDF sichern“) wählen. Das kostet nichts und die Datei verlässt Ihr Gerät nicht. Aufbewahrt werden muss weiterhin die XML-Datei.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich eine XRechnung auf dem Mac öffnen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Der Viewer läuft in Safari, Chrome und Firefox auf dem Mac genauso wie unter Windows, Linux und auf dem Handy. Es ist nichts zu installieren.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -180,6 +204,7 @@
       <a href="/xrechnung-viewer.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung-Viewer</a>
       <a href="/kosit-validator.html" class="hover:text-brand-600 dark:hover:text-brand-300">KoSIT-Vergleich</a>
       <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+      <a href="/leitweg-id.html" class="hover:text-brand-600 dark:hover:text-brand-300">Leitweg-ID</a>
       <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
       <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
       <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>

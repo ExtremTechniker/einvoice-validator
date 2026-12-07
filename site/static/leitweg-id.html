@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Leitweg-ID: Aufbau, Prüfziffer und Prüfung online</title>
+<meta name="description" content="Leitweg-ID prüfen und Prüfziffer berechnen: Aufbau aus Grob-, Feinadressierung und Prüfziffer, Kennzahlen der Länder, Feld BT-10 in der XRechnung.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/leitweg-id.html">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rechnungsprüfer">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/leitweg-id.html">
+<meta property="og:title" content="Leitweg-ID: Aufbau, Prüfziffer und Prüfung online">
+<meta property="og:description" content="Leitweg-ID prüfen, Prüfziffer berechnen und den Aufbau verstehen – im Browser, ohne Anmeldung.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Leitweg-ID: Aufbau, Prüfziffer und Prüfung online",
+      "url": "https://xn--rechnungsprfer-qsb.eu/leitweg-id.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:leitweg-id.html__",
+      "about": "Leitweg-ID (Adressierung von E-Rechnungen an öffentliche Auftraggeber)",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Leitweg-ID-Prüfer",
+      "url": "https://xn--rechnungsprfer-qsb.eu/leitweg-id.html",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Browser",
+      "isAccessibleForFree": true,
+      "inLanguage": "de-DE",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Startseite",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Leitweg-ID",
+          "item": "https://xn--rechnungsprfer-qsb.eu/leitweg-id.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Was ist eine Leitweg-ID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Leitweg-ID ist die Adresse, über die eine E-Rechnung an die richtige Stelle eines öffentlichen Auftraggebers in Deutschland geleitet wird. Sie besteht aus Grobadressierung (2 bis 12 Ziffern), optionaler Feinadressierung (bis 30 Zeichen) und zwei Prüfziffern, z. B. 04011000-1234512345-06."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wo finde ich die Leitweg-ID meines Auftraggebers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Der Auftraggeber teilt sie mit, meist in Bestellung, Auftrag oder Vertrag. Ein vollständiges öffentliches Verzeichnis gibt es nicht. Fehlt die Angabe, bei der Vergabe- oder Rechnungsstelle nachfragen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "In welches Feld der XRechnung gehört die Leitweg-ID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In die Käuferreferenz BT-10 (UBL: cbc:BuyerReference, CII: ram:BuyerReference). Fehlt BT-10 in einer XRechnung, wird sie mit dem Fehler BR-DE-15 abgelehnt. Bei Peppol wird die Leitweg-ID oft zusätzlich als elektronische Adresse des Käufers (BT-49) mit Schema 0204 angegeben."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie wird die Prüfziffer der Leitweg-ID berechnet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nach ISO/IEC 7064 MOD 97-10 wie bei der IBAN: Grob- und Feinadressierung ohne Bindestriche, Buchstaben als Zahlen (A = 10 bis Z = 35), zwei Nullen anhängen, Rest bei Division durch 97 bilden und von 98 abziehen. Zur Kontrolle muss die ganze Leitweg-ID ohne Bindestriche geteilt durch 97 den Rest 1 ergeben."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was bedeuten die ersten Ziffern der Leitweg-ID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die ersten zwei Ziffern sind die Kennzahl des Bundeslandes (01 Schleswig-Holstein bis 16 Thüringen) oder 99 für den Bund. Danach können Regierungsbezirk, Landkreis und Gemeinde folgen, wie im Regionalschlüssel."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Brauche ich bei Rechnungen an Unternehmen eine Leitweg-ID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein, Leitweg-IDs gibt es nur für öffentliche Auftraggeber. In einer XRechnung an ein Unternehmen muss BT-10 trotzdem gefüllt sein, dann mit einer vom Kunden vorgegebenen Referenz wie Bestellnummer oder Kostenstelle."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+<header class="print:hidden border-b border-slate-200 dark:border-slate-800">
+  <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
+    <a href="/" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="rechnungsprüfer.eu – Startseite">
+      <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 shrink-0 max-[360px]:size-7">
+      <span class="truncate">rechnungsprüfer<span class="text-brand-600 dark:text-brand-300">.eu</span></span>
+    </a>
+    <div class="flex items-center gap-2 max-[360px]:gap-1.5">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema">
+      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="Automatisch (wie System)" aria-label="Automatisch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="Hell" aria-label="Hell"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="Dunkel" aria-label="Dunkel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
+    </div>
+    <a href="/#pruefen" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="Rechnung prüfen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">Rechnung prüfen</span></a>
+    </div>
+  </div>
+</header>
+<main class="container-page flex-1 py-12 sm:py-16">
+<article class="prose-rule">
+  <p class="eyebrow">Leitweg-ID</p>
+  <h1>Leitweg-ID: Aufbau, Prüfziffer und Prüfung</h1>
+  <p class="lead">Die <strong>Leitweg-ID</strong> ist die Adresse eines öffentlichen Auftraggebers für E-Rechnungen. Sie besteht aus einer Grobadressierung (2 bis 12 Ziffern), einer optionalen Feinadressierung (bis 30 Zeichen) und einer zweistelligen Prüfziffer, zum Beispiel <code>04011000-1234512345-06</code>. In der XRechnung steht sie im Feld <strong>Käuferreferenz (BT-10)</strong>.</p>
+
+  <section class="lw-box not-prose" aria-labelledby="lw-check-title">
+    <h2 id="lw-check-title" class="!mt-0 text-lg font-semibold">Leitweg-ID prüfen</h2>
+    <form id="lw-form" class="mt-3" novalidate>
+      <label for="lw-input">Leitweg-ID oder Grobadressierung ohne Prüfziffer</label>
+      <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input id="lw-input" class="field font-mono text-base sm:text-sm" type="text" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="60" placeholder="z. B. 04011000-1234512345-06">
+        <button type="submit" class="btn-primary shrink-0">Prüfen</button>
+      </div>
+    </form>
+    <p class="examples">Beispiele:
+      <button type="button" data-lw-example="04011000-1234512345-06">04011000-1234512345-06</button>
+      <button type="button" data-lw-example="04011000-12345ABCXYZ-86">04011000-12345ABCXYZ-86</button>
+      <button type="button" data-lw-example="04011000-12345">ohne Prüfziffer</button>
+      <button type="button" data-lw-example="04011000-1234512345-60">Zahlendreher</button>
+    </p>
+    <div id="lw-result" class="lw-result" role="status" aria-live="polite" hidden></div>
+    <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Geprüft werden Aufbau und Prüfziffer nach der Format-Spezifikation der KoSIT. Ob die Leitweg-ID tatsächlich vergeben ist, lässt sich so nicht feststellen – ein vollständiges öffentliches Verzeichnis gibt es nicht. Die Eingabe bleibt in Ihrem Browser.</p>
+  </section>
+
+  <h2>Aufbau der Leitweg-ID</h2>
+  <div class="lw-anatomy" role="group" aria-label="Aufbau am Beispiel 04011000-1234512345-06">
+    <span class="grob">04011000<small>Grobadressierung</small></span>
+    <span class="sep">-</span>
+    <span class="fein">1234512345<small>Feinadressierung</small></span>
+    <span class="sep">-</span>
+    <span class="pz">06<small>Prüfziffer</small></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Teil</th><th scope="col">Pflicht?</th><th scope="col">Zeichen</th><th scope="col">Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Grobadressierung</th><td>ja</td><td>2 bis 12 Ziffern</td><td>Bund oder Bundesland, darunter optional Regierungsbezirk, Landkreis und Gemeinde – aufgebaut wie der Regionalschlüssel</td></tr>
+        <tr><th scope="row">Feinadressierung</th><td>nein</td><td>bis 30 Zeichen, Ziffern und Buchstaben A–Z</td><td>die einzelne Dienststelle oder Rechnungseingangsstelle; Bund und Länder vergeben sie nach eigenem System</td></tr>
+        <tr><th scope="row">Prüfziffer</th><td>ja</td><td>genau 2 Ziffern</td><td>erkennt Tipp- und Übertragungsfehler, berechnet wie bei der IBAN</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Getrennt werden die Teile mit einem Bindestrich. Ohne Feinadressierung hat die Leitweg-ID nur einen Bindestrich vor der Prüfziffer. Insgesamt ist sie 5 bis 46 Zeichen lang. Groß- und Kleinschreibung spielt keine Rolle.</p>
+
+  <h3>Die Grobadressierung im Detail</h3>
+  <p>Die Grobadressierung folgt dem Regionalschlüssel des Statistischen Bundesamts. Sie ist deshalb nur 2, 3, 5, 8, 9 oder 12 Stellen lang:</p>
+  <ol>
+    <li><strong>Bundesland oder Bund</strong> (2 Ziffern): <code>01</code> Schleswig-Holstein, <code>02</code> Hamburg, <code>03</code> Niedersachsen, <code>04</code> Bremen, <code>05</code> Nordrhein-Westfalen, <code>06</code> Hessen, <code>07</code> Rheinland-Pfalz, <code>08</code> Baden-Württemberg, <code>09</code> Bayern, <code>10</code> Saarland, <code>11</code> Berlin, <code>12</code> Brandenburg, <code>13</code> Mecklenburg-Vorpommern, <code>14</code> Sachsen, <code>15</code> Sachsen-Anhalt, <code>16</code> Thüringen, <code>99</code> Bund.</li>
+    <li><strong>Regierungsbezirk</strong> (1 Ziffer), beim Bund eine Ordnungskennzahl von 0 bis 9.</li>
+    <li><strong>Landkreis</strong> (2 Ziffern).</li>
+    <li><strong>Gemeindeverband und/oder Gemeinde</strong>: 3 Ziffern (nur Gemeinde), 4 Ziffern (nur Gemeindeverband) oder 7 Ziffern (beides).</li>
+  </ol>
+  <p>Jede Stufe ist nur erlaubt, wenn die davor angegeben ist. Die ersten beiden Ziffern zeigen also immer, ob die Rechnung an eine Stelle des Bundes oder eines bestimmten Landes geht.</p>
+
+  <h2>So wird die Prüfziffer berechnet</h2>
+  <p>Die Prüfziffer folgt dem Verfahren <strong>ISO/IEC 7064 MOD 97-10</strong>, das auch die IBAN verwendet. Am Beispiel <code>04011000-1234512345</code>:</p>
+  <ol>
+    <li>Grob- und Feinadressierung ohne Bindestriche hintereinander schreiben: <code>040110001234512345</code>.</li>
+    <li>Buchstaben durch Zahlen ersetzen: A&nbsp;=&nbsp;10, B&nbsp;=&nbsp;11 … Z&nbsp;=&nbsp;35 (hier nicht nötig).</li>
+    <li>Zwei Nullen anhängen: <code>04011000123451234500</code>.</li>
+    <li>Den Rest bei Division durch 97 bilden: 92.</li>
+    <li>Von 98 abziehen: 98&nbsp;−&nbsp;92&nbsp;=&nbsp;<strong>06</strong>, zweistellig mit führender Null.</li>
+  </ol>
+  <p>Zur Kontrolle schreibt man die ganze Leitweg-ID ohne Bindestriche als Zahl und teilt durch 97: Ist der Rest 1, stimmt die Prüfziffer. Der Prüfer oben rechnet beides für Sie und zeigt bei einem Fehler die richtige Prüfziffer an.</p>
+
+  <h2>Wo steht die Leitweg-ID in der XRechnung?</h2>
+  <p>Im Feld <strong>Käuferreferenz (BT-10, „Buyer reference“)</strong>. In XRechnungen ist dieses Feld Pflicht; fehlt es, lehnt die Prüfung die Rechnung mit <a href="/fehlercodes/BR-DE-15.html">BR-DE-15</a> ab.</p>
+<pre class="code">&lt;!-- UBL --&gt;
+&lt;cbc:BuyerReference&gt;04011000-1234512345-06&lt;/cbc:BuyerReference&gt;
+
+&lt;!-- CII --&gt;
+&lt;ram:ApplicableHeaderTradeAgreement&gt;
+  &lt;ram:BuyerReference&gt;04011000-1234512345-06&lt;/ram:BuyerReference&gt;
+  …
+&lt;/ram:ApplicableHeaderTradeAgreement&gt;</pre>
+  <p>Über Peppol übermittelte Rechnungen nutzen die Leitweg-ID oft zusätzlich als elektronische Adresse des Käufers (BT-49) mit dem Schema <code>0204</code>, unter dem die KoSIT die Leitweg-ID international registriert hat. Ob Ihr Auftraggeber das so erwartet, steht in seinen Vorgaben.</p>
+<pre class="code">&lt;cac:AccountingCustomerParty&gt;&lt;cac:Party&gt;
+  &lt;cbc:EndpointID schemeID="0204"&gt;04011000-1234512345-06&lt;/cbc:EndpointID&gt;
+  …</pre>
+  <p>Ob die Leitweg-ID in Ihrer Rechnung richtig ankommt, sehen Sie, wenn Sie die Datei auf der <a href="/#pruefen">Startseite prüfen</a> oder im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a> öffnen: Er zeigt die Leitweg-ID im Rechnungskopf an.</p>
+
+  <h2>Woher bekomme ich die Leitweg-ID?</h2>
+  <ul>
+    <li><strong>Vom Auftraggeber.</strong> Die Behörde teilt sie mit, meist in der Bestellung, im Auftrag oder im Vertrag. Bund und Länder vergeben die Leitweg-IDs an ihre Stellen selbst.</li>
+    <li><strong>Kein zentrales Verzeichnis.</strong> Eine vollständige öffentliche Liste gibt es nicht; einige Länder veröffentlichen eigene Listen. Wenn die Angabe fehlt: bei der Vergabestelle oder Rechnungsstelle nachfragen, nicht raten – eine falsche Leitweg-ID leitet die Rechnung an die falsche Stelle.</li>
+    <li><strong>Im Kundenstamm hinterlegen.</strong> Rechnungsprogramme haben dafür meist ein Feld „Leitweg-ID“ oder „Käuferreferenz“ beim Kunden.</li>
+  </ul>
+
+  <h2>Brauchen Rechnungen an Unternehmen eine Leitweg-ID?</h2>
+  <p>Nein. Die Leitweg-ID adressiert öffentliche Auftraggeber. Bei Rechnungen zwischen Unternehmen (B2B) gibt es keine. Wer trotzdem eine XRechnung schickt, muss BT-10 dennoch füllen, dann mit einer Referenz, die der Kunde vorgibt, etwa Bestellnummer, Kostenstelle oder Name des Bestellers. Bei ZUGFeRD ist BT-10 keine Pflicht, außer im Profil XRECHNUNG.</p>
+  <p class="source-note">Quelle: KoSIT, „Leitweg-ID – Format-Spezifikation“, Version 2.0.2 vom 28.07.2021. rechnungsprüfer.eu ist kein Angebot der KoSIT oder einer Behörde.</p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist eine Leitweg-ID?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Die Leitweg-ID ist die Adresse, über die eine E-Rechnung an die richtige Stelle eines öffentlichen Auftraggebers in Deutschland geleitet wird. Sie besteht aus Grobadressierung (2 bis 12 Ziffern), optionaler Feinadressierung (bis 30 Zeichen) und zwei Prüfziffern, z. B. 04011000-1234512345-06.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wo finde ich die Leitweg-ID meines Auftraggebers?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Der Auftraggeber teilt sie mit, meist in Bestellung, Auftrag oder Vertrag. Ein vollständiges öffentliches Verzeichnis gibt es nicht. Fehlt die Angabe, bei der Vergabe- oder Rechnungsstelle nachfragen.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">In welches Feld der XRechnung gehört die Leitweg-ID?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">In die Käuferreferenz BT-10 (UBL: cbc:BuyerReference, CII: ram:BuyerReference). Fehlt BT-10 in einer XRechnung, wird sie mit dem Fehler BR-DE-15 abgelehnt. Bei Peppol wird die Leitweg-ID oft zusätzlich als elektronische Adresse des Käufers (BT-49) mit Schema 0204 angegeben.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie wird die Prüfziffer der Leitweg-ID berechnet?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nach ISO/IEC 7064 MOD 97-10 wie bei der IBAN: Grob- und Feinadressierung ohne Bindestriche, Buchstaben als Zahlen (A = 10 bis Z = 35), zwei Nullen anhängen, Rest bei Division durch 97 bilden und von 98 abziehen. Zur Kontrolle muss die ganze Leitweg-ID ohne Bindestriche geteilt durch 97 den Rest 1 ergeben.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeuten die ersten Ziffern der Leitweg-ID?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Die ersten zwei Ziffern sind die Kennzahl des Bundeslandes (01 Schleswig-Holstein bis 16 Thüringen) oder 99 für den Bund. Danach können Regierungsbezirk, Landkreis und Gemeinde folgen, wie im Regionalschlüssel.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Brauche ich bei Rechnungen an Unternehmen eine Leitweg-ID?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein, Leitweg-IDs gibt es nur für öffentliche Auftraggeber. In einer XRechnung an ein Unternehmen muss BT-10 trotzdem gefüllt sein, dann mit einer vom Kunden vorgegebenen Referenz wie Bestellnummer oder Kostenstelle.</p>
+        </details>
+    </div>
+  </div>
+</section>
+</main>
+<script src="/assets/leitweg-id.js?v=__VERSION__" defer></script>
+<footer class="print:hidden border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm">
+    <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu</p>
+    <nav aria-label="Rechtliches" class="flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/xrechnung-viewer.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung-Viewer</a>
+      <a href="/kosit-validator.html" class="hover:text-brand-600 dark:hover:text-brand-300">KoSIT-Vergleich</a>
+      <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+      <a href="/leitweg-id.html" class="hover:text-brand-600 dark:hover:text-brand-300">Leitweg-ID</a>
+      <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
+      <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
+      <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>
+      <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">Lizenzen</a>
+      <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">Quelltext</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

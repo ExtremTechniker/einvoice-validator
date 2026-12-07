@@ -63,6 +63,8 @@ type Rule struct {
 	Prev      *Rule
 	Next      *Rule
 	Desc      string // meta description
+
+	parent string // structural rules: path of the parent element (for Related)
 }
 
 type Term struct{ ID, Name string }
@@ -96,6 +98,10 @@ func build(rulesFS, srcFS fs.FS) (*Site, error) {
 		return nil, err
 	}
 	names, err := loadTermNames(rulesFS, "zugferd-2.5.2/fields.tsv")
+	if err != nil {
+		return nil, err
+	}
+	fields, err := loadFields(rulesFS, "zugferd-2.5.2/fields.tsv")
 	if err != nil {
 		return nil, err
 	}
@@ -224,6 +230,32 @@ func build(rulesFS, srcFS fs.FS) (*Site, error) {
 			}
 			c = genericContent(code, text, r.Sets)
 		}
+		if _, handwritten := hand[code]; !handwritten && r.Group.Own {
+			// structural rules: what makes this page differ from its neighbours
+			r.parent = parentKey(contexts, tests)
+			if strings.HasPrefix(code, "CII-") {
+				full := targetPath(contexts, tests)
+				own, anc, known := ciiFields(full, fields)
+				// only rules "element should not be present" get the note
+				absent := len(tests) > 0 && notTestRe.MatchString(tests[0])
+				enUsed := fields.en[predicateRe.ReplaceAllString(full, "")]
+				if note := fieldNote(own, anc, known, enUsed); absent && note != "" {
+					c.Explain += "\n\n" + note
+					// the generic hint "maybe EXTENDED" is now answered above
+					c.Fix = strings.Replace(c.Fix, "\n- Bei ZUGFeRD: Das Element ist evtl. nur im Profil EXTENDED zulässig. Für XRechnung oder das Profil EN 16931 muss es weg.", "", 1)
+				}
+				for _, t := range append(own, anc...) {
+					if !seenTerm[t.ID] {
+						seenTerm[t.ID] = true
+						r.Terms = append(r.Terms, t)
+					}
+				}
+				sort.SliceStable(r.Terms, func(i, j int) bool { return naturalLess(r.Terms[i].ID, r.Terms[j].ID) })
+			}
+			if ex := xmlExample(contexts, tests); ex != "" {
+				c.Fix += "\n\nSo sieht die Stelle in der Rechnung aus:\n\n" + ex
+			}
+		}
 		r.Title = c.Title
 		r.Explain = template.HTML(c.Explain) // rendered below, once all codes are known
 		r.Fix = template.HTML(c.Fix)
@@ -282,8 +314,30 @@ func build(rulesFS, srcFS fs.FS) (*Site, error) {
 			byTerm[t.ID] = append(byTerm[t.ID], r)
 		}
 	}
+	// structural rules: other rules on elements in the same parent element
+	byParent := map[string][]*Rule{}
+	for _, r := range s.Rules {
+		if r.parent != "" {
+			byParent[r.Group.Slug+"\x00"+r.parent] = append(byParent[r.Group.Slug+"\x00"+r.parent], r)
+		}
+	}
+	for _, r := range s.Rules {
+		if r.parent == "" {
+			continue
+		}
+		seen := map[*Rule]bool{r: true, r.Prev: true, r.Next: true}
+		for _, o := range byParent[r.Group.Slug+"\x00"+r.parent] {
+			if !seen[o] && len(r.Related) < 6 {
+				seen[o] = true
+				r.Related = append(r.Related, o)
+			}
+		}
+	}
 	for _, r := range s.Rules {
 		seen := map[*Rule]bool{r: true, r.Prev: true, r.Next: true}
+		for _, o := range r.Related {
+			seen[o] = true
+		}
 		for _, t := range r.Terms {
 			if strings.HasPrefix(t.ID, "BG-") && len(r.Terms) > 1 {
 				continue // groups are too broad

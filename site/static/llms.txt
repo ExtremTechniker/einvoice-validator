@@ -26,12 +26,17 @@ Website: https://rechnungsprüfer.eu/ (Punycode: https://xn--rechnungsprfer-qsb.
 
 Zu jedem Fehlercode der Prüfung (BR-DE-…, BR-…, BR-CO-…, BR-CL-…, BR-S-… usw., PEPPOL-EN16931-…, UBL-CR/SR/DT-…, CII-SR/DT-…, BR-FXEXT-…) gibt es eine Seite mit Bedeutung, Lösung, betroffenen Rechnungsfeldern (BT/BG), Stufe je Prüfszenario und dem Schematron-Test: https://xn--rechnungsprfer-qsb.eu/fehlercodes/CODE.html, z. B. https://xn--rechnungsprfer-qsb.eu/fehlercodes/BR-DE-15.html. Übersicht: https://xn--rechnungsprfer-qsb.eu/fehlercodes/
 
+## Leitweg-ID
+
+Die Leitweg-ID adressiert E-Rechnungen an öffentliche Auftraggeber in Deutschland (Format-Spezifikation 2.0.2 der KoSIT): Grobadressierung aus 2, 3, 5, 8, 9 oder 12 Ziffern (Kennzahl Bundesland 01–16 oder 99 für den Bund, dann Regierungsbezirk, Landkreis, Gemeinde), optionale Feinadressierung bis 30 Zeichen A–Z/0–9, zwei Prüfziffern nach ISO/IEC 7064 MOD 97-10; Teile durch Bindestrich getrennt, z. B. 04011000-1234512345-06. In der XRechnung im Feld BT-10 (Käuferreferenz); fehlt es, Fehler BR-DE-15. Bei Peppol als Teilnehmer-ID mit Schema 0204. Prüfer und Erklärung: https://xn--rechnungsprfer-qsb.eu/leitweg-id.html
+
 ## Links
 
 - [Startseite mit Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/)
 - [XRechnung-Viewer: E-Rechnung (XRechnung, ZUGFeRD) lesbar anzeigen, drucken, Anhänge und eingebettete XML herunterladen](https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html)
 - [Vergleich mit dem KoSIT-Validator: gleiche Konfiguration, identischer Prüfbericht, ohne Java](https://xn--rechnungsprfer-qsb.eu/kosit-validator.html)
 - [Fehlercodes erklärt](https://xn--rechnungsprfer-qsb.eu/fehlercodes/)
+- [Leitweg-ID: Aufbau, Prüfziffer (ISO/IEC 7064 MOD 97-10), Kennzahlen der Länder, Feld BT-10, Prüfer im Browser](https://xn--rechnungsprfer-qsb.eu/leitweg-id.html)
 - [Quelltext und Dokumentation (README)](https://github.com/ExtremTechniker/einvoice-validator)
 - [Lizenzhinweise](https://xn--rechnungsprfer-qsb.eu/lizenzen/NOTICE.txt)
 - [Datenschutz](https://xn--rechnungsprfer-qsb.eu/datenschutz.html)

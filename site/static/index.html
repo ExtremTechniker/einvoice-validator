@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>E-Rechnung prüfen: ZUGFeRD- &amp; XRechnung-Validator, kostenlos</title>
-<meta name="description" content="ZUGFeRD, Factur-X und XRechnung kostenlos prüfen: offizielle Regeln von FeRD und KoSIT, dasselbe Ergebnis wie der KoSIT-Validator, im Browser ohne Upload.">
+<meta name="description" content="XRechnung, ZUGFeRD und Factur-X kostenlos online prüfen: gleicher Prüfbericht wie der KoSIT-Validator (219 von 219 Tests), im Browser ohne Upload, Open Source.">
 <link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1e3a8a">
@@ -507,7 +507,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
           <p class="mt-3 text-sm leading-relaxed">Jede Meldung im Prüfbericht hat den Code der verletzten Regel: <a href="/fehlercodes/#xrechnung" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-…</a> kommt von der KoSIT (XRechnung), <a href="/fehlercodes/#en16931" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-…</a> und <a href="/fehlercodes/#berechnung" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-CO-…</a> aus der EN 16931, <a href="/fehlercodes/ubl.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">UBL-…</a> und <a href="/fehlercodes/cii.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">CII-…</a> aus den Syntaxregeln. Unter <a href="/fehlercodes/" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Fehlercodes</a> ist jeder Code erklärt, mit Ursache und Lösung. Im Prüfbericht führen die Codes direkt dorthin.</p>
           <p class="mt-3 text-sm font-medium">Häufige Fehler:</p>
           <ul class="mt-1 list-disc space-y-1 pl-5 text-sm">
-            <li><a href="/fehlercodes/BR-DE-15.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-15</a>: Käuferreferenz oder Leitweg-ID fehlt</li>
+            <li><a href="/fehlercodes/BR-DE-15.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-15</a>: Käuferreferenz oder <a href="/leitweg-id.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Leitweg-ID</a> fehlt</li>
             <li><a href="/fehlercodes/BR-DE-2.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-2</a>: Kontaktdaten des Verkäufers fehlen</li>
             <li><a href="/fehlercodes/BR-DE-16.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-16</a>: Umsatzsteuer-ID oder Steuernummer fehlt</li>
             <li><a href="/fehlercodes/BR-DE-21.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-21</a>: Spezifikationskennung ist nicht die von XRechnung</li>
@@ -554,6 +554,7 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         <a href="/xrechnung-viewer.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung-Viewer</a>
         <a href="/kosit-validator.html" class="hover:text-brand-600 dark:hover:text-brand-300">KoSIT-Vergleich</a>
         <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+        <a href="/leitweg-id.html" class="hover:text-brand-600 dark:hover:text-brand-300">Leitweg-ID</a>
       <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
         <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
         <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>

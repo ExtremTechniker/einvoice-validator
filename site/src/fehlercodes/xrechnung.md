@@ -131,7 +131,7 @@ Jeder Eintrag der Umsatzsteueraufschlüsselung (BG-23) muss bei XRechnung einen 
 # BR-DE-15
 Käuferreferenz oder Leitweg-ID (BT-10) fehlt
 
-Jede XRechnung braucht eine Käuferreferenz (BT-10, „Buyer reference“). Bei Rechnungen an öffentliche Auftraggeber ist das die **Leitweg-ID**, mit der die Rechnung an die richtige Stelle weitergeleitet wird, z.&nbsp;B. `04011000-12345-67`. Fehlt sie, wird die Rechnung abgelehnt.
+Jede XRechnung braucht eine Käuferreferenz (BT-10, „Buyer reference“). Bei Rechnungen an öffentliche Auftraggeber ist das die [Leitweg-ID](/leitweg-id.html), mit der die Rechnung an die richtige Stelle weitergeleitet wird, z.&nbsp;B. `04011000-12345-03`. Fehlt sie, wird die Rechnung abgelehnt.
 
 BR-DE-15 ist einer der häufigsten Fehler bei XRechnungen. Er tritt oft auf, wenn eine Software für Geschäftskunden plötzlich XRechnungen erzeugt, ohne dass im Kundenstamm eine Referenz hinterlegt ist.
 ---
@@ -141,13 +141,13 @@ BR-DE-15 ist einer der häufigsten Fehler bei XRechnungen. Er tritt oft auf, wen
 
 ```xml
 <!-- UBL -->
-<cbc:BuyerReference>04011000-12345-67</cbc:BuyerReference>
+<cbc:BuyerReference>04011000-12345-03</cbc:BuyerReference>
 ```
 
 ```xml
 <!-- CII -->
 <ram:ApplicableHeaderTradeAgreement>
-  <ram:BuyerReference>04011000-12345-67</ram:BuyerReference>
+  <ram:BuyerReference>04011000-12345-03</ram:BuyerReference>
   ...
 </ram:ApplicableHeaderTradeAgreement>
 ```

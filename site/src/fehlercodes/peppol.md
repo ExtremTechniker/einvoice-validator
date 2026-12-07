@@ -38,7 +38,7 @@ Jede XRechnung braucht eine elektronische Adresse des Käufers (BT-49) mit Schem
 
 ```xml
 <!-- UBL -->
-<cbc:EndpointID schemeID="0204">04011000-12345-67</cbc:EndpointID>
+<cbc:EndpointID schemeID="0204">04011000-12345-03</cbc:EndpointID>
 ```
 
 # PEPPOL-EN16931-R020

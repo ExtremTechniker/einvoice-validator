@@ -11,6 +11,16 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Hinzugefügt
 
+- Website: Seite `/leitweg-id.html` mit Prüfer für die Leitweg-ID (Aufbau, Länderkennzahl,
+  Prüfziffer nach ISO/IEC 7064 MOD 97-10; berechnet fehlende oder falsche Prüfziffern) und
+  Erklärung nach der Format-Spezifikation 2.0.2 der KoSIT: Aufbau, Berechnung, Feld BT-10, Peppol
+  (Schema 0204), Herkunft, B2B. Alles im Browser. Verlinkt von Fußzeile, Startseite, Viewer und
+  BR-DE-15.
+- Fehlercode-Seiten der Syntaxregeln (UBL-CR, UBL-SR, CII-SR …): XML-Beispiel der betroffenen
+  Stelle, bei CII das zugehörige ZUGFeRD-Feld (Profil EXTENDED oder übergeordnetes Feld) und
+  verwandte Regeln zum selben Element.
+- XRechnung-Viewer: Abschnitte „XRechnung in PDF umwandeln“ und „Auf Mac, Windows, Linux und
+  Handy“ mit passenden Fragen und Antworten; Titel und Beschreibung geschärft.
 - Website: Vergleichsseite `/kosit-validator.html` (KoSIT-Validator online und ohne Java):
   Unterschiede in einer Tabelle, wie die Übereinstimmung geprüft wird, wo es Abweichungen gibt und
   wann der KoSIT-Validator die bessere Wahl ist; mit FAQ.
@@ -47,6 +57,8 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ### Behoben
 
+- Fehlercode-Seiten BR-DE-15, BR-63 und PEPPOL-EN16931-R010: Die Beispiel-Leitweg-ID
+  `04011000-12345-67` hatte eine falsche Prüfziffer; jetzt `04011000-12345-03`.
 - Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
   weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
   Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
