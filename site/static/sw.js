@@ -1,6 +1,7 @@
 // Service worker of the installed app (registered only when the site runs as
-// an installed app, see app.js). Keeps the app page (app.html), all scripts
-// and the validator (WebAssembly) in Cache Storage so invoices can be checked offline. Invoices
+// an installed app, see app.js). Keeps the app page (app.html), the
+// XRechnung viewer, all scripts and the validator (WebAssembly) in Cache
+// Storage so invoices can be checked and read offline. Invoices
 // themselves are never cached: they are read from disk and never fetched.
 "use strict";
 
@@ -13,12 +14,16 @@ const SHELL_URLS = [
   "/impressum.html",
   "/datenschutz.html",
   "/fehler-melden.html",
+  "/xrechnung-viewer.html",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/icons/icon-192.png",
   "/assets/site.css?v=__VERSION__",
   "/assets/theme.js?v=__VERSION__",
   "/assets/app.js?v=__VERSION__",
+  "/assets/invoice-view.js?v=__VERSION__",
+  "/assets/viewer.js?v=__VERSION__",
+  "/fehlercodes/titel.json?v=__VERSION__",
   "/assets/fehler-melden.js?v=__VERSION__",
   "/assets/worker.js?v=__VERSION__",
   "/assets/wasm_exec.js?v=__VERSION__",

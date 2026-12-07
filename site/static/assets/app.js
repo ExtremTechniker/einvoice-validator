@@ -183,7 +183,7 @@ if (drop) {
       warn: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100",
       bad: "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/50 dark:text-red-100",
     };
-    const setTone = (t) => { verdict.className = "flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b px-5 py-4 " + tones[t]; };
+    const setTone = (t) => { verdict.className = "flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b px-5 py-4 print:hidden " + tones[t]; };
     const report = (text, kind, error) => {
       $("verdict-report").hidden = !text;
       if (!text) return;
@@ -203,6 +203,7 @@ if (drop) {
       else report(known ? "" : "Sieht nach einem Fehler des Prüfers aus?", "datei", r.error);
       $("downloads").classList.add("hidden");
       frame.classList.add("hidden");
+      hideInvoice();
       if (r.fatal) setStatus("Fehler: " + r.error, "bad");
       else setStatus(isReady ? "Prüfprogramm geladen" : "Fehler", isReady ? "ok" : "bad");
       return;
@@ -229,14 +230,65 @@ if (drop) {
     frame.onload = () => {
       themeFrame();
       linkCodes();
-      try {
-        const h = frame.contentDocument.documentElement.scrollHeight;
-        frame.style.height = Math.max(384, h + 16) + "px";
-      } catch { /* cross-origin: keep the default height */ }
+      sizeFrame();
     };
     frame.srcdoc = r.html;
+    showInvoice(r, rep, base);
     setStatus("Prüfprogramm geladen", "ok");
     if (window.matchMedia("(max-width: 1023px)").matches) body.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function sizeFrame() {
+    const frame = $("report");
+    try {
+      const h = frame.contentDocument.documentElement.scrollHeight;
+      if (h) frame.style.height = Math.max(384, h + 16) + "px";
+    } catch { /* cross-origin: keep the default height */ }
+  }
+
+  // ---------- Installed app: the invoice itself next to the report ----------
+  // app.html has two tabs, "Rechnung" (invoice-view.js) and "Prüfbericht";
+  // the start page has none of these elements.
+  const tabs = $("result-tabs");
+  let view = "report"; // tab for the next result; "Öffnen mit" asks for the invoice
+  function selectView(v, focus) {
+    view = v;
+    const inv = v === "invoice";
+    for (const [id, on] of [["tab-invoice", inv], ["tab-report", !inv]]) {
+      $(id).setAttribute("aria-selected", String(on));
+      $(id).tabIndex = on ? 0 : -1;
+    }
+    $("panel-invoice").hidden = !inv;
+    $("report").classList.toggle("hidden", inv);
+    if (!inv) sizeFrame(); // measured as 0 while hidden
+    if (focus) $(inv ? "tab-invoice" : "tab-report").focus();
+  }
+  function hideInvoice() {
+    if (!tabs) return;
+    tabs.hidden = true;
+    $("panel-invoice").hidden = true;
+  }
+  function showInvoice(r, rep, base) {
+    if (!tabs) return;
+    if (!r.invoice || !window.InvoiceView) { hideInvoice(); return; }
+    window.InvoiceView.render($("invoice-doc"), JSON.parse(r.invoice), rep.source || {});
+    const xml = $("invoice-xml");
+    xml.hidden = !r.invoice_xml;
+    if (r.invoice_xml) download(xml, r.invoice_xml, "application/xml", (rep.source && rep.source.attachment) || `${base}.xml`);
+    tabs.hidden = false;
+    selectView(view);
+  }
+  if (tabs) {
+    const order = ["invoice", "report"];
+    for (const v of order) {
+      const btn = $("tab-" + v);
+      btn.addEventListener("click", () => selectView(v));
+      btn.addEventListener("keydown", (e) => {
+        const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); selectView(order[(order.indexOf(v) + d + 2) % 2], true); }
+      });
+    }
+    $("invoice-print").addEventListener("click", () => window.InvoiceView.print());
   }
 
   // Rule codes in the report (BR-DE-15, UBL-CR-646, …) link to their page
@@ -338,6 +390,7 @@ if (drop) {
     window.launchQueue.setConsumer(async (params) => {
       if (!params.files || !params.files.length) return;
       $("pruefen").scrollIntoView();
+      if (tabs) view = "invoice"; // opened to be read: show the invoice first
       handleFile(await params.files[0].getFile());
     });
   }

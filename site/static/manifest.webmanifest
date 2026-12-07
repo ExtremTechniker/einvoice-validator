@@ -2,7 +2,7 @@
   "id": "/",
   "name": "rechnungsprüfer.eu – E-Rechnungen prüfen",
   "short_name": "Rechnungsprüfer",
-  "description": "ZUGFeRD, Factur-X und XRechnung mit den offiziellen Regeln von FeRD und KoSIT prüfen, mit demselben Ergebnis wie der KoSIT-Validator. Läuft lokal, auch offline.",
+  "description": "ZUGFeRD, Factur-X und XRechnung lesbar anzeigen und mit den offiziellen Regeln von FeRD und KoSIT prüfen, mit demselben Ergebnis wie der KoSIT-Validator. Läuft lokal, auch offline.",
   "lang": "de-DE",
   "dir": "ltr",
   "start_url": "/app.html",
