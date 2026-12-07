@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -111,6 +112,12 @@ func TestWrite(t *testing.T) {
 				t.Errorf("%s: broken link %s", filepath.Base(f), m[1])
 			}
 		}
+	}
+	var titles map[string]string
+	if b, err := os.ReadFile(filepath.Join(out, "fehlercodes", "titel.json")); err != nil {
+		t.Error(err)
+	} else if err := json.Unmarshal(b, &titles); err != nil || len(titles) != len(s.Rules) || titles["BR-DE-15"] == "" {
+		t.Errorf("titel.json: %d titles for %d rules, err %v", len(titles), len(s.Rules), err)
 	}
 	sm, _ := os.ReadFile(filepath.Join(out, "sitemap-fehlercodes.xml"))
 	if n := strings.Count(string(sm), "<url>"); n != len(s.Rules)+1+2 {

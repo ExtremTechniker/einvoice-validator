@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>XRechnung Viewer: E-Rechnung öffnen und lesbar anzeigen</title>
+<meta name="description" content="XRechnung und ZUGFeRD kostenlos öffnen: Die E-Rechnung erscheint im Browser als lesbare Rechnung mit Positionen, Beträgen und Bankverbindung. Ohne Upload.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rechnungsprüfer">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html">
+<meta property="og:title" content="XRechnung Viewer: E-Rechnung öffnen und lesbar anzeigen">
+<meta property="og:description" content="XRechnung oder ZUGFeRD hineinziehen und als lesbare Rechnung sehen. Kostenlos, im Browser, ohne Upload.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script src="/assets/viewer.js?v=__VERSION__" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "XRechnung Viewer",
+      "url": "https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html",
+      "description": "Zeigt XRechnung und ZUGFeRD/Factur-X als lesbare Rechnung an, direkt im Browser ohne Upload, und prüft sie dabei mit den offiziellen Regeln.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web-Browser",
+      "inLanguage": "de-DE",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "isPartOf": { "@id": "https://xn--rechnungsprfer-qsb.eu/#website" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Womit kann ich eine XRechnung öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "Mit diesem Viewer: Datei oben hineinziehen, die Rechnung erscheint lesbar mit Absender, Empfänger, Positionen, Beträgen und Bankverbindung. Sie brauchen kein Programm und kein Konto, und die Datei bleibt auf Ihrem Gerät."}},
+        {"@type": "Question", "name": "Warum sehe ich nur Code, wenn ich eine XRechnung öffne?", "acceptedAnswer": {"@type": "Answer", "text": "Eine XRechnung ist eine XML-Datei: Die Rechnungsdaten stehen darin in Feldern für Software, nicht als gestaltetes Dokument. Browser und Texteditor zeigen deshalb nur den Quelltext. Ein Viewer setzt die Felder wieder zu einer Rechnung zusammen."}},
+        {"@type": "Question", "name": "Wird meine Rechnung hochgeladen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Die Datei wird in Ihrem Browser gelesen und angezeigt; das Programm dafür lädt die Seite einmalig herunter. Es wird nichts an einen Server gesendet und nichts gespeichert."}},
+        {"@type": "Question", "name": "Kann ich die XRechnung als PDF speichern oder drucken?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, mit „Drucken / als PDF speichern“ über der angezeigten Rechnung. Für die Aufbewahrung zählt aber die XML-Datei selbst: Sie ist die eigentliche E-Rechnung, der Ausdruck nur eine Ansicht davon."}},
+        {"@type": "Question", "name": "Ist die angezeigte Rechnung auch gültig?", "acceptedAnswer": {"@type": "Answer", "text": "Beim Öffnen wird die Rechnung nebenbei mit den offiziellen Regeln geprüft (KoSIT für XRechnung, FeRD für ZUGFeRD). Über der Rechnung steht, ob sie den Regeln entspricht, und falls nicht, was fehlt."}},
+        {"@type": "Question", "name": "Funktioniert das auch mit ZUGFeRD und Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+<header class="print:hidden border-b border-slate-200 dark:border-slate-800">
+  <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
+    <a href="/" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="rechnungsprüfer.eu – Startseite">
+      <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 shrink-0 max-[360px]:size-7">
+      <span class="truncate">rechnungsprüfer<span class="text-brand-600 dark:text-brand-300">.eu</span></span>
+    </a>
+    <div class="flex items-center gap-2 max-[360px]:gap-1.5">
+    <div class="theme-switch" role="radiogroup" aria-label="Farbschema">
+      <button type="button" role="radio" data-theme-choice="auto" aria-checked="true" title="Automatisch (wie System)" aria-label="Automatisch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="light" aria-checked="false" title="Hell" aria-label="Hell"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg></button>
+      <button type="button" role="radio" data-theme-choice="dark" aria-checked="false" title="Dunkel" aria-label="Dunkel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg></button>
+    </div>
+    <a href="/#pruefen" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="Rechnung prüfen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">Rechnung prüfen</span></a>
+    </div>
+  </div>
+</header>
+<main class="flex-1">
+  <section class="container-page py-12 sm:py-16 print:hidden" aria-labelledby="viewer-title">
+    <div class="max-w-3xl">
+      <p class="eyebrow">XRechnung-Viewer</p>
+      <h1 id="viewer-title" class="section-title">XRechnung öffnen und lesbar anzeigen</h1>
+      <p class="mt-4 text-lg leading-relaxed">Eine XRechnung ist eine XML-Datei – geöffnet im Browser oder Editor sieht man nur Code. Ziehen Sie die Datei hier hinein, und Sie sehen sie so, wie man eine Rechnung liest: Absender, Empfänger, Positionen, Beträge und Bankverbindung. Auch ZUGFeRD- und Factur-X-PDFs.</p>
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">Kostenlos, ohne Anmeldung. Die Datei bleibt auf Ihrem Gerät, nichts wird hochgeladen.</p>
+    </div>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <label id="drop" for="file" class="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-10 text-center transition-colors hover:border-brand-400 hover:bg-brand-50/50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-400 dark:hover:bg-brand-950/40 data-[drag]:border-brand-500 data-[drag]:bg-brand-50 dark:data-[drag]:bg-brand-950/60">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-10 text-brand-500"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        <span class="mt-3 font-semibold text-slate-900 dark:text-white">Rechnung auswählen oder hierher ziehen</span>
+        <span class="mt-1 text-sm text-slate-500">XRechnung (.xml) oder ZUGFeRD/Factur-X (.pdf), bis 20&nbsp;MB</span>
+        <input id="file" type="file" accept=".pdf,.xml,application/pdf,application/xml,text/xml" class="sr-only">
+      </label>
+      <div class="text-sm text-slate-600 sm:w-52 dark:text-slate-400">
+        Keine Rechnung zur Hand?
+        <button type="button" class="btn-secondary mt-2 w-full !py-1.5 !text-xs" data-sample="/samples/rechnung-gueltig.xml">Beispielrechnung öffnen</button>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite" class="mt-4 flex items-center gap-2 text-sm text-slate-500">
+      <span id="status-dot" class="size-2 rounded-full bg-slate-300"></span>
+      <span id="status-text">Das Anzeigeprogramm wird beim ersten Öffnen geladen (ca. 5&nbsp;MB).</span>
+    </p>
+    <div id="progress" class="mt-2 hidden h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div id="progress-bar" class="h-full w-0 bg-brand-500 transition-[width]"></div></div>
+  </section>
+
+  <section id="result" class="container-page pb-16 print:p-0" hidden aria-label="Angezeigte Rechnung">
+    <div class="mb-4 flex flex-wrap gap-2 print:hidden">
+      <button id="print" type="button" class="btn-primary !py-2">Drucken / als PDF speichern</button>
+      <a id="dl-xml" class="btn-secondary !py-2" hidden>XML herunterladen</a>
+      <button id="again" type="button" class="btn-secondary !py-2">Andere Rechnung öffnen</button>
+    </div>
+    <div id="check" class="mb-4 rounded-xl border px-5 py-4 text-sm print:hidden" role="status"></div>
+    <article id="doc" class="card overflow-hidden !p-0 print:border-0 print:shadow-none"></article>
+  </section>
+
+  <section class="border-t border-slate-200 bg-slate-50 py-16 print:hidden dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="howto-title">
+    <div class="container-page grid gap-10 lg:grid-cols-2">
+      <div>
+        <h2 id="howto-title" class="text-2xl font-bold tracking-tight">So öffnen Sie eine XRechnung</h2>
+        <ol class="mt-6 space-y-4">
+          <li class="flex gap-4"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white dark:bg-brand-500 dark:text-slate-950">1</span><p>Die XML-Datei aus der E-Mail oder dem Rechnungsportal speichern. Bei ZUGFeRD die PDF.</p></li>
+          <li class="flex gap-4"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white dark:bg-brand-500 dark:text-slate-950">2</span><p>Die Datei oben in das Feld ziehen oder anklicken und auswählen.</p></li>
+          <li class="flex gap-4"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white dark:bg-brand-500 dark:text-slate-950">3</span><p>Die Rechnung lesen, drucken oder als PDF speichern. Anhänge der Rechnung, etwa ein Stundennachweis, lassen sich einzeln herunterladen.</p></li>
+        </ol>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Was der Viewer anzeigt</h2>
+        <ul class="mt-6 list-disc space-y-2 pl-5">
+          <li>Rechnungsnummer, Datum, Fälligkeit, Leistungszeitraum und Leitweg-ID</li>
+          <li>Absender und Empfänger mit Anschrift, Ansprechpartner und Steuernummern</li>
+          <li>alle Positionen mit Menge, Einzelpreis und Umsatzsteuersatz</li>
+          <li>Nachlässe, Zuschläge, Umsatzsteuer je Satz und den Zahlbetrag</li>
+          <li>Bankverbindung, Verwendungszweck und Zahlungsbedingungen</li>
+          <li>eingebettete Anhänge zum Herunterladen</li>
+          <li>ob die Rechnung den Regeln von XRechnung bzw. ZUGFeRD entspricht</li>
+        </ul>
+        <h2 class="mt-10 text-2xl font-bold tracking-tight">ZUGFeRD: XML aus der PDF holen</h2>
+        <p class="mt-4 leading-relaxed">In einer ZUGFeRD- oder Factur-X-Rechnung steckt die XML-Datei als Anhang der PDF. Öffnen Sie die PDF hier, erscheint über der Rechnung „XML herunterladen“: Damit speichern Sie die eingebettete <code class="font-mono text-sm">factur-x.xml</code> bzw. <code class="font-mono text-sm">zugferd-invoice.xml</code> einzeln, etwa für eine Software, die nur XML einliest.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 print:hidden" aria-labelledby="faq-title">
+    <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+        <p class="mt-4 text-sm">Rechnung prüfen statt nur ansehen? Der <a href="/#pruefen" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Validator</a> zeigt den vollständigen Prüfbericht; die <a href="/fehlercodes/" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Fehlercodes</a> erklären jede Meldung.</p>
+      </div>
+      <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Womit kann ich eine XRechnung öffnen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Mit diesem Viewer: Datei oben hineinziehen, die Rechnung erscheint lesbar mit Absender, Empfänger, Positionen, Beträgen und Bankverbindung. Sie brauchen kein Programm und kein Konto, und die Datei bleibt auf Ihrem Gerät.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Warum sehe ich nur Code, wenn ich eine XRechnung öffne?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Eine XRechnung ist eine XML-Datei: Die Rechnungsdaten stehen darin in Feldern für Software, nicht als gestaltetes Dokument. Browser und Texteditor zeigen deshalb nur den Quelltext. Ein Viewer setzt die Felder wieder zu einer Rechnung zusammen.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wird meine Rechnung hochgeladen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. Die Datei wird in Ihrem Browser gelesen und angezeigt; das Programm dafür lädt die Seite einmalig herunter. Es wird nichts an einen Server gesendet und nichts gespeichert.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich die XRechnung als PDF speichern oder drucken?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja, mit „Drucken / als PDF speichern“ über der angezeigten Rechnung. Für die Aufbewahrung zählt aber die XML-Datei selbst: Sie ist die eigentliche E-Rechnung, der Ausdruck nur eine Ansicht davon.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist die angezeigte Rechnung auch gültig?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Beim Öffnen wird die Rechnung nebenbei mit den offiziellen Regeln geprüft (KoSIT für XRechnung, FeRD für ZUGFeRD). Über der Rechnung steht, ob sie den Regeln entspricht, und falls nicht, was fehlt. Den ausführlichen Prüfbericht gibt es auf der <a href="/#pruefen" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Startseite</a>.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Funktioniert das auch mit ZUGFeRD und Factur-X?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="print:hidden border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="container-page flex flex-wrap items-center justify-between gap-4 py-8 text-sm">
+    <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu</p>
+    <nav aria-label="Rechtliches" class="flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/xrechnung-viewer.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung-Viewer</a>
+      <a href="/fehlercodes/" class="hover:text-brand-600 dark:hover:text-brand-300">Fehlercodes</a>
+      <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
+      <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
+      <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>
+      <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">Lizenzen</a>
+      <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">Quelltext</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

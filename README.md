@@ -326,4 +326,7 @@ Abschnitt `# CODE` je Regel: Titel, Erklärung, `---`, Lösung). Regeln ohne eig
 ihn aus Vorlagen in `tools/genfehlercodes/families.go`. Ein Text für einen Code, den es in den
 Regelwerken nicht gibt, bricht den Build ab.
 
+`xrechnung-viewer.html` zeigt eine Rechnung lesbar an: Die WebAssembly liefert neben dem
+Prüfergebnis die Rechnungsdaten (`invoice.Read`, UBL und CII), `assets/viewer.js` stellt sie dar.
+
 `og.png` entsteht aus `site/src/og.html` (Befehl steht in der Datei).
