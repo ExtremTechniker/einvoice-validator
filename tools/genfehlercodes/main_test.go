@@ -95,6 +95,7 @@ func TestWrite(t *testing.T) {
 		`<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/fehlercodes/BR-DE-15.html">`,
 		`<h2>So beheben Sie BR-DE-15</h2>`,
 		`"@type": "TechArticle"`,
+		"<!--email_off-->", // Cloudflare must not hide example addresses
 	} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("BR-DE-15.html: missing %s", want)

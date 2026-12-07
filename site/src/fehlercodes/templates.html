@@ -102,6 +102,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
 {{template "header"}}
+{{emailOff true}}
 <main class="container-page flex-1 py-10 sm:py-14">
 <nav aria-label="Brotkrumen" class="breadcrumb">
   <a href="/">Startseite</a> <span aria-hidden="true">›</span>
@@ -169,6 +170,7 @@
 <p class="source-note">Regeltexte und Schematron: CEN (EN 16931, EUPL 1.2), KoSIT (XRechnung, Apache 2.0), FeRD (ZUGFeRD). Erklärungen: rechnungsprüfer.eu. Keine Rechts- oder Steuerberatung.</p>
 </article>
 </main>
+{{emailOff false}}
 {{template "footer"}}
 </body>
 </html>
@@ -193,6 +195,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
 {{template "header"}}
+{{emailOff true}}
 <main class="container-page flex-1 py-10 sm:py-14">
 <div class="prose-rule">
 <p class="eyebrow">Fehlercodes</p>
@@ -221,6 +224,7 @@
 <p class="source-note">Regeltexte und Schematron: CEN (EN 16931, EUPL 1.2), KoSIT (XRechnung, Apache 2.0), FeRD (ZUGFeRD). Die strukturellen Prüfungen von FeRD (FX-SCH-A-…) nennen das betroffene Element bereits in der Meldung und haben keine eigene Seite. Keine Rechts- oder Steuerberatung.</p>
 </div>
 </main>
+{{emailOff false}}
 {{template "footer"}}
 </body>
 </html>
@@ -240,6 +244,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
 {{template "header"}}
+{{emailOff true}}
 <main class="container-page flex-1 py-10 sm:py-14">
 <nav aria-label="Brotkrumen" class="breadcrumb">
   <a href="/">Startseite</a> <span aria-hidden="true">›</span>
@@ -259,6 +264,7 @@
 {{template "cta"}}
 </div>
 </main>
+{{emailOff false}}
 {{template "footer"}}
 </body>
 </html>
