@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>E-Rechnung prüfen: ZUGFeRD- und XRechnung-Validator, kostenlos im Browser | rechnungsprüfer.eu</title>
+<title>E-Rechnung prüfen: ZUGFeRD- &amp; XRechnung-Validator, kostenlos</title>
 <meta name="description" content="ZUGFeRD, Factur-X und XRechnung kostenlos prüfen: offizielle Regeln von FeRD und KoSIT, dasselbe Ergebnis wie der KoSIT-Validator, im Browser ohne Upload.">
 <link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -229,9 +229,9 @@
                 <p id="verdict-report" class="mt-1 text-sm" hidden><span id="verdict-report-text"></span> <a id="verdict-report-link" href="/fehler-melden.html" class="font-medium underline underline-offset-2">Fehler melden</a></p>
               </div>
               <div class="flex flex-wrap gap-2" id="downloads">
-                <a class="btn-secondary !py-1.5 !text-xs" id="dl-html" download>Bericht (HTML)</a>
-                <a class="btn-secondary !py-1.5 !text-xs" id="dl-json" download>JSON</a>
-                <a class="btn-secondary !py-1.5 !text-xs" id="dl-xml" download>KoSIT-XML</a>
+                <a class="btn-secondary !py-1.5 !text-xs" id="dl-html">Bericht (HTML)</a>
+                <a class="btn-secondary !py-1.5 !text-xs" id="dl-json">JSON</a>
+                <a class="btn-secondary !py-1.5 !text-xs" id="dl-xml">KoSIT-XML</a>
               </div>
             </div>
             <iframe id="report" title="Prüfbericht" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" class="min-h-96 w-full flex-1 rounded-b-2xl bg-white dark:bg-slate-900"></iframe>
@@ -503,7 +503,18 @@ einvoice-validator extract rechnung.pdf &gt; rechnung.xml</code></pre>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeuten Fehlercodes wie BR-DE-15 oder BR-CO-10?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Jede Meldung im Prüfbericht hat den Code der verletzten Regel: BR-DE-… kommt von der KoSIT (XRechnung), BR-… und BR-CO-… aus der EN 16931, UBL-… und CII-… aus den Syntaxregeln. Unter <a href="/fehlercodes/" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Fehlercodes</a> ist jeder Code erklärt, mit Ursache und Lösung. Im Prüfbericht führen die Codes direkt dorthin.</p>
+          <p class="mt-3 text-sm leading-relaxed">Jede Meldung im Prüfbericht hat den Code der verletzten Regel: <a href="/fehlercodes/#xrechnung" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-…</a> kommt von der KoSIT (XRechnung), <a href="/fehlercodes/#en16931" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-…</a> und <a href="/fehlercodes/#berechnung" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-CO-…</a> aus der EN 16931, <a href="/fehlercodes/ubl.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">UBL-…</a> und <a href="/fehlercodes/cii.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">CII-…</a> aus den Syntaxregeln. Unter <a href="/fehlercodes/" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Fehlercodes</a> ist jeder Code erklärt, mit Ursache und Lösung. Im Prüfbericht führen die Codes direkt dorthin.</p>
+          <p class="mt-3 text-sm font-medium">Häufige Fehler:</p>
+          <ul class="mt-1 list-disc space-y-1 pl-5 text-sm">
+            <li><a href="/fehlercodes/BR-DE-15.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-15</a>: Käuferreferenz oder Leitweg-ID fehlt</li>
+            <li><a href="/fehlercodes/BR-DE-2.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-2</a>: Kontaktdaten des Verkäufers fehlen</li>
+            <li><a href="/fehlercodes/BR-DE-16.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-16</a>: Umsatzsteuer-ID oder Steuernummer fehlt</li>
+            <li><a href="/fehlercodes/BR-DE-21.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-21</a>: Spezifikationskennung ist nicht die von XRechnung</li>
+            <li><a href="/fehlercodes/BR-DE-23-a.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-DE-23-a</a>: Überweisung ohne Kontoangaben</li>
+            <li><a href="/fehlercodes/PEPPOL-EN16931-R020.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">PEPPOL-EN16931-R020</a>: Elektronische Adresse des Verkäufers fehlt</li>
+            <li><a href="/fehlercodes/BR-CO-10.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-CO-10</a>: Summe der Positionen stimmt nicht</li>
+            <li><a href="/fehlercodes/BR-CO-15.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">BR-CO-15</a>: Gesamtbetrag mit Umsatzsteuer stimmt nicht</li>
+          </ul>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist der Unterschied zwischen ZUGFeRD und XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
