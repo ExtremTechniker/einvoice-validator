@@ -48,7 +48,16 @@
     return parts;
   }
 
-  // Returns {ok: true|false|null, title, problems[], parts[], suggestion?, normalized?}
+  // Recommendation of the specification (2.3): the Feinadressierung should
+  // start with a letter, because the check digits ignore the hyphens and so
+  // cannot detect a hyphen moved between Grob- and Feinadressierung.
+  function feinHint(grob, fein) {
+    if (!/^\d/.test(fein)) return null;
+    const moved = fein.length > 1 ? ` – etwa ${grob}${fein[0]}-${fein.slice(1)} statt ${grob}-${fein}` : "";
+    return `Hinweis: Die Feinadressierung beginnt mit einer Ziffer. Das ist zulässig; die KoSIT empfiehlt aber, sie mit einem Buchstaben beginnen zu lassen. Die Bindestriche zählen bei der Prüfziffer nicht mit, daher fällt ein verschobener Bindestrich nicht auf${moved}.`;
+  }
+
+  // Returns {ok: true|false|null, title, problems[], parts[], suggestion?, normalized?, hint?}
   function analyse(raw) {
     const t = raw.replace(/\s+/g, "").replace(/[‐‑‒–—−]/g, "-");
     if (!t) return null;
@@ -82,18 +91,19 @@
     const expected = checkDigits(grob, fein);
     const base = grob + (fein ? "-" + fein : "");
     const full = base + "-" + expected;
+    const hint = feinHint(grob, fein);
     if (pz === null) {
       parts.push(["Prüfziffer (berechnet)", expected]);
-      return { ok: null, title: "Prüfziffer berechnet", problems: [], parts, suggestion: full };
+      return { ok: null, title: "Prüfziffer berechnet", problems: [], parts, suggestion: full, hint };
     }
     parts.push(["Prüfziffer", pz]);
     if (pz !== expected) {
       const problems = [`Zu „${base}“ gehört die Prüfziffer ${expected}, nicht ${pz}. Meist ist eine Stelle vertippt oder vertauscht – im Zweifel beim Auftraggeber nachfragen.`];
       // "991-12" can also be Grob- and Feinadressierung without check digits
       if (seg.length === 2) problems.push(`Ist „${pz}“ keine Prüfziffer, sondern die Feinadressierung, lautet die vollständige Leitweg-ID ${grob}-${pz}-${checkDigits(grob, pz)}.`);
-      return { ok: false, title: "Prüfziffer passt nicht", parts, suggestion: full, problems };
+      return { ok: false, title: "Prüfziffer passt nicht", parts, suggestion: full, problems, hint };
     }
-    return { ok: true, title: "Aufbau und Prüfziffer stimmen", problems: [], parts, normalized: full };
+    return { ok: true, title: "Aufbau und Prüfziffer stimmen", problems: [], parts, normalized: full, hint };
   }
 
   function render(res) {
@@ -122,6 +132,7 @@
       }
       out.append(dl);
     }
+    if (res.hint) out.append(el("p", "lw-hint", res.hint));
   }
 
   form.addEventListener("submit", (e) => { e.preventDefault(); render(analyse(input.value)); });

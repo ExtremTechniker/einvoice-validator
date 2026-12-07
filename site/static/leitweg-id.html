@@ -191,6 +191,7 @@
     </table>
   </div>
   <p>Getrennt werden die Teile mit einem Bindestrich. Ohne Feinadressierung hat die Leitweg-ID nur einen Bindestrich vor der Prüfziffer. Insgesamt ist sie 5 bis 46 Zeichen lang. Groß- und Kleinschreibung spielt keine Rolle.</p>
+  <p><strong>Feinadressierung möglichst mit einem Buchstaben beginnen.</strong> Das empfiehlt die Spezifikation, und zwar wegen der Prüfziffer: Sie wird ohne Bindestriche berechnet. Rutscht der Bindestrich zwischen Grob- und Feinadressierung um eine Stelle, etwa <code>040110001-234512345-06</code> statt <code>04011000-1234512345-06</code>, bleibt die Prüfziffer gleich und der Fehler fällt nicht auf. Beginnt die Feinadressierung mit einem Buchstaben, fällt ein verrutschter Bindestrich eher auf: Ein Buchstabe in der Grobadressierung ist ungültig, und eine Ziffer am Anfang der Feinadressierung weicht sichtbar vom vergebenen Muster ab. Bestehende Leitweg-IDs mit Ziffern am Anfang bleiben gültig.</p>
 
   <h3>Die Grobadressierung im Detail</h3>
   <p>Die Grobadressierung folgt dem Regionalschlüssel des Statistischen Bundesamts. Sie ist deshalb nur 2, 3, 5, 8, 9 oder 12 Stellen lang:</p>
