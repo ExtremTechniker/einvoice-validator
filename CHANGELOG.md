@@ -13,7 +13,7 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 - XRechnung-Viewer und App: Schalter „Expertenansicht“. Zeigt neben der Rechnung das Quell-XML
   (bei ZUGFeRD die eingebettete XML) mit Zeilennummern und Syntaxhervorhebung, lange
-  Base64-Anhänge eingeklappt; mobil untereinander. Feld und XML sind beidseitig verknüpft:
+  Base64-Anhänge eingeklappt; im Viewer auf voller Fensterbreite, mobil untereinander. Feld und XML sind beidseitig verknüpft:
   Darüberfahren oder Fokussieren eines Feldes markiert sein Element und nennt BT-Nummer, deutschen
   Namen, Zeile und Pfad; ein Klick auf eine XML-Zeile (oder Pfeiltasten und Eingabetaste) markiert
   das Feld. Fehler und Warnungen der Prüfung stehen an ihrer XML-Zeile und, wo zuordenbar, am Feld,

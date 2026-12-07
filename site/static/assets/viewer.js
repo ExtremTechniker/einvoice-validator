@@ -126,8 +126,11 @@
     }
     return expertScript;
   }
+  // The expert view uses the full width of the window (the page is
+  // container-page otherwise); the switch decides, not the file.
+  const setWide = () => $("result").classList.toggle("max-w-none", expert.checked);
+  setWide();
   async function showExpert(r) {
-    $("result").classList.toggle("max-w-[100rem]", expert.checked && !!r.expert);
     if (!expert.checked || !r.expert) return;
     try {
       await loadExpert();
@@ -142,9 +145,9 @@
   expert.addEventListener("change", () => {
     // stored only while on, like the theme (see datenschutz.html)
     try { if (expert.checked) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+    setWide();
     if (!expert.checked) {
       if (window.Experten) window.Experten.detach();
-      $("result").classList.remove("max-w-[100rem]");
     } else if (last) {
       open(last.bytes.slice(0), last.name);
     }
