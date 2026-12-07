@@ -42,8 +42,6 @@
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 max-[360px]:px-3 sm:px-6; }
-  /* expert view in the viewer: the whole page uses the window width */
-  .xv-wide .container-page { @apply max-w-none; }
   .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-brand-600 text-white shadow-sm hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400 dark:text-slate-950; }
   .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800; }
   .eyebrow { @apply text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300; }

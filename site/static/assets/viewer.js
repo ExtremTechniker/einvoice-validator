@@ -126,10 +126,6 @@
     }
     return expertScript;
   }
-  // The expert view uses the full width of the window: xv-wide lifts the
-  // max-width of every container-page (site.css); the switch decides.
-  const setWide = () => document.documentElement.classList.toggle("xv-wide", expert.checked);
-  setWide();
   async function showExpert(r) {
     if (!expert.checked || !r.expert) return;
     try {
@@ -145,7 +141,6 @@
   expert.addEventListener("change", () => {
     // stored only while on, like the theme (see datenschutz.html)
     try { if (expert.checked) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* storage blocked */ }
-    setWide();
     if (!expert.checked) {
       if (window.Experten) window.Experten.detach();
     } else if (last) {
