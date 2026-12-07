@@ -129,5 +129,43 @@
   .tech summary { @apply cursor-pointer font-medium text-slate-900 dark:text-white; }
   .prose-rule aside.card p { @apply mt-0; }
   .prose-rule aside.card p + p { @apply mt-1; }
+  /* Expert view (assets/experten.js): invoice next to its source XML */
+  .xv-switch { @apply inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
+  .xv-switch input { @apply size-4 accent-brand-600; }
+  .xv-pane { @apply flex max-h-[80vh] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900; }
+  .xv-status { @apply border-b border-slate-200 px-4 py-2 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400; }
+  .xv-findings { @apply mt-2 max-h-48 space-y-1.5 overflow-y-auto pb-1 text-xs; }
+  .xv-badge-err, .xv-badge-warn { @apply h-fit shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold; }
+  .xv-badge-err { @apply bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200; }
+  .xv-badge-warn { @apply bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200; }
+  .xv-jump { @apply h-fit shrink-0 whitespace-nowrap rounded border border-slate-300 px-1.5 py-0.5 font-mono text-[11px] hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800; }
+  .xv-code { @apply relative min-h-48 flex-1 overflow-auto overscroll-contain bg-slate-50 py-2 font-mono text-[12px] leading-5 text-slate-800 dark:bg-slate-950 dark:text-slate-200; }
+  .xv-code:focus-visible { @apply -outline-offset-2; }
+  .xv-row { @apply flex cursor-pointer pr-3 hover:bg-slate-100 dark:hover:bg-slate-900; }
+  .xv-ln { @apply w-12 shrink-0 select-none border-r border-slate-200 pr-2 text-right tabular-nums text-slate-400 dark:border-slate-800 dark:text-slate-500; }
+  .xv-src { @apply min-w-0 flex-1 whitespace-pre-wrap break-all pl-3; }
+  .xv-row.xv-hl { @apply bg-amber-100 dark:bg-amber-900/40; }
+  .xv-row.xv-active { @apply outline outline-1 -outline-offset-1 outline-brand-500; }
+  .xv-row[aria-selected="true"] { @apply bg-brand-100 dark:bg-brand-900/50; }
+  .xv-row.xv-err .xv-ln { @apply bg-red-100 font-bold text-red-700 dark:bg-red-950 dark:text-red-300; }
+  .xv-row.xv-warn .xv-ln { @apply bg-amber-100 font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300; }
+  .xv-more { @apply rounded border border-dashed border-slate-400 px-1.5 font-sans text-[11px] text-slate-600 hover:bg-slate-200 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800; }
+  .xml-t { @apply text-brand-700 dark:text-brand-300; }
+  .xml-a { @apply text-amber-700 dark:text-amber-300; }
+  .xml-v { @apply text-emerald-700 dark:text-emerald-300; }
+  .xml-c, .xml-b { @apply text-slate-500 dark:text-slate-400; }
+  .xml-c { @apply italic; }
+  .xml-p, .xml-d { @apply text-fuchsia-700 dark:text-fuchsia-300; }
+  .xml-x { @apply text-slate-900 dark:text-white; }
+  .xv-f { @apply cursor-help rounded-sm; }
+  .xv-f.xv-on, .xv-f:focus-visible { @apply bg-amber-100 outline outline-1 outline-amber-400 dark:bg-amber-900/40; }
+  .xv-f.xv-sel { @apply bg-brand-100 outline outline-2 outline-brand-400 dark:bg-brand-900/60; }
+  .xv-f-err { @apply underline decoration-red-500 decoration-wavy decoration-2 underline-offset-4; }
+  .xv-f-warn { @apply underline decoration-amber-500 decoration-wavy underline-offset-4; }
+  .xv-tip { @apply pointer-events-none fixed z-50 space-y-1 rounded-lg bg-slate-900 px-3 py-2 text-xs text-white shadow-lg ring-1 ring-slate-700 dark:bg-white dark:text-slate-900 dark:ring-slate-300; }
+  .xv-tip-path { @apply font-mono text-[11px] break-all opacity-80; }
+  .xv-tip-list { @apply mt-1 space-y-0.5 border-t border-white/20 pt-1 dark:border-slate-900/20; }
+  .xv-tip-err { @apply font-medium text-red-300 dark:text-red-700; }
+  .xv-tip-warn { @apply font-medium text-amber-300 dark:text-amber-700; }
   .pager { @apply mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-800; }
 }

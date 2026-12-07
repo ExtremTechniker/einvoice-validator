@@ -1,6 +1,7 @@
 // rechnungsprüfer.eu – page logic. The invoice is read with the File API and
 // handed to a Web Worker that runs the validator as WebAssembly; nothing is
-// sent over the network. No cookies, no storage, no tracking.
+// sent over the network. No cookies, no tracking; localStorage only holds
+// choices the visitor made (theme, expert view of the app).
 "use strict";
 
 const MAX_BYTES = 20 << 20;
@@ -133,6 +134,7 @@ if (drop) {
   function options() {
     const o = { report: variant.value };
     if (errorsOnly.checked) o.min_level = "error";
+    if (expert && expert.checked) o.expert = "true";
     return o;
   }
 
@@ -258,7 +260,47 @@ if (drop) {
     if (!inv) sizeFrame(); // measured as 0 while hidden
     if (focus) $(inv ? "tab-invoice" : "tab-report").focus();
   }
+  // Expert view (app only): the source XML next to the invoice, from
+  // assets/experten.js, loaded only when switched on.
+  const expert = $("expert");
+  const EXPERT_KEY = "rp-expertenansicht";
+  let expertScript = null, titles = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Expertenansicht nicht ladbar"));
+      document.head.append(s);
+    });
+  }
+  async function showExpert(r) {
+    if (window.Experten) window.Experten.detach();
+    if (!expert || !expert.checked || !r.expert) return;
+    try {
+      expertScript = expertScript || loadScript("/assets/experten.js?v=__VERSION__");
+      await expertScript;
+      const ex = JSON.parse(r.expert);
+      if (!titles && ex.findings && ex.findings.length) {
+        try { titles = await (await fetch("/fehlercodes/titel.json?v=__VERSION__")).json(); } catch { titles = {}; }
+      }
+      window.Experten.attach($("invoice-doc"), ex, { titles });
+    } catch (e) {
+      expertScript = null;
+      setStatus(String(e.message || e), "bad");
+    }
+  }
+  if (expert) {
+    try { expert.checked = localStorage.getItem(EXPERT_KEY) === "1"; } catch { /* storage blocked */ }
+    expert.addEventListener("change", () => {
+      // stored only while on, like the theme (see datenschutz.html)
+      try { if (expert.checked) localStorage.setItem(EXPERT_KEY, "1"); else localStorage.removeItem(EXPERT_KEY); } catch { /* storage blocked */ }
+      if (!expert.checked) { if (window.Experten) window.Experten.detach(); return; }
+      if (last) { view = "invoice"; validate(last.bytes, last.name); }
+    });
+  }
   function hideInvoice() {
+    if (window.Experten) window.Experten.detach();
     if (!tabs) return;
     tabs.hidden = true;
     $("panel-invoice").hidden = true;
@@ -266,7 +308,9 @@ if (drop) {
   function showInvoice(r, rep, base) {
     if (!tabs) return;
     if (!r.invoice || !window.InvoiceView) { hideInvoice(); return; }
+    if (window.Experten) window.Experten.detach();
     window.InvoiceView.render($("invoice-doc"), JSON.parse(r.invoice), rep.source || {});
+    showExpert(r);
     const xml = $("invoice-xml");
     xml.hidden = !r.invoice_xml;
     if (r.invoice_xml) download(xml, r.invoice_xml, "application/xml", (rep.source && rep.source.attachment) || `${base}.xml`);

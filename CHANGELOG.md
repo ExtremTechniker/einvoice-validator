@@ -21,6 +21,19 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   verwandte Regeln zum selben Element.
 - XRechnung-Viewer: Abschnitte „XRechnung in PDF umwandeln“ und „Auf Mac, Windows, Linux und
   Handy“ mit passenden Fragen und Antworten; Titel und Beschreibung geschärft.
+- XRechnung-Viewer und App: Schalter „Expertenansicht“. Zeigt neben der Rechnung das Quell-XML
+  (bei ZUGFeRD die eingebettete XML) mit Zeilennummern und Syntaxhervorhebung, lange
+  Base64-Anhänge eingeklappt; im Viewer auf voller Fensterbreite, mobil untereinander. Feld und XML sind beidseitig verknüpft:
+  Darüberfahren oder Fokussieren eines Feldes markiert sein Element und nennt BT-Nummer, deutschen
+  Namen, Zeile und Pfad; ein Klick auf eine XML-Zeile (oder Pfeiltasten und Eingabetaste) markiert
+  das Feld. Fehler und Warnungen der Prüfung stehen an ihrer XML-Zeile und, wo zuordenbar, am Feld,
+  mit Link auf die Fehlercode-Seite. Das Skript (`assets/experten.js`) wird nur bei eingeschaltetem
+  Schalter geladen; die Wahl steht im Local Storage (`rp-expertenansicht`, Datenschutzerklärung
+  ergänzt). Dafür schreibt `internal/invoice` die Herkunft jedes Feldes mit (`ReadDocument`,
+  `ReadExpert`), `xmltree.Document.Resolve` löst Schematron-Fundorte auf Elemente auf, und das
+  WebAssembly-Programm liefert mit der Option `expert=true` Quell-XML, Herkunft und Fehlerorte.
+- Website: Seite `/xrechnung-xml-vergleichen.html` (XRechnung-XML lesen, Feld BT-… finden, Fehler
+  in der XRechnung finden) mit Pfadtabelle für UBL und CII und FAQ; in Sitemap und `llms.txt`.
 - Website: Vergleichsseite `/kosit-validator.html` (KoSIT-Validator online und ohne Java):
   Unterschiede in einer Tabelle, wie die Übereinstimmung geprüft wird, wo es Abweichungen gibt und
   wann der KoSIT-Validator die bessere Wahl ist; mit FAQ.

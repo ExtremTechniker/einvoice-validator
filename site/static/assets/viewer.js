@@ -56,6 +56,7 @@
   }
 
   function showError(text) {
+    if (window.Experten) window.Experten.detach();
     $("result").hidden = false;
     const box = $("check");
     box.className = "mb-4 rounded-xl border px-5 py-4 text-sm " + TONES.bad;
@@ -94,7 +95,9 @@
     $("result").hidden = false;
     $("doc").hidden = false;
     $("print").hidden = false;
+    if (window.Experten) window.Experten.detach();
     window.InvoiceView.render($("doc"), JSON.parse(r.invoice), rep.source || {});
+    await showExpert(r);
     renderCheck(r, rep);
     const dl = $("dl-xml");
     dl.hidden = !r.invoice_xml;
@@ -105,6 +108,45 @@
     document.title = `${name} – XRechnung Viewer`;
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  // ---------- expert view (assets/experten.js, loaded only when switched on) ----------
+  const expert = $("expert");
+  const KEY = "rp-expertenansicht";
+  try { expert.checked = localStorage.getItem(KEY) === "1"; } catch { /* storage blocked */ }
+  let expertScript = null;
+  function loadExpert() {
+    if (!expertScript) {
+      expertScript = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "/assets/experten.js?v=__VERSION__";
+        s.onload = resolve;
+        s.onerror = () => { expertScript = null; reject(new Error("Expertenansicht nicht ladbar")); };
+        document.head.append(s);
+      });
+    }
+    return expertScript;
+  }
+  async function showExpert(r) {
+    if (!expert.checked || !r.expert) return;
+    try {
+      await loadExpert();
+      const ex = JSON.parse(r.expert);
+      if (ex.findings && ex.findings.length) await loadTitles();
+      window.Experten.attach($("doc"), ex, { titles });
+    } catch (e) {
+      setStatus(String(e.message || e), "bad");
+    }
+  }
+  let last = null; // the open file, to open it again with the expert data
+  expert.addEventListener("change", () => {
+    // stored only while on, like the theme (see datenschutz.html)
+    try { if (expert.checked) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+    if (!expert.checked) {
+      if (window.Experten) window.Experten.detach();
+    } else if (last) {
+      open(last.bytes.slice(0), last.name);
+    }
+  });
 
   // ---------- worker (same as the start page) ----------
   let worker = null, isReady = false, fatal = "", seq = 0;
@@ -150,13 +192,17 @@
 
   function open(bytes, name) {
     startWorker();
+    last = { bytes: bytes.slice(0), name }; // the worker gets (and detaches) the original
     if (fatal) { showError(fatal); return; }
     const id = ++seq;
     setStatus(isReady ? `Öffne ${name} …` : "Wird geöffnet, sobald das Anzeigeprogramm geladen ist …", "busy");
     new Promise((resolve) => {
       pending.set(id, resolve);
-      // short report: verdict and errors only, no XPath locations
-      worker.postMessage({ type: "validate", id, bytes, name, options: { report: "short" } }, [bytes]);
+      // short report: verdict and errors only, no XPath locations; the
+      // expert view gets its findings with locations separately
+      const options = { report: "short" };
+      if (expert.checked) options.expert = "true";
+      worker.postMessage({ type: "validate", id, bytes, name, options }, [bytes]);
     }).then((r) => {
       if (id !== seq) return; // a newer file was opened meanwhile
       if (!fatal) setStatus("Bereit: Rechnung hineinziehen.", "ok");

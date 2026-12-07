@@ -23,6 +23,7 @@ const SHELL_URLS = [
   "/assets/app.js?v=__VERSION__",
   "/assets/invoice-view.js?v=__VERSION__",
   "/assets/viewer.js?v=__VERSION__",
+  "/assets/experten.js?v=__VERSION__",
   "/fehlercodes/titel.json?v=__VERSION__",
   "/assets/fehler-melden.js?v=__VERSION__",
   "/assets/worker.js?v=__VERSION__",

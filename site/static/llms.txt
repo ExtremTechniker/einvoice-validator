@@ -10,6 +10,7 @@ Website: https://rechnungsprüfer.eu/ (Punycode: https://xn--rechnungsprfer-qsb.
 - Nicht enthalten: Peppol BIS Billing (Regelwerk ohne freie Lizenz), ZUGFeRD 1.0 (nicht mehr gültig).
 - Regelwerke: unverändert aus den offiziellen Veröffentlichungen (FeRD-Release ZUGFeRD 2.5.2; KoSIT validator-configuration-xrechnung 3.0.2 mit den EN-16931-Schematron-Regeln des CEN/TC 434).
 - Ablauf wie beim KoSIT-Validator: Szenario anhand Syntax und Spezifikationskennung (BT-24) wählen, XML-Schema prüfen, Schematron prüfen, Prüfbericht (KoSIT-Format) mit Empfehlung „accept“ oder „reject“ erzeugen.
+- XRechnung-Viewer mit Expertenansicht: Rechnung und Quell-XML nebeneinander, beidseitig verknüpft (Feld → XML-Zeile mit BT-Nummer, deutschem Namen und Pfad; XML-Zeile → Feld), Fehler und Warnungen der Prüfung an XML-Zeile und Feld, Fehlercodes verlinkt; bei ZUGFeRD die eingebettete XML.
 - Datenschutz: Im Browser wird die Rechnung lokal geprüft; die Datei wird nicht übertragen. Keine Cookies, kein Tracking.
 - Grenzen: Geprüft wird die technische Gültigkeit nach Norm und Regelwerk, nicht die inhaltliche oder steuerliche Richtigkeit. Kein offizielles Produkt von KoSIT, FeRD oder CEN.
 - E-Rechnungspflicht in Deutschland: Empfang seit 1.1.2025 für alle inländischen Unternehmen; Versand ab 1.1.2027 für Unternehmen mit mehr als 800.000 Euro Vorjahresumsatz, ab 1.1.2028 für alle (B2B im Inland). ZUGFeRD MINIMUM und BASIC WL gelten nicht als E-Rechnung im Sinne von § 14 UStG.
@@ -34,6 +35,7 @@ Die Leitweg-ID adressiert E-Rechnungen an öffentliche Auftraggeber in Deutschla
 
 - [Startseite mit Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/)
 - [XRechnung-Viewer: E-Rechnung (XRechnung, ZUGFeRD) lesbar anzeigen, drucken, Anhänge und eingebettete XML herunterladen](https://xn--rechnungsprfer-qsb.eu/xrechnung-viewer.html)
+- [XRechnung-XML lesen und mit der Ansicht vergleichen: Expertenansicht des Viewers mit Quell-XML, Zeilennummern, BT-Nummer und XML-Pfad je Feld, Prüffehler an Zeile und Feld markiert](https://xn--rechnungsprfer-qsb.eu/xrechnung-xml-vergleichen.html)
 - [Vergleich mit dem KoSIT-Validator: gleiche Konfiguration, identischer Prüfbericht, ohne Java](https://xn--rechnungsprfer-qsb.eu/kosit-validator.html)
 - [Fehlercodes erklärt](https://xn--rechnungsprfer-qsb.eu/fehlercodes/)
 - [Leitweg-ID: Aufbau, Prüfziffer (ISO/IEC 7064 MOD 97-10), Kennzahlen der Länder, Feld BT-10, Prüfer im Browser](https://xn--rechnungsprfer-qsb.eu/leitweg-id.html)

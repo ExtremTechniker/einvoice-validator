@@ -58,7 +58,7 @@
 }
 </script>
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="flex min-h-screen flex-col has-[#result:not([hidden])_#expert:checked]:[&_.container-page]:max-w-none">
 <header class="print:hidden border-b border-slate-200 dark:border-slate-800">
   <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
     <a href="/" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="rechnungsprüfer.eu – Startseite">
@@ -108,6 +108,8 @@
       <button id="print" type="button" class="btn-primary !py-2">Drucken / als PDF speichern</button>
       <a id="dl-xml" class="btn-secondary !py-2" hidden>XML herunterladen</a>
       <button id="again" type="button" class="btn-secondary !py-2">Andere Rechnung öffnen</button>
+      <label class="xv-switch"><input id="expert" type="checkbox" role="switch" aria-describedby="expert-hint"> Expertenansicht</label>
+      <span id="expert-hint" class="sr-only">Zeigt das Quell-XML neben der Rechnung, mit Zeilennummern, BT-Nummern und Fehlerstellen.</span>
     </div>
     <div id="check" class="mb-4 rounded-xl border px-5 py-4 text-sm print:hidden" role="status"></div>
     <article id="doc" class="card overflow-hidden !p-0 print:border-0 print:shadow-none"></article>
