@@ -35,8 +35,27 @@ for f in LICENSE NOTICE THIRD_PARTY_LICENSES; do cp "../$f" "$out/lizenzen/$f.tx
 echo "css"
 npx --no-install tailwindcss -i src/site.css -o "$out/assets/site.css" --minify
 
+echo "dates"
+# lastmod/dateModified: the date of the last commit that changed the content,
+# not the build date, so search engines see a change only where there is one.
+# Today for files without a commit (or without git).
+lastmod() {
+  local d
+  d=$(git log -1 --format=%cs -- "$@" 2>/dev/null || true)
+  echo "${d:-$date}"
+}
+# sitemap-seiten.xml: __DATE:file__ per page, file relative to static/
+for p in $(grep -o '__DATE:[^_]*__' "$out/sitemap-seiten.xml" | sort -u); do
+  f=${p#__DATE:}
+  sed -i "s|$p|$(lastmod "static/${f%__}")|g" "$out/sitemap-seiten.xml"
+done
+pages_date=$(grep -o '<lastmod>[0-9-]*' "$out/sitemap-seiten.xml" | cut -c10- | sort | tail -n1)
+# error code pages: rules, explanations and the generator
+rules_date=$(lastmod ../rules src/fehlercodes ../tools/genfehlercodes)
+
 # Version placeholders: cache busting and the version shown on the page.
 find "$out" -type f \( -name '*.html' -o -name '*.js' -o -name '*.xml' \) -print0 |
-  xargs -0 sed -i "s/__VERSION__/$version/g; s/__WASM_VERSION__/$wasm_hash/g; s/__DATE__/$date/g"
+  xargs -0 sed -i "s/__VERSION__/$version/g; s/__WASM_VERSION__/$wasm_hash/g;
+    s/__RULES_DATE__/$rules_date/g; s/__PAGES_DATE__/${pages_date:-$date}/g"
 
 du -sh "$out" "$out/assets/validator.wasm.gz"

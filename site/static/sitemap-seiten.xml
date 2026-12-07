@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/</loc><lastmod>__DATE__</lastmod></url>
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/datenschutz.html</loc><lastmod>__DATE__</lastmod></url>
-  <url><loc>https://xn--rechnungsprfer-qsb.eu/llms.txt</loc><lastmod>__DATE__</lastmod></url>
+  <url><loc>https://xn--rechnungsprfer-qsb.eu/</loc><lastmod>__DATE:index.html__</lastmod></url>
+  <url><loc>https://xn--rechnungsprfer-qsb.eu/datenschutz.html</loc><lastmod>__DATE:datenschutz.html__</lastmod></url>
+  <url><loc>https://xn--rechnungsprfer-qsb.eu/llms.txt</loc><lastmod>__DATE:llms.txt__</lastmod></url>
 </urlset>

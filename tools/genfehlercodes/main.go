@@ -454,12 +454,13 @@ func (s *Site) write(out string) error {
 }
 
 // writeSitemap writes the sitemap of the error code pages; sitemap.xml (a
-// sitemap index, site/static) points to it. __DATE__ is set by build.sh.
+// sitemap index, site/static) points to it. build.sh sets __RULES_DATE__ to
+// the last commit that changed the rules, the texts or this generator.
 func writeSitemap(file string, urls []string) error {
 	var b strings.Builder
 	b.WriteString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
 	for _, u := range urls {
-		fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>__DATE__</lastmod></url>\n", baseURL, u)
+		fmt.Fprintf(&b, "  <url><loc>%s%s</loc><lastmod>__RULES_DATE__</lastmod></url>\n", baseURL, u)
 	}
 	b.WriteString("</urlset>\n")
 	return os.WriteFile(file, []byte(b.String()), 0o644)
