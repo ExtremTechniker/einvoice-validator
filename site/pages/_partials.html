@@ -39,11 +39,14 @@
 </header>{{end}}
 
 {{/* Links auf die Inhaltsseiten, die es nur auf Deutsch gibt (Viewer, KoSIT-Vergleich,
-     Fehlercodes, Leitweg-ID); in allen Fußzeilen vor den rechtlichen Links. */}}
+     Fehlercodes, Leitweg-ID, ZUGFeRD-/XRechnung-Validator, XRechnung oder ZUGFeRD); in allen Fußzeilen vor den rechtlichen Links. */}}
 {{define "content-links"}}<a href="/xrechnung-viewer.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_viewer"}}>{{t "common.nav_viewer"}}</a>
       <a href="/kosit-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_kosit"}}>{{t "common.nav_kosit"}}</a>
       <a href="/fehlercodes/" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_codes"}}>{{t "common.nav_codes"}}</a>
-      <a href="/leitweg-id.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_leitweg"}}>{{t "common.nav_leitweg"}}</a>{{end}}
+      <a href="/leitweg-id.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_leitweg"}}>{{t "common.nav_leitweg"}}</a>
+      <a href="/zugferd-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_zugferd"}}>{{t "common.nav_zugferd"}}</a>
+      <a href="/xrechnung-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_xrechnung"}}>{{t "common.nav_xrechnung"}}</a>
+      <a href="/xrechnung-oder-zugferd.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_vs"}}>{{t "common.nav_vs"}}</a>{{end}}
 
 {{/* Fußzeile der Unterseiten. */}}
 {{define "footer"}}<footer class="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">

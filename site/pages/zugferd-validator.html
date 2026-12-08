@@ -1,0 +1,233 @@
+{{/* Nur Deutsch: Inhaltsseite zu „ZUGFeRD-Validator“ mit der Prüfoberfläche der Startseite. */}}
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ZUGFeRD-Validator: ZUGFeRD-Rechnung online prüfen, kostenlos</title>
+<meta name="description" content="ZUGFeRD-Rechnung kostenlos online prüfen: PDF oder XML, alle Profile von MINIMUM bis EXTENDED, mit den offiziellen FeRD-Regeln. Im Browser, ohne Upload und ohne Anmeldung.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/zugferd-validator.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/zugferd-validator.html">
+<meta property="og:title" content="ZUGFeRD-Validator: ZUGFeRD und Factur-X kostenlos prüfen">
+<meta property="og:description" content="PDF oder XML, alle Profile, offizielle FeRD-Regeln – im Browser, ohne Upload.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "ZUGFeRD-Validator: ZUGFeRD-Rechnung online prüfen, kostenlos",
+      "url": "https://xn--rechnungsprfer-qsb.eu/zugferd-validator.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:zugferd-validator.html__",
+      "description": "ZUGFeRD-Rechnung kostenlos online prüfen: PDF oder XML, alle Profile von MINIMUM bis EXTENDED, mit den offiziellen FeRD-Regeln. Im Browser, ohne Upload und ohne Anmeldung.",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "about": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#software"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "rechnungsprüfer.eu",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ZUGFeRD-Validator",
+          "item": "https://xn--rechnungsprfer-qsb.eu/zugferd-validator.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Ist der ZUGFeRD-Validator kostenlos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Der Validator ist Open Source unter der Apache-Lizenz 2.0, ohne Anmeldung und ohne Tageslimit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wird meine ZUGFeRD-PDF hochgeladen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Die Prüfung läuft als WebAssembly in Ihrem Browser. Die Datei wird weder an diesen Server noch an Dritte übertragen; geladen werden nur das Prüfprogramm und die Regelwerke."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Welche ZUGFeRD-Versionen werden geprüft?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ZUGFeRD 2.x und Factur-X 1.0x, geprüft mit dem Regelwerk ZUGFeRD 2.5.2 / Factur-X 1.09.2. ZUGFeRD 1.0 ist nicht mehr gültig und wird nicht unterstützt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kann ich auch Factur-X prüfen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Factur-X ist der französische Name desselben Standards; ZUGFeRD 2.x und Factur-X sind technisch gleich und werden mit denselben Regeln geprüft."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Prüft der Validator auch PDF/A-3?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Geprüft wird die eingebettete Rechnungs-XML gegen Schema und Geschäftsregeln. Die PDF/A-Konformität des Containers wird nicht geprüft, wie beim KoSIT-Validator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Welches ZUGFeRD-Profil brauche ich für die E-Rechnungspflicht?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mindestens BASIC, üblich ist EN 16931 (COMFORT). MINIMUM und BASIC WL gelten nach § 14 UStG nicht als E-Rechnung."
+          }
+        },
+        {"@type": "Question", "name": "Gibt es eine ZUGFeRD-Beispielrechnung zum Testen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Auf dieser Seite gibt es eine gültige ZUGFeRD-Beispielrechnung im Profil EN 16931 und eine fehlerhafte Variante als XML zum Herunterladen; beide lassen sich im Validator mit einem Klick prüfen. Beispiele für alle Profile, auch als PDF, enthält das offizielle ZUGFeRD-Paket des FeRD."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="flex-1">
+<div class="container-page pt-12 sm:pt-16">
+<article class="prose-rule">
+  <p class="eyebrow">ZUGFeRD &amp; Factur-X</p>
+  <h1>ZUGFeRD-Validator: ZUGFeRD-Rechnung online prüfen</h1>
+  <p class="lead">Prüfen Sie <strong>ZUGFeRD</strong>- und <strong>Factur-X</strong>-Rechnungen als PDF oder XML gegen die offiziellen Regeln des FeRD, in allen Profilen von MINIMUM bis EXTENDED. Kostenlos, ohne Anmeldung und ohne Tageslimit, und die Rechnung verlässt Ihren Rechner nicht.</p>
+  <p><a href="#pruefen" class="btn-primary">ZUGFeRD-Rechnung prüfen</a></p>
+</article>
+</div>
+<section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+  <div class="container-page">
+    <div class="max-w-2xl">
+      <h2 id="pruefen-title" class="section-title">ZUGFeRD-Rechnung prüfen</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB), danach läuft die Prüfung auf Ihrem Gerät; die Datei wird nicht gesendet.</p>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {{template "validator" .}}
+  </div>
+</section>
+<div class="container-page py-12 sm:py-16">
+<article class="prose-rule">
+  <h2>Was der ZUGFeRD-Validator prüft</h2>
+  <p>Eine ZUGFeRD-Rechnung ist eine PDF/A-3-Datei mit eingebetteter XML im Format UN/CEFACT CII. Rechtlich maßgeblich ist die XML, das PDF ist die lesbare Ansicht. Der Validator holt deshalb die eingebettete Datei (<code>factur-x.xml</code>, <code>zugferd-invoice.xml</code> oder <code>xrechnung.xml</code>) aus dem PDF und prüft sie in zwei Stufen:</p>
+  <ol>
+    <li><strong>XML-Schema:</strong> Stimmen Aufbau, Reihenfolge der Elemente und Datentypen mit dem Schema des Profils überein?</li>
+    <li><strong>Geschäftsregeln (Schematron):</strong> Sind die Pflichtfelder vorhanden, gehen die Summen auf, passen Steuerkategorien und Codelisten?</li>
+  </ol>
+  <p>Das Profil erkennt der Validator an der Spezifikationskennung (BT-24) und wählt das passende Regelwerk aus dem FeRD-Release ZUGFeRD&nbsp;2.5.2 / Factur-X&nbsp;1.09.2. Eine reine CII-XML ohne PDF lässt sich genauso prüfen. Der Ablauf entspricht dem <a href="/kosit-validator.html">KoSIT-Validator</a>, mit demselben Prüfbericht.</p>
+
+  <h2>ZUGFeRD-Profile und E-Rechnungspflicht</h2>
+  <p>Welches Profil eine Rechnung hat, steht in BT-24. Nicht jedes Profil reicht für die E-Rechnungspflicht:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Profil</th><th scope="col">Inhalt</th><th scope="col">E-Rechnung nach § 14 UStG</th></tr></thead>
+      <tbody>
+          <tr><th scope="row">MINIMUM</th><td>nur Kopfdaten und Summen</td><td>nein, sonstige Rechnung</td></tr>
+          <tr><th scope="row">BASIC WL</th><td>ohne Rechnungspositionen</td><td>nein, sonstige Rechnung</td></tr>
+          <tr><th scope="row">BASIC</th><td>mit Positionen, Teilmenge der EN&nbsp;16931</td><td>ja</td></tr>
+          <tr><th scope="row">EN 16931 (COMFORT)</th><td>vollständige Umsetzung der EN&nbsp;16931</td><td>ja</td></tr>
+          <tr><th scope="row">EXTENDED</th><td>EN&nbsp;16931 plus zusätzliche Felder, etwa für Industrie und Logistik</td><td>ja</td></tr>
+          <tr><th scope="row">XRECHNUNG</th><td>XRechnung als CII-XML in der PDF</td><td>ja; geprüft mit den KoSIT-Regeln für XRechnung</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Der Validator prüft jedes Profil gegen sein eigenes Regelwerk, auch MINIMUM und BASIC&nbsp;WL. Wer E-Rechnungen versenden muss, nimmt mindestens BASIC, üblich ist EN&nbsp;16931. Ältere Kennungen aus ZUGFeRD&nbsp;2.0 und 2.1 (<code>urn:zugferd.de:2p0</code>) werden ebenfalls erkannt. Welches Format zu welchem Empfänger passt, steht unter <a href="/xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>.</p>
+
+  <h2>Häufige Fehler in ZUGFeRD-Rechnungen</h2>
+  <ul>
+    <li><strong><a href="/fehlercodes/BR-CO-15.html">BR-CO-15</a></strong>: Gesamtbetrag mit Steuer (BT-112) ist nicht die Summe aus Betrag ohne Steuer (BT-109) und Steuerbetrag (BT-110). Meist eine Rundungsdifferenz: Beträge auf zwei Nachkommastellen runden, erst dann addieren.</li>
+    <li><strong><a href="/fehlercodes/BR-16.html">BR-16</a></strong>: Die Rechnung hat keine Position (BG-25), obwohl das Profil Positionen verlangt.</li>
+    <li><strong>Schemafehler</strong>: Ein Element steht an der falschen Stelle oder hat ein ungültiges Format. Im CII-Schema ist die Reihenfolge fest vorgegeben; Datumsangaben stehen im Format 102 (JJJJMMTT).</li>
+    <li><strong>Keine XML gefunden</strong>: Die PDF enthält keine Rechnungs-XML. Dann ist es eine gewöhnliche PDF-Rechnung, keine ZUGFeRD-Rechnung; die Rechnungssoftware muss die XML beim Export einbetten.</li>
+  </ul>
+  <p>Jede Meldung im Bericht ist unter <a href="/fehlercodes/">Fehlercodes</a> erklärt, mit Ursache und Lösung. Wer die Rechnung nur lesen möchte, öffnet sie im <a href="/xrechnung-viewer.html">Viewer</a>; dort lässt sich auch die eingebettete XML herunterladen.</p>
+
+  <h2>ZUGFeRD-Beispielrechnung</h2>
+  <p>Zum Ausprobieren gibt es eine <a href="/samples/rechnung-gueltig.xml" download="zugferd-beispiel-en16931.xml">ZUGFeRD-Beispielrechnung im Profil EN&nbsp;16931</a> (CII-XML, frei erfundene Daten) und eine <a href="/samples/rechnung-fehlerhaft.xml" download="zugferd-beispiel-fehlerhaft.xml">fehlerhafte Variante</a>. Beide lassen sich oben im Validator auch direkt mit „gültige Rechnung“ und „fehlerhafte Rechnung“ prüfen. So sehen Sie, wie ein Bericht mit Fehlern aussieht, bevor Sie eigene Rechnungen prüfen.</p>
+  <p>Am Beispiel erkennen Sie den Aufbau einer ZUGFeRD-XML: Kopfdaten mit Rechnungsnummer und Profil (BT-24), Verkäufer und Käufer, die Rechnungspositionen und am Ende Steueraufschlüsselung und Summen. Beispiele für jedes Profil, auch als PDF, veröffentlicht das FeRD mit dem offiziellen ZUGFeRD-Paket. Wie die Rechnung als Dokument aussieht, zeigt der <a href="/xrechnung-viewer.html">Viewer</a>.</p>
+
+  <h2>Was nicht geprüft wird</h2>
+  <p>Geprüft wird die technische Gültigkeit der eingebetteten XML nach Norm und Regelwerk. Die PDF/A-3-Konformität des Containers und die XMP-Metadaten prüft der Validator nicht, genau wie der KoSIT-Validator. Ob PDF-Ansicht und XML denselben Inhalt zeigen und ob Beträge, Steuersätze oder Leistungen inhaltlich stimmen, kann kein Validator beurteilen.</p>
+  <p>Für viele Rechnungen oder automatische Prüfungen gibt es denselben Validator als Docker-Dienst und Kommandozeilenprogramm, siehe <a href="/#integration">Einbindung</a>.</p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist der ZUGFeRD-Validator kostenlos?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Der Validator ist Open Source unter der Apache-Lizenz 2.0, ohne Anmeldung und ohne Tageslimit.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wird meine ZUGFeRD-PDF hochgeladen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. Die Prüfung läuft als WebAssembly in Ihrem Browser. Die Datei wird weder an diesen Server noch an Dritte übertragen; geladen werden nur das Prüfprogramm und die Regelwerke.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Welche ZUGFeRD-Versionen werden geprüft?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">ZUGFeRD 2.x und Factur-X 1.0x, geprüft mit dem Regelwerk ZUGFeRD 2.5.2 / Factur-X 1.09.2. ZUGFeRD 1.0 ist nicht mehr gültig und wird nicht unterstützt.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich auch Factur-X prüfen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Factur-X ist der französische Name desselben Standards; ZUGFeRD 2.x und Factur-X sind technisch gleich und werden mit denselben Regeln geprüft.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Prüft der Validator auch PDF/A-3?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. Geprüft wird die eingebettete Rechnungs-XML gegen Schema und Geschäftsregeln. Die PDF/A-Konformität des Containers wird nicht geprüft, wie beim KoSIT-Validator.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Welches ZUGFeRD-Profil brauche ich für die E-Rechnungspflicht?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Mindestens BASIC, üblich ist EN 16931 (COMFORT). MINIMUM und BASIC WL gelten nach § 14 UStG nicht als E-Rechnung.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gibt es eine ZUGFeRD-Beispielrechnung zum Testen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Auf dieser Seite gibt es eine gültige ZUGFeRD-Beispielrechnung im Profil EN 16931 und eine fehlerhafte Variante als XML zum Herunterladen; beide lassen sich im Validator mit einem Klick prüfen. Beispiele für alle Profile, auch als PDF, enthält das offizielle ZUGFeRD-Paket des FeRD.</p>
+        </details>
+    </div>
+  </div>
+</section>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">rechnungsprüfer.eu ist kein Angebot von FeRD, AWV, KoSIT oder CEN. Geprüft wird mit deren offiziellen Regelwerken, unverändert übernommen.</p>
+</div>
+</main>
+{{template "footer" .}}
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>

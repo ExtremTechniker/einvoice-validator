@@ -9,6 +9,15 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Website: Seiten „ZUGFeRD-Validator“, „XRechnung-Validator“ (jeweils mit Prüfoberfläche,
+  Profilen bzw. Varianten, typischen Fehlern und Beispielen) und „XRechnung oder ZUGFeRD“
+  (Vergleich und Entscheidungshilfe), nur auf Deutsch, verlinkt aus allen Fußzeilen und den
+  Formate-Karten der Startseite, in Sitemap und `llms.txt`.
+- Website: FAQ „E-Rechnung online kostenlos prüfen“ auf der Startseite; XRechnung-Viewer nennt
+  E-Rechnung allgemein und erklärt, wie man eine ZUGFeRD-Rechnung öffnet.
+
 ## [1.1.0] - 2026-12-08
 
 ### Hinzugefügt
