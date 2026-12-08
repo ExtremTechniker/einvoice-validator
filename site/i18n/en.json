@@ -379,6 +379,7 @@
   "common.nav_xrechnung": "XRechnung validator",
   "common.nav_vs": "XRechnung or ZUGFeRD",
   "common.nav_ku": "E-invoicing for small businesses",
+  "common.nav_beispiel": "E-invoice example",
   "index.formats.zugferd_more": "ZUGFeRD validator: profiles and common errors (German)",
   "index.formats.xr_more": "XRechnung validator: variants and BR-DE errors (German)",
   "validator.viewer_hint": "Only want to read an invoice? The <a href=\"/xrechnung-viewer.html\" hreflang=\"de\" class=\"text-brand-600 underline underline-offset-2 dark:text-brand-300\">XRechnung viewer</a> (in German) shows it as a regular invoice.",

@@ -53,7 +53,8 @@
         {"@type": "Question", "name": "Funktioniert das auch mit ZUGFeRD und Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Eine ZUGFeRD-Rechnung ist eine PDF mit eingebetteter XML. Der Viewer zeigt die Daten aus dieser XML an, also das, was eine Buchhaltungssoftware einliest; mit „XML herunterladen“ können Sie die eingebettete Datei auch einzeln speichern."}},
         {"@type": "Question", "name": "Wie öffne ich eine ZUGFeRD-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Als PDF öffnet sie jeder PDF-Reader. Um die maßgeblichen Daten aus der eingebetteten XML zu sehen, ziehen Sie die PDF in diesen Viewer: Er zeigt die XML als lesbare Rechnung und bietet die XML-Datei zum Herunterladen an."}},
         {"@type": "Question", "name": "Wie wandle ich eine XRechnung in eine PDF um?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung hier öffnen, „Drucken / als PDF speichern“ klicken und im Druckfenster „Als PDF speichern“ (Mac: „PDF“ → „Als PDF sichern“) wählen. Das kostet nichts und die Datei verlässt Ihr Gerät nicht. Aufbewahrt werden muss weiterhin die XML-Datei."}},
-        {"@type": "Question", "name": "Kann ich eine XRechnung auf dem Mac öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Der Viewer läuft in Safari, Chrome und Firefox auf dem Mac genauso wie unter Windows, Linux und auf dem Handy. Es ist nichts zu installieren."}}
+        {"@type": "Question", "name": "Kann ich eine XRechnung auf dem Mac öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Der Viewer läuft in Safari, Chrome und Firefox auf dem Mac genauso wie unter Windows, Linux und auf dem Handy. Es ist nichts zu installieren."}},
+        {"@type": "Question", "name": "Ist der Viewer kostenlos, eine Art Freeware?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, und mehr als Freeware: Der Viewer ist kostenlos, ohne Anmeldung und ohne Installation, und der Quelltext ist Open Source (Apache-Lizenz 2.0). Er zeigt XRechnung, ZUGFeRD und Factur-X an."}}
       ]
     }
   ]
@@ -139,7 +140,7 @@
           <li>ob die Rechnung den Regeln von XRechnung bzw. ZUGFeRD entspricht</li>
         </ul>
         <h2 class="mt-10 text-2xl font-bold tracking-tight">ZUGFeRD-Rechnung öffnen und XML herausholen</h2>
-        <p class="mt-4 leading-relaxed">Eine ZUGFeRD-Rechnung öffnet jeder PDF-Reader, er zeigt aber nur die PDF-Ansicht. Hier sehen Sie dagegen die Daten aus der eingebetteten XML, also das, was die Buchhaltung einliest und was rechtlich zählt. In einer ZUGFeRD- oder Factur-X-Rechnung steckt die XML-Datei als Anhang der PDF. Öffnen Sie die PDF hier, erscheint über der Rechnung „XML herunterladen“: Damit speichern Sie die eingebettete <code class="font-mono text-sm">factur-x.xml</code> bzw. <code class="font-mono text-sm">zugferd-invoice.xml</code> einzeln, etwa für eine Software, die nur XML einliest.</p>
+        <p class="mt-4 leading-relaxed">Eine ZUGFeRD-Rechnung öffnet jeder PDF-Reader, er zeigt aber nur die PDF-Ansicht. Um eine ZUGFeRD-Rechnung zu lesen, wie die Software sie liest, ziehen Sie sie hier hinein. Hier sehen Sie dagegen die Daten aus der eingebetteten XML, also das, was die Buchhaltung einliest und was rechtlich zählt. In einer ZUGFeRD- oder Factur-X-Rechnung steckt die XML-Datei als Anhang der PDF. Öffnen Sie die PDF hier, erscheint über der Rechnung „XML herunterladen“: Damit speichern Sie die eingebettete <code class="font-mono text-sm">factur-x.xml</code> bzw. <code class="font-mono text-sm">zugferd-invoice.xml</code> einzeln, etwa für eine Software, die nur XML einliest.</p>
       </div>
       <div>
         <h2 id="pdf-title" class="text-2xl font-bold tracking-tight">XRechnung in PDF umwandeln</h2>
@@ -205,6 +206,10 @@
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich eine XRechnung auf dem Mac öffnen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Ja. Der Viewer läuft in Safari, Chrome und Firefox auf dem Mac genauso wie unter Windows, Linux und auf dem Handy. Es ist nichts zu installieren.</p>
         </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist der Viewer kostenlos, eine Art Freeware?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja, und mehr als Freeware: Der Viewer ist kostenlos, ohne Anmeldung und ohne Installation, und der Quelltext ist Open Source (Apache-Lizenz 2.0). Er zeigt XRechnung, ZUGFeRD und Factur-X an.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -221,6 +226,7 @@
       <a href="/xrechnung-validator.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung-Validator</a>
       <a href="/xrechnung-oder-zugferd.html" class="hover:text-brand-600 dark:hover:text-brand-300">XRechnung oder ZUGFeRD</a>
       <a href="/e-rechnung-kleinunternehmer.html" class="hover:text-brand-600 dark:hover:text-brand-300">E-Rechnung für Kleinunternehmer</a>
+      <a href="/e-rechnung-beispiel.html" class="hover:text-brand-600 dark:hover:text-brand-300">E-Rechnung Beispiel</a>
       <a href="/impressum.html" class="hover:text-brand-600 dark:hover:text-brand-300">Impressum</a>
       <a href="/datenschutz.html" class="hover:text-brand-600 dark:hover:text-brand-300">Datenschutz</a>
       <a href="/fehler-melden.html" class="hover:text-brand-600 dark:hover:text-brand-300">Fehler melden</a>

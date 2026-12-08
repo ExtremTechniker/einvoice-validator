@@ -21,6 +21,14 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   Ausstellungspflicht nach § 34a UStDV, E-Mail-Postfach genügt, kostenlos lesen, prüfen und
   aufbewahren) mit Prüfoberfläche, nur auf Deutsch, verlinkt aus allen Fußzeilen, in Sitemap und
   `llms.txt`.
+- Website: Seite „So sieht eine E-Rechnung aus“ (Beispielrechnung als Ansicht und als
+  gekürztes XML mit BT-Nummern, Pflichtangaben, XRechnung und ZUGFeRD im Vergleich,
+  Beispiel-XML zum Herunterladen) mit Prüfoberfläche, nur auf Deutsch, verlinkt aus allen
+  Fußzeilen, in Sitemap und `llms.txt`.
+- Website: „Was ist eine XRechnung?“ und die Meldung „Schematron-Validierung … fehlgeschlagen“
+  auf der XRechnung-Validator-Seite, „Was ist ZUGFeRD?“ und woran man eine ZUGFeRD-Rechnung
+  erkennt auf der ZUGFeRD-Validator-Seite, weitere FAQ auf der Vergleichsseite und im
+  XRechnung-Viewer.
 
 ## [1.1.0] - 2026-12-08
 

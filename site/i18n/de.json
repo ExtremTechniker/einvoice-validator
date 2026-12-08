@@ -379,6 +379,7 @@
   "common.nav_xrechnung": "XRechnung-Validator",
   "common.nav_vs": "XRechnung oder ZUGFeRD",
   "common.nav_ku": "E-Rechnung für Kleinunternehmer",
+  "common.nav_beispiel": "E-Rechnung Beispiel",
   "index.formats.zugferd_more": "ZUGFeRD-Validator: Profile und häufige Fehler",
   "index.formats.xr_more": "XRechnung-Validator: Varianten und BR-DE-Fehler",
   "validator.viewer_hint": "Rechnung nur lesen? Der <a href=\"/xrechnung-viewer.html\" hreflang=\"de\" class=\"text-brand-600 underline underline-offset-2 dark:text-brand-300\">XRechnung-Viewer</a> zeigt sie als gewohnte Rechnung an.",

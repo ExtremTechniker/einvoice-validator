@@ -111,7 +111,8 @@
             "@type": "Answer",
             "text": "Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten nach § 14 UStG als sonstige Rechnung."
           }
-        }
+        },
+        {"@type": "Question", "name": "Woran erkenne ich, ob eine Rechnung XRechnung oder ZUGFeRD ist?", "acceptedAnswer": {"@type": "Answer", "text": "Eine XRechnung ist eine XML-Datei (Endung .xml), eine ZUGFeRD-Rechnung eine PDF mit eingebetteter XML. Eine PDF ohne eingebettete XML ist keine E-Rechnung. Der Validator auf dieser Seite erkennt das Format automatisch und nennt es im Ergebnis."}}
       ]
     }
   ]
@@ -160,7 +161,7 @@
   </ul>
 
   <h2>XRechnung lesen, ZUGFeRD prüfen</h2>
-  <p>Eine XRechnung lässt sich im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a> als gewohnte Rechnung anzeigen, drucken und als PDF speichern; das gilt auch für die XML in einer ZUGFeRD-PDF. Ob eine Rechnung technisch gültig ist, zeigt der Validator unten. Ausführlicher zu den einzelnen Formaten: <a href="/xrechnung-validator.html">XRechnung-Validator</a> und <a href="/zugferd-validator.html">ZUGFeRD-Validator</a>.</p>
+  <p>Eine XRechnung lässt sich im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a> als gewohnte Rechnung anzeigen, drucken und als PDF speichern; das gilt auch für die XML in einer ZUGFeRD-PDF. Wie beide Formate im Inneren aussehen, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>. Ob eine Rechnung technisch gültig ist, zeigt der Validator unten. Ausführlicher zu den einzelnen Formaten: <a href="/xrechnung-validator.html">XRechnung-Validator</a> und <a href="/zugferd-validator.html">ZUGFeRD-Validator</a>.</p>
 
   <h2>Was gilt bei der E-Rechnungspflicht?</h2>
   <p>Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können, also XRechnung und ZUGFeRD ab Profil BASIC. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papier- und PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000&nbsp;Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein.</p>
@@ -195,6 +196,10 @@
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gilt ZUGFeRD BASIC WL als E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten nach § 14 UStG als sonstige Rechnung.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Woran erkenne ich, ob eine Rechnung XRechnung oder ZUGFeRD ist?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Eine XRechnung ist eine XML-Datei (Endung .xml), eine ZUGFeRD-Rechnung eine PDF mit eingebetteter XML. Eine PDF ohne eingebettete XML ist keine E-Rechnung. Der Validator auf dieser Seite erkennt das Format automatisch und nennt es im Ergebnis.</p>
         </details>
     </div>
   </div>

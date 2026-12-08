@@ -115,7 +115,9 @@
             "text": "Mindestens BASIC, üblich ist EN 16931 (COMFORT). MINIMUM und BASIC WL gelten nach § 14 UStG nicht als E-Rechnung."
           }
         },
-        {"@type": "Question", "name": "Gibt es eine ZUGFeRD-Beispielrechnung zum Testen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Auf dieser Seite gibt es eine gültige ZUGFeRD-Beispielrechnung im Profil EN 16931 und eine fehlerhafte Variante als XML zum Herunterladen; beide lassen sich im Validator mit einem Klick prüfen. Beispiele für alle Profile, auch als PDF, enthält das offizielle ZUGFeRD-Paket des FeRD."}}
+        {"@type": "Question", "name": "Gibt es eine ZUGFeRD-Beispielrechnung zum Testen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Auf dieser Seite gibt es eine gültige ZUGFeRD-Beispielrechnung im Profil EN 16931 und eine fehlerhafte Variante als XML zum Herunterladen; beide lassen sich im Validator mit einem Klick prüfen. Beispiele für alle Profile, auch als PDF, enthält das offizielle ZUGFeRD-Paket des FeRD."}},
+        {"@type": "Question", "name": "Was ist ZUGFeRD und wofür steht es?", "acceptedAnswer": {"@type": "Answer", "text": "ZUGFeRD steht für „Zentraler User Guide des Forums elektronische Rechnung Deutschland“. Es ist ein hybrides Rechnungsformat: eine PDF mit eingebetteter XML-Datei, die Menschen lesen und Software einlesen können. In Frankreich heißt es Factur-X."}},
+        {"@type": "Question", "name": "Wie erkenne ich eine ZUGFeRD-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "An der eingebetteten XML-Datei (z. B. factur-x.xml), die ein PDF-Reader unter Anlagen zeigt. Oder Sie ziehen die PDF in den Validator: Findet er keine XML, ist es keine ZUGFeRD-Rechnung."}}
       ]
     }
   ]
@@ -145,6 +147,10 @@
 </section>
 <div class="container-page py-12 sm:py-16">
 <article class="prose-rule">
+  <h2>Was ist ZUGFeRD?</h2>
+  <p>ZUGFeRD steht für „Zentraler User Guide des Forums elektronische Rechnung Deutschland“. Das Forum (FeRD, bei der AWV e.V.) hat damit ein hybrides Rechnungsformat geschaffen: eine PDF, die wie eine gewöhnliche Rechnung aussieht, mit einer eingebetteten XML-Datei, die Software direkt einlesen kann. In Frankreich heißt dasselbe Format Factur-X. Eine ZUGFeRD-Rechnung ab Profil BASIC gilt in Deutschland als E-Rechnung.</p>
+  <p><strong>Woran erkennen Sie eine ZUGFeRD-Rechnung?</strong> Von außen gar nicht, denn die PDF sieht aus wie jede andere. Im PDF-Reader zeigt die Anlagen-Leiste (Büroklammer) eine Datei wie <code>factur-x.xml</code> oder <code>zugferd-invoice.xml</code>. Einfacher: die PDF oben in den Validator ziehen. Findet er keine XML, ist es keine ZUGFeRD-Rechnung. Wie die eingebettete XML aussieht, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>.</p>
+
   <h2>Was der ZUGFeRD-Validator prüft</h2>
   <p>Eine ZUGFeRD-Rechnung ist eine PDF/A-3-Datei mit eingebetteter XML im Format UN/CEFACT CII. Rechtlich maßgeblich ist die XML, das PDF ist die lesbare Ansicht. Der Validator holt deshalb die eingebettete Datei (<code>factur-x.xml</code>, <code>zugferd-invoice.xml</code> oder <code>xrechnung.xml</code>) aus dem PDF und prüft sie in zwei Stufen:</p>
   <ol>
@@ -219,6 +225,14 @@
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gibt es eine ZUGFeRD-Beispielrechnung zum Testen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Ja. Auf dieser Seite gibt es eine gültige ZUGFeRD-Beispielrechnung im Profil EN 16931 und eine fehlerhafte Variante als XML zum Herunterladen; beide lassen sich im Validator mit einem Klick prüfen. Beispiele für alle Profile, auch als PDF, enthält das offizielle ZUGFeRD-Paket des FeRD.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist ZUGFeRD und wofür steht es?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">ZUGFeRD steht für „Zentraler User Guide des Forums elektronische Rechnung Deutschland“. Es ist ein hybrides Rechnungsformat: eine PDF mit eingebetteter XML-Datei, die Menschen lesen und Software einlesen können. In Frankreich heißt es Factur-X.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie erkenne ich eine ZUGFeRD-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">An der eingebetteten XML-Datei (z.&nbsp;B. factur-x.xml), die ein PDF-Reader unter Anlagen zeigt. Oder Sie ziehen die PDF in den Validator: Findet er keine XML, ist es keine ZUGFeRD-Rechnung.</p>
         </details>
     </div>
   </div>

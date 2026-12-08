@@ -1,0 +1,275 @@
+{{/* Nur Deutsch: Inhaltsseite zu „E-Rechnung Beispiel“ mit der Prüfoberfläche der Startseite. */}}
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>So sieht eine E-Rechnung aus: Beispiel und Muster</title>
+<meta name="description" content="Wie sieht eine E-Rechnung aus? Eine Beispielrechnung als XML und als lesbare Ansicht, mit allen Pflichtfeldern, dazu XRechnung und ZUGFeRD im Vergleich. Beispiel zum Herunterladen.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/e-rechnung-beispiel.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/e-rechnung-beispiel.html">
+<meta property="og:title" content="So sieht eine E-Rechnung aus: Beispiel als XML und lesbar">
+<meta property="og:description" content="Dieselbe Beispielrechnung als XML und als lesbare Ansicht, mit allen Pflichtfeldern erklärt.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "So sieht eine E-Rechnung aus: Beispiel und Muster",
+      "url": "https://xn--rechnungsprfer-qsb.eu/e-rechnung-beispiel.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:e-rechnung-beispiel.html__",
+      "description": "Wie sieht eine E-Rechnung aus? Eine Beispielrechnung als XML und als lesbare Ansicht, mit allen Pflichtfeldern, dazu XRechnung und ZUGFeRD im Vergleich. Beispiel zum Herunterladen.",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "rechnungsprüfer.eu",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "E-Rechnung Beispiel",
+          "item": "https://xn--rechnungsprfer-qsb.eu/e-rechnung-beispiel.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Wie sieht eine E-Rechnung aus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Als Datei ist eine E-Rechnung XML: Rechnungsdaten in festen Feldern, ohne Gestaltung. Lesbar wird sie erst in einem Viewer, der die Felder als gewohnte Rechnung anzeigt. Eine ZUGFeRD-Rechnung bringt zusätzlich eine PDF-Ansicht mit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Gibt es ein Muster oder eine Vorlage für eine E-Rechnung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ein festes Layout gibt es nicht, vorgeschrieben sind die Inhalte. Als Muster dient die Beispielrechnung auf dieser Seite (XML zum Herunterladen); offizielle Beispiele veröffentlichen die KoSIT für XRechnung und das FeRD für ZUGFeRD."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie sieht eine XRechnung aus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Wie die XML auf dieser Seite, in UBL oder CII, mit einigen zusätzlichen Pflichtfeldern wie der Leitweg-ID (BT-10) und den Zahlungsangaben. Ohne Viewer sieht man nur Code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie sieht eine ZUGFeRD-Rechnung aus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Wie eine normale PDF-Rechnung. Die Rechnungsdaten stecken zusätzlich als XML-Anhang in der PDF; maßgeblich sind diese Daten, nicht die PDF-Ansicht."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Woran erkenne ich eine E-Rechnung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch gültig ist, zeigt der Validator auf dieser Seite."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist eine PDF-Rechnung eine E-Rechnung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind XRechnung und ZUGFeRD ab Profil BASIC."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="flex-1">
+<div class="container-page pt-12 sm:pt-16">
+<article class="prose-rule">
+  <p class="eyebrow">Beispiel</p>
+  <h1>So sieht eine E-Rechnung aus</h1>
+  <p class="lead">Eine E-Rechnung ist kein gestaltetes Dokument, sondern eine Datei mit Rechnungsdaten in festgelegten Feldern. Hier sehen Sie dieselbe <strong>Beispielrechnung</strong> zweimal: so, wie ein Programm sie liest (XML), und so, wie ein Viewer sie anzeigt.</p>
+  <p><a href="/samples/rechnung-gueltig.xml" download="e-rechnung-beispiel.xml" class="btn-primary">Beispiel-E-Rechnung herunterladen (XML)</a></p>
+</article>
+</div>
+<div class="container-page py-12 sm:py-16">
+<article class="prose-rule">
+  <h2>E-Rechnung Beispiel: so liest ein Mensch sie</h2>
+  <p>So zeigt ein E-Rechnung-Viewer die Beispielrechnung an. Alle Angaben stammen aus der XML-Datei darunter; die Gestaltung (Schrift, Spalten, Logo) legt nicht die Rechnung fest, sondern der Viewer.</p>
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900" role="figure" aria-label="Beispielrechnung als lesbare Ansicht">
+    <div class="flex flex-wrap justify-between gap-4">
+      <div><p class="!mt-0 font-semibold text-slate-900 dark:text-white">Beispiel Lieferant GmbH</p><p class="!mt-0">Musterstraße 1, 10115 Berlin<br>USt-IdNr. DE123456789</p></div>
+      <div class="text-right"><p class="!mt-0 text-lg font-bold text-slate-900 dark:text-white">Rechnung TEST-0002</p><p class="!mt-0">Datum: 03.12.2026<br>Leistung: 30.11.2026<br>Fällig: 31.12.2026</p></div>
+    </div>
+    <p class="mt-4"><span class="text-slate-500">An:</span> Beispiel Kunde AG, Testweg 2, 80331 München</p>
+    <div class="table-wrap mt-4">
+      <table>
+        <thead><tr><th scope="col">Pos.</th><th scope="col">Leistung</th><th scope="col">Menge</th><th scope="col">Preis</th><th scope="col">USt.</th><th scope="col">Betrag</th></tr></thead>
+        <tbody><tr><td>1</td><td>Beratung</td><td>2 Std.</td><td>100,00&nbsp;€</td><td>19&nbsp;%</td><td>200,00&nbsp;€</td></tr></tbody>
+      </table>
+    </div>
+    <dl class="mt-4 ml-auto grid max-w-64 grid-cols-[1fr_auto] gap-x-6 gap-y-1">
+      <dt>Summe netto</dt><dd class="text-right">200,00&nbsp;€</dd>
+      <dt>USt. 19&nbsp;%</dt><dd class="text-right">38,00&nbsp;€</dd>
+      <dt class="font-semibold text-slate-900 dark:text-white">Gesamt</dt><dd class="text-right font-semibold text-slate-900 dark:text-white">238,00&nbsp;€</dd>
+    </dl>
+  </div>
+  <p>Dieselbe Darstellung bekommen Sie für jede eigene XRechnung oder ZUGFeRD-Rechnung im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a>: Datei hineinziehen oder dort „Beispielrechnung öffnen“ klicken.</p>
+
+  <h2>E-Rechnung Beispiel: so liest ein Programm sie</h2>
+  <p>Das ist dieselbe Rechnung als XML im Format UN/CEFACT CII, gekürzt und mit den Feldnummern der Norm EN&nbsp;16931 (BT = Business Term) als Kommentar. Die <a href="/samples/rechnung-gueltig.xml" download="e-rechnung-beispiel.xml">vollständige Beispieldatei</a> hat rund 100 Zeilen; alle Namen und Nummern sind erfunden.</p>
+  <pre class="code"><code>&lt;rsm:CrossIndustryInvoice …&gt;
+  &lt;rsm:ExchangedDocumentContext&gt;
+    &lt;ram:GuidelineSpecifiedDocumentContextParameter&gt;
+      &lt;ram:ID&gt;urn:cen.eu:en16931:2017&lt;/ram:ID&gt;  <span class="c">&lt;!-- BT-24 Profil --&gt;</span>
+    &lt;/ram:GuidelineSpecifiedDocumentContextParameter&gt;
+  &lt;/rsm:ExchangedDocumentContext&gt;
+  &lt;rsm:ExchangedDocument&gt;
+    &lt;ram:ID&gt;TEST-0002&lt;/ram:ID&gt;  <span class="c">&lt;!-- BT-1 Rechnungsnummer --&gt;</span>
+    &lt;ram:TypeCode&gt;380&lt;/ram:TypeCode&gt;  <span class="c">&lt;!-- BT-3 380 = Rechnung --&gt;</span>
+    &lt;ram:IssueDateTime&gt;…20261203…&lt;/ram:IssueDateTime&gt;  <span class="c">&lt;!-- BT-2 Rechnungsdatum --&gt;</span>
+  &lt;/rsm:ExchangedDocument&gt;
+  &lt;rsm:SupplyChainTradeTransaction&gt;
+    &lt;ram:IncludedSupplyChainTradeLineItem&gt;  <span class="c">&lt;!-- Position 1 --&gt;</span>
+      &lt;ram:Name&gt;Beratung&lt;/ram:Name&gt;  <span class="c">&lt;!-- BT-153 --&gt;</span>
+      &lt;ram:ChargeAmount&gt;100.00&lt;/ram:ChargeAmount&gt;  <span class="c">&lt;!-- BT-146 Nettopreis --&gt;</span>
+      &lt;ram:BilledQuantity unitCode="HUR"&gt;2&lt;/ram:BilledQuantity&gt;  <span class="c">&lt;!-- BT-129, HUR = Stunde --&gt;</span>
+      &lt;ram:RateApplicablePercent&gt;19&lt;/ram:RateApplicablePercent&gt;  <span class="c">&lt;!-- BT-152 --&gt;</span>
+      &lt;ram:LineTotalAmount&gt;200.00&lt;/ram:LineTotalAmount&gt;  <span class="c">&lt;!-- BT-131 --&gt;</span>
+    &lt;/ram:IncludedSupplyChainTradeLineItem&gt;
+    &lt;ram:SellerTradeParty&gt;
+      &lt;ram:Name&gt;Beispiel Lieferant GmbH&lt;/ram:Name&gt;  <span class="c">&lt;!-- BT-27 --&gt;</span>
+      … Musterstraße 1, 10115 Berlin …  <span class="c">&lt;!-- BG-5 --&gt;</span>
+      &lt;ram:ID schemeID="VA"&gt;DE123456789&lt;/ram:ID&gt;  <span class="c">&lt;!-- BT-31 USt-IdNr. --&gt;</span>
+    &lt;/ram:SellerTradeParty&gt;
+    &lt;ram:BuyerTradeParty&gt;
+      &lt;ram:Name&gt;Beispiel Kunde AG&lt;/ram:Name&gt;  <span class="c">&lt;!-- BT-44 --&gt;</span>
+      … Testweg 2, 80331 München …  <span class="c">&lt;!-- BG-8 --&gt;</span>
+    &lt;/ram:BuyerTradeParty&gt;
+    … 20261130 …  <span class="c">&lt;!-- BT-72 Leistungsdatum --&gt;</span>
+    &lt;ram:CalculatedAmount&gt;38.00&lt;/ram:CalculatedAmount&gt;  <span class="c">&lt;!-- BT-117 Steuer 19 % --&gt;</span>
+    … 20261231 …  <span class="c">&lt;!-- BT-9 fällig am --&gt;</span>
+    &lt;ram:TaxBasisTotalAmount&gt;200.00&lt;/ram:TaxBasisTotalAmount&gt;  <span class="c">&lt;!-- BT-109 --&gt;</span>
+    &lt;ram:TaxTotalAmount currencyID="EUR"&gt;38.00&lt;/ram:TaxTotalAmount&gt;  <span class="c">&lt;!-- BT-110 --&gt;</span>
+    &lt;ram:GrandTotalAmount&gt;238.00&lt;/ram:GrandTotalAmount&gt;  <span class="c">&lt;!-- BT-112 --&gt;</span>
+    &lt;ram:DuePayableAmount&gt;238.00&lt;/ram:DuePayableAmount&gt;  <span class="c">&lt;!-- BT-115 --&gt;</span>
+  &lt;/rsm:SupplyChainTradeTransaction&gt;
+&lt;/rsm:CrossIndustryInvoice&gt;</code></pre>
+  <p>Jeder Wert steht in einem eigenen Feld mit fester Bedeutung. Deshalb kann eine Buchhaltungssoftware die Rechnung ohne Abtippen übernehmen, und deshalb lässt sich automatisch prüfen, ob etwas fehlt oder die Summen nicht stimmen.</p>
+
+  <h2>Wie muss eine E-Rechnung aussehen?</h2>
+  <p>Ein vorgeschriebenes Aussehen gibt es nicht, wohl aber vorgeschriebene Inhalte: die Pflichtangaben nach § 14 UStG in der Struktur der EN&nbsp;16931. Für die Beispielrechnung sind das:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">im Beispiel</th></tr></thead>
+      <tbody>
+          <tr><td>Rechnungsnummer</td><td>BT-1</td><td>TEST-0002</td></tr>
+          <tr><td>Rechnungsdatum</td><td>BT-2</td><td>03.12.2026</td></tr>
+          <tr><td>Name und Anschrift des Verkäufers</td><td>BT-27, BG-5</td><td>Beispiel Lieferant GmbH, Berlin</td></tr>
+          <tr><td>USt-IdNr. des Verkäufers</td><td>BT-31</td><td>DE123456789</td></tr>
+          <tr><td>Name und Anschrift des Käufers</td><td>BT-44, BG-8</td><td>Beispiel Kunde AG, München</td></tr>
+          <tr><td>Leistungsdatum</td><td>BT-72</td><td>30.11.2026</td></tr>
+          <tr><td>Leistung, Menge, Preis</td><td>BT-153, BT-129, BT-146</td><td>Beratung, 2 Std., 100,00 €</td></tr>
+          <tr><td>Steuersatz und Steuerbetrag</td><td>BT-152, BT-110</td><td>19 %, 38,00 €</td></tr>
+          <tr><td>Gesamtbetrag</td><td>BT-112</td><td>238,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Ob alles vorhanden und richtig aufgebaut ist, prüft der Validator unten mit den offiziellen Regeln. Fehlt etwas, nennt er das Feld und die Regel, etwa <a href="/fehlercodes/BR-CO-15.html">BR-CO-15</a> für eine Gesamtsumme, die nicht aufgeht.</p>
+
+  <h2>So sieht eine XRechnung aus</h2>
+  <p>Eine XRechnung ist eine reine XML-Datei, in UBL oder wie im Beispiel in CII. Geöffnet im Browser oder Editor zeigt sie nur Code wie oben. Gegenüber dem Beispiel verlangt XRechnung zusätzlich unter anderem die Käuferreferenz bzw. <a href="/leitweg-id.html">Leitweg-ID</a> (BT-10), Zahlungsangaben (<a href="/fehlercodes/BR-DE-1.html">BR-DE-1</a>) und einen Ansprechpartner des Verkäufers (<a href="/fehlercodes/BR-DE-2.html">BR-DE-2</a>); die Spezifikationskennung (BT-24) lautet dann auf XRechnung. Offizielle Beispiele stehen auf der Seite <a href="/xrechnung-validator.html">XRechnung-Validator</a>.</p>
+
+  <h2>So sieht eine ZUGFeRD-Rechnung aus</h2>
+  <p>Eine ZUGFeRD-Rechnung sieht aus wie eine gewöhnliche PDF-Rechnung. Der Unterschied ist unsichtbar: In der PDF steckt als Anhang eine XML-Datei wie die oben, meist <code>factur-x.xml</code>. Erkennen können Sie sie in einem PDF-Reader an diesem Anhang (Büroklammer bzw. „Anlagen“) oder indem Sie die PDF in den <a href="/xrechnung-viewer.html">Viewer</a> ziehen. Mehr unter <a href="/zugferd-validator.html">ZUGFeRD-Validator</a> und <a href="/xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>.</p>
+
+  <h2>Ist eine PDF-Rechnung eine E-Rechnung?</h2>
+  <p>Nein. Eine PDF ohne eingebettete XML ist eine „sonstige Rechnung“, auch wenn sie elektronisch verschickt wird. Zur E-Rechnung wird sie erst mit den strukturierten Daten, also als XRechnung oder als ZUGFeRD-PDF ab Profil BASIC.</p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie sieht eine E-Rechnung aus?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Als Datei ist eine E-Rechnung XML: Rechnungsdaten in festen Feldern, ohne Gestaltung. Lesbar wird sie erst in einem Viewer, der die Felder als gewohnte Rechnung anzeigt. Eine ZUGFeRD-Rechnung bringt zusätzlich eine PDF-Ansicht mit.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gibt es ein Muster oder eine Vorlage für eine E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ein festes Layout gibt es nicht, vorgeschrieben sind die Inhalte. Als Muster dient die Beispielrechnung auf dieser Seite (XML zum Herunterladen); offizielle Beispiele veröffentlichen die KoSIT für XRechnung und das FeRD für ZUGFeRD.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie sieht eine XRechnung aus?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Wie die XML auf dieser Seite, in UBL oder CII, mit einigen zusätzlichen Pflichtfeldern wie der Leitweg-ID (BT-10) und den Zahlungsangaben. Ohne Viewer sieht man nur Code.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie sieht eine ZUGFeRD-Rechnung aus?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Wie eine normale PDF-Rechnung. Die Rechnungsdaten stecken zusätzlich als XML-Anhang in der PDF; maßgeblich sind diese Daten, nicht die PDF-Ansicht.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Woran erkenne ich eine E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch gültig ist, zeigt der Validator auf dieser Seite.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist eine PDF-Rechnung eine E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind XRechnung und ZUGFeRD ab Profil BASIC.</p>
+        </details>
+    </div>
+  </div>
+</section>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">Die Beispielrechnung ist frei erfunden. rechnungsprüfer.eu ist kein Angebot von FeRD, AWV, KoSIT oder CEN. Geprüft wird mit deren offiziellen Regelwerken, unverändert übernommen.</p>
+</div>
+<section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+  <div class="container-page">
+    <div class="max-w-2xl">
+      <h2 id="pruefen-title" class="section-title">Eigene E-Rechnung prüfen</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">Probieren Sie es mit Ihrer eigenen Rechnung oder mit dem Beispiel („gültige Rechnung“). PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB), danach läuft die Prüfung auf Ihrem Gerät; die Datei wird nicht gesendet.</p>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {{template "validator" .}}
+  </div>
+</section>
+</main>
+{{template "footer" .}}
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>
