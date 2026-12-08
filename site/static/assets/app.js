@@ -369,7 +369,7 @@ if (drop) {
         a.href = `${location.origin}/fehlercodes/${m[0]}.html`;
         a.target = "_blank";
         a.rel = "noopener";
-        a.title = `${m[0]}: Erklärung und Lösung`;
+        a.title = t("code_link_title", { code: m[0] });
         a.textContent = m[0];
         frag.append(a);
         last = m.index + m[0].length;
@@ -445,7 +445,7 @@ if (drop) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         bytes = await res.arrayBuffer();
       } catch (e) {
-        show({ error: "Die Beispielrechnung konnte nicht geladen werden (" + e.message + ")." }, url.split("/").pop());
+        show({ error: t("sample_error", { error: e.message }) }, url.split("/").pop());
         return;
       }
       validate(bytes, url.split("/").pop());

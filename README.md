@@ -376,5 +376,6 @@ mit `gensite -sitemap-index` geschrieben); `gensite` schreibt
 legen ihre eigene `sitemap-*.xml` ab und erscheinen damit automatisch im Index.
 
 Noch nicht übersetzt sind der Prüfbericht selbst (HTML aus `internal/report`, immer Deutsch) und
-die Datenschutzerklärung (auf `/en/` mit Hinweis auf Deutsch, `noindex` und canonical auf die
-deutsche Fassung, bis `datenschutz.body` in `en` übersetzt ist).
+die statischen Seiten in `site/static/` (XRechnung-Viewer, Leitweg-ID, KoSIT-Vergleich). Die
+Rechnungsansicht (`assets/invoice-view.js`) holt ihre Texte aus `js.iv.*`; ohne `I18N` (im
+deutschen Viewer) nimmt sie die deutschen Texte aus dem Skript.
