@@ -1,0 +1,249 @@
+{{/* Nur Deutsch: Inhaltsseite zu „XRechnung-Validator“ mit der Prüfoberfläche der Startseite. */}}
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>XRechnung-Validator: XRechnung online prüfen und validieren</title>
+<meta name="description" content="XRechnung kostenlos online validieren: XRechnung 3.0.2 in UBL und CII, mit den offiziellen KoSIT-Regeln und demselben Prüfbericht wie der KoSIT-Validator. Im Browser, ohne Upload.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/xrechnung-validator.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/xrechnung-validator.html">
+<meta property="og:title" content="XRechnung-Validator: XRechnung 3.0 kostenlos prüfen">
+<meta property="og:description" content="UBL und CII, offizielle KoSIT-Regeln, gleicher Prüfbericht wie der KoSIT-Validator – ohne Upload.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "XRechnung-Validator: XRechnung online prüfen und validieren",
+      "url": "https://xn--rechnungsprfer-qsb.eu/xrechnung-validator.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:xrechnung-validator.html__",
+      "description": "XRechnung kostenlos online validieren: XRechnung 3.0.2 in UBL und CII, mit den offiziellen KoSIT-Regeln und demselben Prüfbericht wie der KoSIT-Validator. Im Browser, ohne Upload.",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "about": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#software"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "rechnungsprüfer.eu",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "XRechnung-Validator",
+          "item": "https://xn--rechnungsprfer-qsb.eu/xrechnung-validator.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Ist der XRechnung-Validator kostenlos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja, ohne Anmeldung und ohne Tageslimit. Der Quelltext ist Open Source unter der Apache-Lizenz 2.0."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wird meine XRechnung hochgeladen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Die Prüfung läuft als WebAssembly in Ihrem Browser. Die Datei wird weder an diesen Server noch an Dritte übertragen; geladen werden nur das Prüfprogramm und die Regelwerke."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Welche XRechnung-Version wird geprüft?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "XRechnung 3.0 mit der KoSIT-Prüfkonfiguration 3.0.2, in UBL (Rechnung und Gutschrift) und CII, einschließlich XRechnung Extension."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist das Ergebnis dasselbe wie beim KoSIT-Validator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Für jede beliebige Datei garantiert ist das nicht, und das Werkzeug ist kein offizielles Produkt der KoSIT."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was bedeutet BR-DE-15?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Käuferreferenz (BT-10) fehlt. Bei Rechnungen an öffentliche Auftraggeber steht hier die Leitweg-ID."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kann ich mehrere XRechnungen auf einmal prüfen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Im Browser wird eine Datei nach der anderen geprüft. Das Kommandozeilenprogramm und der Docker-Dienst prüfen ganze Ordner, siehe Einbindung in eigene Software."
+          }
+        },
+        {"@type": "Question", "name": "Wo finde ich ein XRechnung-Beispiel?", "acceptedAnswer": {"@type": "Answer", "text": "In der XRechnung-Testsuite der KoSIT auf GitHub, mit gültigen Rechnungen in UBL und CII für viele Geschäftsfälle. Zum Ausprobieren des Validators genügen die eingebauten Beispiele „gültige Rechnung“ und „fehlerhafte Rechnung“."}},
+        {"@type": "Question", "name": "Was ist eine XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Viele öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen."}},
+        {"@type": "Question", "name": "Was bedeutet „Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“?", "acceptedAnswer": {"@type": "Answer", "text": "Die Rechnung verstößt gegen mindestens eine Geschäftsregel der EN 16931 oder der XRechnung. Prüfen Sie die Datei mit dem Validator auf dieser Seite: Der Bericht nennt die verletzten Regeln, etwa BR-DE-15, mit dem betroffenen Feld."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="flex-1">
+<div class="container-page pt-12 sm:pt-16">
+<article class="prose-rule">
+  <p class="eyebrow">XRechnung 3.0</p>
+  <h1>XRechnung-Validator: XRechnung online prüfen</h1>
+  <p class="lead">Validieren Sie <strong>XRechnungen</strong> in UBL und CII mit der offiziellen Prüfkonfiguration der KoSIT für XRechnung&nbsp;3.0.2. Der Prüfbericht entspricht dem des KoSIT-Validators (abgeglichen an 219 Testdokumenten), kostenlos und ohne Anmeldung, und die Datei bleibt auf Ihrem Gerät.</p>
+  <p><a href="#pruefen" class="btn-primary">XRechnung prüfen</a></p>
+</article>
+</div>
+<section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+  <div class="container-page">
+    <div class="max-w-2xl">
+      <h2 id="pruefen-title" class="section-title">XRechnung prüfen</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB), danach läuft die Prüfung auf Ihrem Gerät; die Datei wird nicht gesendet.</p>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {{template "validator" .}}
+  </div>
+</section>
+<div class="container-page py-12 sm:py-16">
+<article class="prose-rule">
+  <h2>Was ist eine XRechnung?</h2>
+  <p>XRechnung ist der deutsche Standard für elektronische Rechnungen, herausgegeben von der Koordinierungsstelle für IT-Standards (KoSIT). Eine XRechnung ist eine reine XML-Datei, entweder in der Syntax UBL&nbsp;2.1 (Rechnung oder Gutschrift) oder UN/CEFACT CII&nbsp;D16B. Sie setzt die europäische Norm EN&nbsp;16931 um und ergänzt sie um deutsche Regeln (BR-DE), etwa die Pflicht zur Käuferreferenz. Viele öffentliche Auftraggeber verlangen sie für Rechnungen, zwischen Unternehmen ist sie eine von mehreren zulässigen Formen der E-Rechnung. Wie so eine Datei aussieht, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>.</p>
+
+  <h2>So wird eine XRechnung validiert</h2>
+  <p>Der Validator arbeitet wie der KoSIT-Validator: Er erkennt Syntax und Spezifikationskennung (BT-24), wählt das passende Prüfszenario, prüft gegen das XML-Schema und dann gegen die Schematron-Regeln der EN&nbsp;16931 (CEN) und der XRechnung (BR-DE-…). Am Ende steht ein Prüfbericht im KoSIT-Format mit der Empfehlung „annehmen“ oder „ablehnen“. Bei allen 219 Vergleichsdokumenten ist dieser Bericht identisch mit dem des KoSIT-Validators; Einzelheiten im <a href="/kosit-validator.html">KoSIT-Vergleich</a>.</p>
+  <p>Eingebaut ist die KoSIT-Prüfkonfiguration für XRechnung&nbsp;3.0.2 mit CEN-Schematron&nbsp;1.3.16 und XRechnung-Schematron&nbsp;2.6.0, einschließlich XRechnung Extension. Steckt eine XRechnung als <code>xrechnung.xml</code> in einer PDF, wird sie ebenfalls erkannt.</p>
+
+  <h2>Unterstützte XRechnung-Varianten</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Variante</th><th scope="col">Syntax</th><th scope="col">Hinweis</th></tr></thead>
+      <tbody>
+          <tr><th scope="row">Rechnung</th><td>UBL&nbsp;2.1 Invoice</td><td>die häufigste Form, etwa für Bund und Länder</td></tr>
+          <tr><th scope="row">Gutschrift</th><td>UBL&nbsp;2.1 CreditNote</td><td>Gutschriften und Rechnungskorrekturen</td></tr>
+          <tr><th scope="row">Rechnung</th><td>CII&nbsp;D16B</td><td>dieselbe Syntax wie ZUGFeRD, als XML oder in einer PDF</td></tr>
+          <tr><th scope="row">XRechnung Extension</th><td>UBL oder CII</td><td>zusätzliche Felder, mit eigener Spezifikationskennung</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Typische Fehlermeldungen</h2>
+  <p>Die deutschen Zusatzregeln BR-DE gehen über die EN&nbsp;16931 hinaus. Häufige Meldungen sind etwa:</p>
+  <ul>
+    <li><strong><a href="/fehlercodes/BR-DE-1.html">BR-DE-1</a></strong>: Zahlungsanweisungen (BG-16) fehlen. Zahlungsart (BT-81) und bei Überweisung die IBAN (BT-84) angeben.</li>
+    <li><strong><a href="/fehlercodes/BR-DE-2.html">BR-DE-2</a></strong>: Die Kontaktdaten des Verkäufers (BG-6) fehlen: Ansprechpartner, Telefon und E-Mail.</li>
+    <li><strong><a href="/fehlercodes/BR-DE-15.html">BR-DE-15</a></strong>: Die Käuferreferenz (BT-10) fehlt. Bei öffentlichen Auftraggebern steht hier die <a href="/leitweg-id.html">Leitweg-ID</a>.</li>
+    <li><strong><a href="/fehlercodes/BR-DE-21.html">BR-DE-21</a></strong>: Die Spezifikationskennung (BT-24) passt nicht zu XRechnung, zum Beispiel weil eine reine EN-16931-Rechnung als XRechnung verschickt wurde.</li>
+    <li><strong><a href="/fehlercodes/BR-CO-15.html">BR-CO-15</a></strong>: Gesamtbetrag mit Steuer (BT-112) ist nicht die Summe aus BT-109 und BT-110, meist durch Rundung.</li>
+  </ul>
+  <p>Alle Meldungen mit Ursache, Lösung und XML-Beispiel stehen unter <a href="/fehlercodes/">Fehlercodes</a>. Im Bericht für die Sachbearbeitung ist jede Meldung dem betroffenen Rechnungsfeld zugeordnet.</p>
+
+  <h2>„Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“</h2>
+  <p>Diese Meldung zeigen Rechnungseingangsplattformen, wenn die hochgeladene XRechnung gegen die Geschäftsregeln verstößt. „Schematron“ ist die Technik, in der diese Regeln (EN&nbsp;16931 und BR-DE) geschrieben sind; die Plattform prüft damit in der Regel wie der KoSIT-Validator und lehnt die Rechnung ab, wenn eine Regel mit der Stufe Fehler verletzt ist.</p>
+  <ol>
+    <li>Prüfen Sie dieselbe Datei oben im Validator. Der Bericht nennt jede verletzte Regel mit Code, etwa <a href="/fehlercodes/BR-DE-15.html">BR-DE-15</a>, und dem betroffenen Feld.</li>
+    <li>Beheben Sie die Ursache in der Rechnungssoftware, nicht in der XML von Hand; die Erklärung zu jedem Code steht unter <a href="/fehlercodes/">Fehlercodes</a>.</li>
+    <li>Prüfen Sie die neu erzeugte Rechnung erneut. Lautet die Empfehlung „annehmen“, reichen Sie sie wieder ein.</li>
+  </ol>
+  <p>Liegt der Fehler schon im Aufbau der Datei (falsches Element, falsche Reihenfolge), meldet die Plattform meist einen Schemafehler statt eines Schematron-Fehlers; auch den zeigt der Validator.</p>
+
+  <h2>XRechnung-Beispiele</h2>
+  <p>Offizielle XRechnung-Beispiele veröffentlicht die KoSIT in der <a href="https://github.com/itplr-kosit/xrechnung-testsuite" rel="noopener">XRechnung-Testsuite</a>: gültige Rechnungen und Gutschriften in UBL und CII für viele unterschiedliche Geschäftsfälle. Diese Dateien gehören zu den 219 Dokumenten, mit denen das Ergebnis dieses Validators gegen den KoSIT-Validator abgeglichen wird, und eignen sich gut als Vorlage für die eigene Rechnungssoftware.</p>
+  <p>Zum schnellen Ausprobieren prüfen Sie oben mit einem Klick die eingebauten Beispiele „gültige Rechnung“ und „fehlerhafte Rechnung“. Eine Beispiel-XRechnung lesbar anzeigen können Sie im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a>.</p>
+
+  <h2>Nach der Prüfung</h2>
+  <p>Den Prüfbericht können Sie als HTML, JSON und KoSIT-XML herunterladen. Um die XRechnung als gewohnte Rechnung zu lesen, zu drucken oder als PDF zu speichern, öffnen Sie sie im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a>; die <a href="/xrechnung-xml-vergleichen.html">Expertenansicht</a> zeigt XML und Ansicht nebeneinander, mit markierten Fehlern.</p>
+  <p>Für den Rechnungseingang oder die eigene Rechnungssoftware gibt es denselben Validator als Docker-Dienst mit HTTP-API und als Kommandozeilenprogramm, siehe <a href="/#integration">Einbindung</a>.</p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist der XRechnung-Validator kostenlos?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja, ohne Anmeldung und ohne Tageslimit. Der Quelltext ist Open Source unter der Apache-Lizenz 2.0.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wird meine XRechnung hochgeladen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. Die Prüfung läuft als WebAssembly in Ihrem Browser. Die Datei wird weder an diesen Server noch an Dritte übertragen; geladen werden nur das Prüfprogramm und die Regelwerke.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Welche XRechnung-Version wird geprüft?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">XRechnung 3.0 mit der KoSIT-Prüfkonfiguration 3.0.2, in UBL (Rechnung und Gutschrift) und CII, einschließlich XRechnung Extension.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist das Ergebnis dasselbe wie beim KoSIT-Validator?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Für jede beliebige Datei garantiert ist das nicht, und das Werkzeug ist kein offizielles Produkt der KoSIT.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeutet BR-DE-15?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Die Käuferreferenz (BT-10) fehlt. Bei Rechnungen an öffentliche Auftraggeber steht hier die Leitweg-ID.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich mehrere XRechnungen auf einmal prüfen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Im Browser wird eine Datei nach der anderen geprüft. Das Kommandozeilenprogramm und der Docker-Dienst prüfen ganze Ordner, siehe <a href="/#integration" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">Einbindung in eigene Software</a>.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wo finde ich ein XRechnung-Beispiel?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">In der XRechnung-Testsuite der KoSIT auf GitHub, mit gültigen Rechnungen in UBL und CII für viele Geschäftsfälle. Zum Ausprobieren des Validators genügen die eingebauten Beispiele „gültige Rechnung“ und „fehlerhafte Rechnung“.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist eine XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Viele öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeutet „Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Die Rechnung verstößt gegen mindestens eine Geschäftsregel der EN 16931 oder der XRechnung. Prüfen Sie die Datei mit dem Validator auf dieser Seite: Der Bericht nennt die verletzten Regeln, etwa BR-DE-15, mit dem betroffenen Feld.</p>
+        </details>
+    </div>
+  </div>
+</section>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">{{t "common.legal_note"}}</p>
+</div>
+</main>
+{{template "footer" .}}
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>

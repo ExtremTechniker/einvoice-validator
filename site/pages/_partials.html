@@ -36,14 +36,35 @@
     <a href="{{url "/#pruefen"}}" class="btn-primary !py-2 max-sm:!px-2.5" aria-label="{{attr "common.check"}}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 sm:hidden"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg><span class="hidden sm:inline">{{t "common.check"}}</span></a>
     </div>
   </div>
-</header>{{end}}
+</header>
+{{template "site-nav" .}}{{end}}
+
+{{/* Hauptnavigation mit den wichtigsten Unterseiten (Sitelinks); statische Seiten und Fehlercodes haben eine Kopie. */}}
+{{define "site-nav"}}<nav aria-label="{{attr "common.site_nav"}}" class="site-nav print:hidden">
+  <div class="container-page site-nav-row">
+    <a href="/xrechnung-validator.html" hreflang="de"{{langOf "common.nav_xrechnung"}}{{if eq .Page.File "xrechnung-validator.html"}} aria-current="page"{{end}}>{{t "common.nav_xrechnung"}}</a>
+    <a href="/zugferd-validator.html" hreflang="de"{{langOf "common.nav_zugferd"}}{{if eq .Page.File "zugferd-validator.html"}} aria-current="page"{{end}}>{{t "common.nav_zugferd"}}</a>
+    <a href="/xrechnung-viewer.html" hreflang="de"{{langOf "common.nav_viewer"}}{{if eq .Page.File "xrechnung-viewer.html"}} aria-current="page"{{end}}>{{t "common.nav_viewer"}}</a>
+    <a href="/e-rechnung-beispiel.html" hreflang="de"{{langOf "common.nav_beispiel"}}{{if eq .Page.File "e-rechnung-beispiel.html"}} aria-current="page"{{end}}>{{t "common.nav_beispiel"}}</a>
+    <a href="/xrechnung-oder-zugferd.html" hreflang="de"{{langOf "common.nav_vs"}}{{if eq .Page.File "xrechnung-oder-zugferd.html"}} aria-current="page"{{end}}>{{t "common.nav_vs"}}</a>
+    <a href="/e-rechnung-kleinunternehmer.html" hreflang="de"{{langOf "common.nav_ku"}}{{if eq .Page.File "e-rechnung-kleinunternehmer.html"}} aria-current="page"{{end}}>{{t "common.nav_ku"}}</a>
+    <a href="/fehlercodes/" hreflang="de"{{langOf "common.nav_codes"}}>{{t "common.nav_codes"}}</a>
+    <a href="/leitweg-id.html" hreflang="de"{{langOf "common.nav_leitweg"}}{{if eq .Page.File "leitweg-id.html"}} aria-current="page"{{end}}>{{t "common.nav_leitweg"}}</a>
+    <a href="/kosit-validator.html" hreflang="de"{{langOf "common.nav_kosit"}}{{if eq .Page.File "kosit-validator.html"}} aria-current="page"{{end}}>{{t "common.nav_kosit"}}</a>
+  </div>
+</nav>{{end}}
 
 {{/* Links auf die Inhaltsseiten, die es nur auf Deutsch gibt (Viewer, KoSIT-Vergleich,
-     Fehlercodes, Leitweg-ID); in allen Fußzeilen vor den rechtlichen Links. */}}
+     Fehlercodes, Leitweg-ID, ZUGFeRD-/XRechnung-Validator, XRechnung oder ZUGFeRD, E-Rechnung für Kleinunternehmer); in allen Fußzeilen vor den rechtlichen Links. */}}
 {{define "content-links"}}<a href="/xrechnung-viewer.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_viewer"}}>{{t "common.nav_viewer"}}</a>
       <a href="/kosit-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_kosit"}}>{{t "common.nav_kosit"}}</a>
       <a href="/fehlercodes/" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_codes"}}>{{t "common.nav_codes"}}</a>
-      <a href="/leitweg-id.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_leitweg"}}>{{t "common.nav_leitweg"}}</a>{{end}}
+      <a href="/leitweg-id.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_leitweg"}}>{{t "common.nav_leitweg"}}</a>
+      <a href="/zugferd-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_zugferd"}}>{{t "common.nav_zugferd"}}</a>
+      <a href="/xrechnung-validator.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_xrechnung"}}>{{t "common.nav_xrechnung"}}</a>
+      <a href="/xrechnung-oder-zugferd.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_vs"}}>{{t "common.nav_vs"}}</a>
+      <a href="/e-rechnung-kleinunternehmer.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_ku"}}>{{t "common.nav_ku"}}</a>
+      <a href="/e-rechnung-beispiel.html" hreflang="de" class="hover:text-brand-600 dark:hover:text-brand-300"{{langOf "common.nav_beispiel"}}>{{t "common.nav_beispiel"}}</a>{{end}}
 
 {{/* Fußzeile der Unterseiten. */}}
 {{define "footer"}}<footer class="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">

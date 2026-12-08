@@ -1,0 +1,221 @@
+{{/* Nur Deutsch: Ratgeber „E-Rechnung für Kleinunternehmer“ mit der Prüfoberfläche der Startseite.
+     Rechtsstand: FAQ des BMF zur E-Rechnung (Stand 30.11.2026) und BMF-Schreiben vom 15.10.2024/2025/2026. */}}
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>E-Rechnung für Kleinunternehmer: Pflicht, Empfang, kostenlos lesen</title>
+<meta name="description" content="E-Rechnung und Kleinunternehmer (§ 19 UStG): Empfangen müssen Sie seit 2025, ausstellen nicht. Was ein E-Mail-Postfach leistet und wie Sie E-Rechnungen kostenlos lesen, prüfen und aufbewahren.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/e-rechnung-kleinunternehmer.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/e-rechnung-kleinunternehmer.html">
+<meta property="og:title" content="E-Rechnung für Kleinunternehmer: was gilt?">
+<meta property="og:description" content="Empfangen ja, ausstellen nein: die E-Rechnungspflicht für Kleinunternehmer, und wie Sie E-Rechnungen kostenlos lesen und prüfen.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "E-Rechnung für Kleinunternehmer: Pflicht, Empfang, kostenlos lesen",
+      "url": "https://xn--rechnungsprfer-qsb.eu/e-rechnung-kleinunternehmer.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:e-rechnung-kleinunternehmer.html__",
+      "description": "E-Rechnung und Kleinunternehmer (§ 19 UStG): Empfangen müssen Sie seit 2025, ausstellen nicht. Was ein E-Mail-Postfach leistet und wie Sie E-Rechnungen kostenlos lesen, prüfen und aufbewahren.",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "rechnungsprüfer.eu",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "E-Rechnung für Kleinunternehmer",
+          "item": "https://xn--rechnungsprfer-qsb.eu/e-rechnung-kleinunternehmer.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Müssen Kleinunternehmer E-Rechnungen ausstellen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Rechnungen von Kleinunternehmern nach § 19 UStG sind nach § 34a UStDV von der E-Rechnungspflicht ausgenommen. Sie dürfen weiterhin eine sonstige Rechnung ausstellen, etwa auf Papier oder, wenn der Kunde einverstanden ist, als PDF."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Müssen Kleinunternehmer E-Rechnungen empfangen können?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können, auch Kleinunternehmer. Dafür genügt nach Auffassung des Bundesfinanzministeriums ein E-Mail-Postfach."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Brauche ich als Kleinunternehmer eine Software für E-Rechnungen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vorgeschrieben ist keine. Um eine XRechnung zu lesen, brauchen Sie aber einen Viewer, weil sie eine reine XML-Datei ist. Kostenlos geht das zum Beispiel mit dem XRechnung-Viewer auf dieser Website oder dem E-Rechnungsviewer der Finanzverwaltung bei ELSTER."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Darf ich als Kleinunternehmer freiwillig E-Rechnungen verschicken?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Die Ausnahme erlaubt eine sonstige Rechnung, sie verbietet keine E-Rechnung. Manche Geschäftskunden wünschen ausdrücklich XRechnung oder ZUGFeRD. Prüfen Sie die Datei vor dem Versand mit einem Validator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie lange muss ich empfangene E-Rechnungen aufbewahren?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Umsatzsteuerlich acht Jahre (§ 14b UStG). Aufzubewahren ist zumindest der strukturierte Teil, also die XML-Datei oder die ZUGFeRD-PDF mit eingebetteter XML, unverändert in der Form, in der sie angekommen ist. Ein Ausdruck allein genügt nicht."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Was gilt, wenn ich kein Kleinunternehmer mehr bin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ab dem Wechsel zur Regelbesteuerung gilt die E-Rechnungspflicht auch für Ihre Ausgangsrechnungen an inländische Unternehmen. Die Übergangsfristen bis Ende 2026, bei höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027, gelten dann auch für Sie."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="flex-1">
+<div class="container-page pt-12 sm:pt-16">
+<article class="prose-rule">
+  <p class="eyebrow">Ratgeber</p>
+  <h1>E-Rechnung für Kleinunternehmer: was gilt?</h1>
+  <p class="lead">Kleinunternehmer nach §&nbsp;19 UStG müssen seit dem 1. Januar 2025 E-Rechnungen empfangen können, aber selbst keine ausstellen. Für den Empfang reicht ein E-Mail-Postfach. Lesen und prüfen lassen sich E-Rechnungen kostenlos im Browser.</p>
+</article>
+</div>
+<div class="container-page py-12 sm:py-16">
+<article class="prose-rule">
+  <h2>Das Wichtigste in Kürze</h2>
+  <ul>
+    <li><strong>Empfangen:</strong> Pflicht seit 1.&nbsp;Januar 2025, auch für Kleinunternehmer. Ein E-Mail-Postfach genügt.</li>
+    <li><strong>Ausstellen:</strong> Keine Pflicht. Kleinunternehmer dürfen nach §&nbsp;34a UStDV weiterhin Papier- oder PDF-Rechnungen schreiben, E-Rechnungen aber freiwillig verschicken.</li>
+    <li><strong>Lesen:</strong> Eine XRechnung ist eine XML-Datei und braucht einen Viewer, etwa den kostenlosen <a href="/xrechnung-viewer.html">XRechnung-Viewer</a>.</li>
+    <li><strong>Aufbewahren:</strong> Die Datei so, wie sie angekommen ist, acht Jahre lang.</li>
+  </ul>
+
+  <h2>Empfangen: Pflicht seit dem 1. Januar 2025</h2>
+  <p>Seit 2025 muss jedes inländische Unternehmen E-Rechnungen empfangen können. Kleinunternehmer sind davon nicht ausgenommen: Sie gelten umsatzsteuerlich als Unternehmer, auch wenn sie keine Umsatzsteuer ausweisen. Ein Lieferant darf Ihnen also eine XRechnung oder eine ZUGFeRD-Rechnung schicken, ohne vorher zu fragen.</p>
+  <p>Eine E-Rechnung ist eine Rechnung in einem strukturierten Format nach der europäischen Norm EN&nbsp;16931, in Deutschland meist <strong>XRechnung</strong> (reine XML-Datei) oder <strong>ZUGFeRD</strong> (PDF mit eingebetteter XML). Eine gewöhnliche PDF-Rechnung ist keine E-Rechnung. Den Unterschied der beiden Formate erklärt die Seite <a href="/xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>.</p>
+
+  <h2>Ausstellen: Kleinunternehmer sind ausgenommen</h2>
+  <p>Für eigene Rechnungen gilt die E-Rechnungspflicht bei Kleinunternehmern nicht. Nach §&nbsp;34a UStDV dürfen sie immer eine sonstige Rechnung ausstellen, also auf Papier oder elektronisch in einem anderen Format, etwa als PDF per E-Mail, wenn der Kunde damit einverstanden ist. Das gilt unabhängig von den Übergangsfristen, die für andere Unternehmen Ende 2026 bzw. Ende 2027 auslaufen.</p>
+  <p>Eine Ausnahme vom E-Rechnungsformat gibt es außerdem für Kleinbetragsrechnungen bis 250&nbsp;Euro brutto (§&nbsp;33 UStDV); sie gilt für alle Unternehmen.</p>
+  <p>Freiwillig dürfen Kleinunternehmer E-Rechnungen verschicken. Das kann sich lohnen, wenn Geschäftskunden Rechnungen automatisch verbuchen und deshalb ein Format wünschen. Wer eine E-Rechnung erstellt, sollte sie vor dem Versand prüfen; die Finanzverwaltung empfiehlt eine Validierung, auch wenn sie keine Voraussetzung für die steuerliche Anerkennung ist.</p>
+  <p><strong>Grenzen beachten:</strong> Kleinunternehmer ist seit 2025, wer im Vorjahr höchstens 25.000&nbsp;Euro und im laufenden Jahr höchstens 100.000&nbsp;Euro Umsatz hat. Wer zur Regelbesteuerung wechselt, muss ab dann auch E-Rechnungen ausstellen, im Rahmen der allgemeinen Übergangsfristen.</p>
+
+  <h2>Was „empfangen können“ praktisch heißt</h2>
+  <p>Das Gesetz schreibt keinen Übertragungsweg vor. Nach Auffassung des Bundesfinanzministeriums reicht ein E-Mail-Postfach. Eine besondere Software, ein Portal oder ein Anschluss an ein Netzwerk wie Peppol ist für Kleinunternehmer nicht vorgeschrieben.</p>
+  <ul>
+    <li><strong>Adresse nennen:</strong> Teilen Sie Lieferanten mit, an welche E-Mail-Adresse Rechnungen gehen sollen.</li>
+    <li><strong>Anhänge erkennen:</strong> Eine XRechnung kommt meist als Datei mit der Endung <code>.xml</code>, ZUGFeRD als PDF, das sich wie jede PDF öffnen lässt.</li>
+    <li><strong>Lesen können:</strong> Für die XML-Datei brauchen Sie einen Viewer (siehe unten). Bei ZUGFeRD ist im Zweifel die eingebettete XML maßgeblich, nicht das Bild der PDF.</li>
+  </ul>
+
+  <h2>E-Rechnung kostenlos lesen</h2>
+  <p>Der <a href="/xrechnung-viewer.html">XRechnung-Viewer</a> zeigt XRechnung und ZUGFeRD als gewohnte Rechnung an, mit Positionen, Beträgen und Bankverbindung. Sie können sie drucken oder als PDF speichern und Anhänge herunterladen. Die Datei bleibt dabei auf Ihrem Gerät, es gibt keine Anmeldung. Einen kostenlosen Viewer bietet auch die Finanzverwaltung im ELSTER-Portal an.</p>
+
+  <h2>E-Rechnung kostenlos prüfen</h2>
+  <p>Ob eine empfangene oder selbst erstellte E-Rechnung den Regeln entspricht, zeigt der Validator <a href="#pruefen">unten auf dieser Seite</a>. Er prüft XRechnung mit den offiziellen Regeln der KoSIT und ZUGFeRD mit den Regeln des FeRD und nennt fehlende oder widersprüchliche Angaben. Auch er läuft im Browser, ohne Upload und ohne Konto.</p>
+
+  <h2>Aufbewahren: die Originaldatei behalten</h2>
+  <p>Eingangsrechnungen sind umsatzsteuerlich acht Jahre aufzubewahren (§&nbsp;14b UStG). Bei einer E-Rechnung muss zumindest der strukturierte Teil unverändert in seiner ursprünglichen Form erhalten bleiben. Speichern Sie also die XML-Datei bzw. die ZUGFeRD-PDF so, wie sie angekommen ist; ein Ausdruck oder ein PDF aus dem Viewer ersetzt sie nicht, kann aber als Lesekopie daneben liegen. Ein spezielles Archivsystem verlangt die Finanzverwaltung für Zwecke der Umsatzsteuer nicht; die allgemeinen Regeln zur ordnungsgemäßen Aufbewahrung (GoBD) gelten trotzdem.</p>
+
+  <p class="text-sm text-slate-500 dark:text-slate-400">Diese Seite fasst die Auffassung der Finanzverwaltung allgemein zusammen und ersetzt keine Steuerberatung. Quelle: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">FAQ des Bundesfinanzministeriums zur E-Rechnung</a> und die dort genannten BMF-Schreiben. Im Einzelfall entscheidet das zuständige Finanzamt.</p>
+  <p><a href="#pruefen" class="btn-primary">E-Rechnung jetzt prüfen</a></p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Müssen Kleinunternehmer E-Rechnungen ausstellen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. Rechnungen von Kleinunternehmern nach § 19 UStG sind nach § 34a UStDV von der E-Rechnungspflicht ausgenommen. Sie dürfen weiterhin eine sonstige Rechnung ausstellen, etwa auf Papier oder, wenn der Kunde einverstanden ist, als PDF.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Müssen Kleinunternehmer E-Rechnungen empfangen können?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können, auch Kleinunternehmer. Dafür genügt nach Auffassung des Bundesfinanzministeriums ein E-Mail-Postfach.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Brauche ich als Kleinunternehmer eine Software für E-Rechnungen?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Vorgeschrieben ist keine. Um eine XRechnung zu lesen, brauchen Sie aber einen Viewer, weil sie eine reine XML-Datei ist. Kostenlos geht das zum Beispiel mit dem <a href="/xrechnung-viewer.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">XRechnung-Viewer</a> auf dieser Website oder dem E-Rechnungsviewer der Finanzverwaltung bei ELSTER.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Darf ich als Kleinunternehmer freiwillig E-Rechnungen verschicken?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Die Ausnahme erlaubt eine sonstige Rechnung, sie verbietet keine E-Rechnung. Manche Geschäftskunden wünschen ausdrücklich XRechnung oder ZUGFeRD. Prüfen Sie die Datei vor dem Versand mit einem Validator.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie lange muss ich empfangene E-Rechnungen aufbewahren?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Umsatzsteuerlich acht Jahre (§ 14b UStG). Aufzubewahren ist zumindest der strukturierte Teil, also die XML-Datei oder die ZUGFeRD-PDF mit eingebetteter XML, unverändert in der Form, in der sie angekommen ist. Ein Ausdruck allein genügt nicht.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was gilt, wenn ich kein Kleinunternehmer mehr bin?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ab dem Wechsel zur Regelbesteuerung gilt die E-Rechnungspflicht auch für Ihre Ausgangsrechnungen an inländische Unternehmen. Die Übergangsfristen bis Ende 2026, bei höchstens 800.000 Euro Vorjahresumsatz bis Ende 2027, gelten dann auch für Sie.</p>
+        </details>
+    </div>
+  </div>
+</section>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">rechnungsprüfer.eu ist kein Angebot des Bundesfinanzministeriums oder von ELSTER. {{t "common.legal_note"}}</p>
+</div>
+<section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+  <div class="container-page">
+    <div class="max-w-2xl">
+      <h2 id="pruefen-title" class="section-title">E-Rechnung kostenlos prüfen</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">Wählen Sie eine E-Rechnung aus oder ziehen Sie sie in das Feld: PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Der Validator erkennt das Format selbst. Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB), danach läuft die Prüfung auf Ihrem Gerät; die Datei wird nicht gesendet.</p>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {{template "validator" .}}
+  </div>
+</section>
+</main>
+{{template "footer" .}}
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>

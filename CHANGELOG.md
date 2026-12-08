@@ -9,6 +9,35 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Website: Seiten „ZUGFeRD-Validator“, „XRechnung-Validator“ (jeweils mit Prüfoberfläche,
+  Profilen bzw. Varianten, typischen Fehlern und Beispielen) und „XRechnung oder ZUGFeRD“
+  (Vergleich und Entscheidungshilfe), nur auf Deutsch, verlinkt aus allen Fußzeilen und den
+  Formate-Karten der Startseite, in Sitemap und `llms.txt`.
+- Website: FAQ „E-Rechnung online kostenlos prüfen“ auf der Startseite; XRechnung-Viewer nennt
+  E-Rechnung allgemein und erklärt, wie man eine ZUGFeRD-Rechnung öffnet.
+- Website: Ratgeber „E-Rechnung für Kleinunternehmer“ (Empfangspflicht seit 2025, keine
+  Ausstellungspflicht nach § 34a UStDV, E-Mail-Postfach genügt, kostenlos lesen, prüfen und
+  aufbewahren) mit Prüfoberfläche, nur auf Deutsch, verlinkt aus allen Fußzeilen, in Sitemap und
+  `llms.txt`.
+- Website: Seite „So sieht eine E-Rechnung aus“ (Beispielrechnung als Ansicht und als
+  gekürztes XML mit BT-Nummern, Pflichtangaben, XRechnung und ZUGFeRD im Vergleich,
+  Beispiel-XML zum Herunterladen) mit Prüfoberfläche, nur auf Deutsch, verlinkt aus allen
+  Fußzeilen, in Sitemap und `llms.txt`.
+- Website: „Was ist eine XRechnung?“ und die Meldung „Schematron-Validierung … fehlgeschlagen“
+  auf der XRechnung-Validator-Seite, „Was ist ZUGFeRD?“ und woran man eine ZUGFeRD-Rechnung
+  erkennt auf der ZUGFeRD-Validator-Seite, weitere FAQ auf der Vergleichsseite und im
+  XRechnung-Viewer.
+- Website: Lizenzhinweis zu CEN/DIN (Pflicht laut FeRD), Haftungs- und Markenhinweis sowie
+  „keine Steuer- oder Rechtsberatung, Stand Dezember 2026“ auf allen neuen Ratgeber- und
+  Validatorseiten, im XRechnung-Viewer und auf der KoSIT-Vergleichsseite; absolute Aussagen
+  (identischer Prüfbericht, E-Rechnung nach § 14 UStG) belegt bzw. der BMF-Auffassung zugeordnet.
+- Website: Navigationsleiste unter dem Kopf auf allen Seiten mit den wichtigsten Unterseiten
+  (Validatoren, Viewer, Beispiel, Vergleich, Kleinunternehmer, Fehlercodes, Leitweg-ID,
+  KoSIT-Vergleich), aktuelle Seite markiert, mobil seitlich scrollbar; Startseite mit
+  `alternateName` und Organisation samt Logo im strukturierten Markup (Seitenname und Sitelinks).
+
 ## [1.1.0] - 2026-12-08
 
 ### Hinzugefügt

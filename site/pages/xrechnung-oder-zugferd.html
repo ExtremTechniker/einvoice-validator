@@ -1,0 +1,224 @@
+{{/* Nur Deutsch: Inhaltsseite zu „XRechnung oder ZUGFeRD“ mit der Prüfoberfläche der Startseite. */}}
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>XRechnung oder ZUGFeRD? Unterschied und Entscheidungshilfe</title>
+<meta name="description" content="XRechnung oder ZUGFeRD: Unterschiede bei Aufbau, Lesbarkeit, Profilen und Einsatz, wann welches Format passt und wie Sie beide kostenlos prüfen.">
+<link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/xrechnung-oder-zugferd.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/xrechnung-oder-zugferd.html">
+<meta property="og:title" content="XRechnung oder ZUGFeRD: der Unterschied">
+<meta property="og:description" content="Aufbau, Lesbarkeit, Profile und Einsatz im Vergleich – und welches Format wann passt.">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "XRechnung oder ZUGFeRD? Unterschied und Entscheidungshilfe",
+      "url": "https://xn--rechnungsprfer-qsb.eu/xrechnung-oder-zugferd.html",
+      "inLanguage": "de-DE",
+      "dateModified": "__DATE:xrechnung-oder-zugferd.html__",
+      "description": "XRechnung oder ZUGFeRD: Unterschiede bei Aufbau, Lesbarkeit, Profilen und Einsatz, wann welches Format passt und wie Sie beide kostenlos prüfen.",
+      "isPartOf": {
+        "@id": "https://xn--rechnungsprfer-qsb.eu/#website"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Robert Hesselmann"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "rechnungsprüfer.eu",
+          "item": "https://xn--rechnungsprfer-qsb.eu/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "XRechnung oder ZUGFeRD",
+          "item": "https://xn--rechnungsprfer-qsb.eu/xrechnung-oder-zugferd.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Was ist besser, XRechnung oder ZUGFeRD?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keines ist grundsätzlich besser. XRechnung ist bei Behörden Standard, ZUGFeRD ist zwischen Unternehmen beliebt, weil das PDF lesbar bleibt. Beide erfüllen die EN 16931."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist ZUGFeRD eine XRechnung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein, aber ZUGFeRD hat ein Profil XRECHNUNG. Dann steckt eine XRechnung in CII-Syntax in der PDF, und sie wird nach den XRechnung-Regeln geprüft."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kann ich eine XRechnung als PDF verschicken?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Eine XRechnung ist eine XML-Datei. Ein PDF kann als Anlage oder Sichtkopie dienen, maßgeblich ist aber die XML. Eine Sichtkopie erzeugt der XRechnung-Viewer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Muss ich beide Formate empfangen können?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ohne abweichende Vereinbarung ja. Seit 2025 müssen inländische Unternehmen E-Rechnungen in allen Formaten empfangen können, die der EN 16931 entsprechen, also XRechnung und ZUGFeRD ab Profil BASIC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wie prüfe ich, ob meine Rechnung gültig ist?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mit dem Validator auf dieser Seite. Er erkennt XRechnung und ZUGFeRD selbst und prüft lokal im Browser, ohne Upload."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Gilt ZUGFeRD BASIC WL als E-Rechnung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten nach Auffassung des Bundesfinanzministeriums als sonstige Rechnung."
+          }
+        },
+        {"@type": "Question", "name": "Woran erkenne ich, ob eine Rechnung XRechnung oder ZUGFeRD ist?", "acceptedAnswer": {"@type": "Answer", "text": "Eine XRechnung ist eine XML-Datei (Endung .xml), eine ZUGFeRD-Rechnung eine PDF mit eingebetteter XML. Eine PDF ohne eingebettete XML ist keine E-Rechnung. Der Validator auf dieser Seite erkennt das Format automatisch und nennt es im Ergebnis."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="flex-1">
+<div class="container-page pt-12 sm:pt-16">
+<article class="prose-rule">
+  <p class="eyebrow">Vergleich</p>
+  <h1>XRechnung oder ZUGFeRD? Der Unterschied</h1>
+  <p class="lead">Beide Formate erfüllen die europäische Norm EN&nbsp;16931 und gelten in Deutschland als E-Rechnung, ZUGFeRD ab Profil BASIC. Sie unterscheiden sich darin, wie die Rechnung aussieht, wer sie ohne Software lesen kann und wo sie verlangt wird.</p>
+  
+</article>
+</div>
+<div class="container-page py-12 sm:py-16">
+<article class="prose-rule">
+  <h2>Der Unterschied in Kürze</h2>
+  <p><strong>XRechnung</strong> ist eine reine XML-Datei nach dem deutschen Standard der KoSIT, in der Syntax UBL oder CII. Ohne Software sieht man nur Code. Sie ist der Standard für Rechnungen an öffentliche Auftraggeber.</p>
+  <p><strong>ZUGFeRD</strong> (in Frankreich Factur-X) ist ein hybrides Format des Forums elektronische Rechnung Deutschland (FeRD): eine PDF/A-3-Datei, in der eine CII-XML steckt. Menschen lesen das PDF, Software liest die XML. Maßgeblich ist die XML.</p>
+
+  <h2>XRechnung und ZUGFeRD im Vergleich</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">XRechnung</th><th scope="col">ZUGFeRD</th></tr></thead>
+      <tbody>
+          <tr><th scope="row">Herausgeber</th><td>KoSIT</td><td>FeRD (AWV e.V.)</td></tr>
+          <tr><th scope="row">Dateiform</th><td>reine XML</td><td>PDF/A-3 mit eingebetteter XML (oder reine XML)</td></tr>
+          <tr><th scope="row">Syntax</th><td>UBL&nbsp;2.1 oder CII&nbsp;D16B</td><td>CII&nbsp;D16B</td></tr>
+          <tr><th scope="row">Ohne Software lesbar</th><td>nein, nur mit Viewer</td><td>ja, als PDF</td></tr>
+          <tr><th scope="row">Regeln</th><td>EN&nbsp;16931 plus deutsche Zusatzregeln (BR-DE)</td><td>EN&nbsp;16931 bzw. Profilregeln</td></tr>
+          <tr><th scope="row">Profile</th><td>XRechnung, XRechnung Extension</td><td>MINIMUM, BASIC WL, BASIC, EN&nbsp;16931, EXTENDED, XRECHNUNG</td></tr>
+          <tr><th scope="row">E-Rechnung nach § 14 UStG</th><td>ja</td><td>ja, außer MINIMUM und BASIC&nbsp;WL</td></tr>
+          <tr><th scope="row">Typischer Einsatz</th><td>Rechnungen an Behörden (B2G)</td><td>Rechnungen zwischen Unternehmen (B2B)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Wann welches Format?</h2>
+  <ul>
+    <li><strong>Rechnung an eine Behörde:</strong> XRechnung, mit der <a href="/leitweg-id.html">Leitweg-ID</a> im Feld BT-10. Viele Rechnungseingangsplattformen nehmen auch ZUGFeRD im Profil XRECHNUNG an; im Zweifel beim Auftraggeber nachfragen.</li>
+    <li><strong>Rechnung an Unternehmen:</strong> Beide Formate sind erlaubt. ZUGFeRD ist praktisch, solange der Empfänger keine E-Rechnungssoftware hat, weil das PDF lesbar bleibt.</li>
+    <li><strong>Der Empfänger verlangt ein Format:</strong> Darauf können Sie sich einigen. Wichtig ist nur, dass es die EN&nbsp;16931 erfüllt.</li>
+  </ul>
+
+  <h2>XRechnung lesen, ZUGFeRD prüfen</h2>
+  <p>Eine XRechnung lässt sich im <a href="/xrechnung-viewer.html">XRechnung-Viewer</a> als gewohnte Rechnung anzeigen, drucken und als PDF speichern; das gilt auch für die XML in einer ZUGFeRD-PDF. Wie beide Formate im Inneren aussehen, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>. Ob eine Rechnung technisch gültig ist, zeigt der Validator unten. Ausführlicher zu den einzelnen Formaten: <a href="/xrechnung-validator.html">XRechnung-Validator</a> und <a href="/zugferd-validator.html">ZUGFeRD-Validator</a>.</p>
+
+  <h2>Was gilt bei der E-Rechnungspflicht?</h2>
+  <p>Seit dem 1. Januar 2025 müssen alle inländischen Unternehmen E-Rechnungen empfangen können, also XRechnung und ZUGFeRD ab Profil BASIC. Für den Versand gelten Übergangsfristen: Bis Ende 2026 sind noch Papierrechnungen und, mit Zustimmung des Empfängers, PDF-Rechnungen erlaubt, für Unternehmen mit höchstens 800.000&nbsp;Euro Vorjahresumsatz bis Ende 2027. Ab dem 1. Januar 2028 müssen B2B-Rechnungen zwischen inländischen Unternehmen grundsätzlich E-Rechnungen sein.</p>
+  <p>Eine gewöhnliche PDF-Rechnung ohne eingebettete XML ist keine E-Rechnung.</p>
+  <p><a href="#pruefen" class="btn-primary">Rechnung jetzt prüfen</a></p>
+</article>
+
+<section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+    <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
+    <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist besser, XRechnung oder ZUGFeRD?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Keines ist grundsätzlich besser. XRechnung ist bei Behörden Standard, ZUGFeRD ist zwischen Unternehmen beliebt, weil das PDF lesbar bleibt. Beide erfüllen die EN 16931.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist ZUGFeRD eine XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein, aber ZUGFeRD hat ein Profil XRECHNUNG. Dann steckt eine XRechnung in CII-Syntax in der PDF, und sie wird nach den XRechnung-Regeln geprüft.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Kann ich eine XRechnung als PDF verschicken?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Eine XRechnung ist eine XML-Datei. Ein PDF kann als Anlage oder Sichtkopie dienen, maßgeblich ist aber die XML. Eine Sichtkopie erzeugt der <a href="/xrechnung-viewer.html" class="text-brand-600 underline underline-offset-2 dark:text-brand-300">XRechnung-Viewer</a>.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Muss ich beide Formate empfangen können?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ohne abweichende Vereinbarung ja. Seit 2025 müssen inländische Unternehmen E-Rechnungen in allen Formaten empfangen können, die der EN 16931 entsprechen, also XRechnung und ZUGFeRD ab Profil BASIC.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Wie prüfe ich, ob meine Rechnung gültig ist?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Mit dem Validator auf dieser Seite. Er erkennt XRechnung und ZUGFeRD selbst und prüft lokal im Browser, ohne Upload.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gilt ZUGFeRD BASIC WL als E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Nein. MINIMUM und BASIC WL enthalten nicht alle Pflichtangaben der EN 16931 und gelten nach Auffassung des Bundesfinanzministeriums als sonstige Rechnung.</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Woran erkenne ich, ob eine Rechnung XRechnung oder ZUGFeRD ist?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Eine XRechnung ist eine XML-Datei (Endung .xml), eine ZUGFeRD-Rechnung eine PDF mit eingebetteter XML. Eine PDF ohne eingebettete XML ist keine E-Rechnung. Der Validator auf dieser Seite erkennt das Format automatisch und nennt es im Ergebnis.</p>
+        </details>
+    </div>
+  </div>
+</section>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">{{t "common.legal_note"}}</p>
+</div>
+<section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+  <div class="container-page">
+    <div class="max-w-2xl">
+      <h2 id="pruefen-title" class="section-title">XRechnung oder ZUGFeRD prüfen</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">Der Validator erkennt das Format selbst und prüft XRechnung mit den KoSIT-Regeln und ZUGFeRD mit den FeRD-Regeln. PDF (ZUGFeRD/Factur-X) oder XML (XRechnung, UBL, CII). Beim ersten Aufruf lädt der Browser das Prüfprogramm (ca. 5&nbsp;MB), danach läuft die Prüfung auf Ihrem Gerät; die Datei wird nicht gesendet.</p>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      {{template "validator" .}}
+  </div>
+</section>
+</main>
+{{template "footer" .}}
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>
