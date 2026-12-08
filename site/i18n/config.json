@@ -19,7 +19,8 @@
     { "file": "sw.js", "languages": ["de"] },
     { "file": "zugferd-validator.html", "languages": ["de"], "sitemap": true },
     { "file": "xrechnung-validator.html", "languages": ["de"], "sitemap": true },
-    { "file": "xrechnung-oder-zugferd.html", "languages": ["de"], "sitemap": true }
+    { "file": "xrechnung-oder-zugferd.html", "languages": ["de"], "sitemap": true },
+    { "file": "e-rechnung-kleinunternehmer.html", "languages": ["de"], "sitemap": true }
   ],
   "sitemap_extra": ["/xrechnung-viewer.html", "/xrechnung-xml-vergleichen.html", "/kosit-validator.html", "/leitweg-id.html", "/llms.txt"]
 }

@@ -17,6 +17,10 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   Formate-Karten der Startseite, in Sitemap und `llms.txt`.
 - Website: FAQ „E-Rechnung online kostenlos prüfen“ auf der Startseite; XRechnung-Viewer nennt
   E-Rechnung allgemein und erklärt, wie man eine ZUGFeRD-Rechnung öffnet.
+- Website: Ratgeber „E-Rechnung für Kleinunternehmer“ (Empfangspflicht seit 2025, keine
+  Ausstellungspflicht nach § 34a UStDV, E-Mail-Postfach genügt, kostenlos lesen, prüfen und
+  aufbewahren) mit Prüfoberfläche, nur auf Deutsch, verlinkt aus allen Fußzeilen, in Sitemap und
+  `llms.txt`.
 
 ## [1.1.0] - 2026-12-08
 

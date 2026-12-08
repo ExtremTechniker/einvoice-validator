@@ -41,6 +41,7 @@ Die Leitweg-ID adressiert E-Rechnungen an öffentliche Auftraggeber in Deutschla
 - [ZUGFeRD-Validator: Profile, E-Rechnungspflicht, häufige Fehler, Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/zugferd-validator.html)
 - [XRechnung-Validator: Varianten (UBL, CII, Extension), typische BR-DE-Fehler, Prüfung im Browser](https://xn--rechnungsprfer-qsb.eu/xrechnung-validator.html)
 - [XRechnung oder ZUGFeRD: Unterschied, Vergleichstabelle, wann welches Format](https://xn--rechnungsprfer-qsb.eu/xrechnung-oder-zugferd.html)
+- [E-Rechnung für Kleinunternehmer: Empfangspflicht seit 2025, keine Ausstellungspflicht (§ 34a UStDV), E-Mail-Postfach genügt, kostenlos lesen, prüfen und aufbewahren](https://xn--rechnungsprfer-qsb.eu/e-rechnung-kleinunternehmer.html)
 - [Fehlercodes erklärt](https://xn--rechnungsprfer-qsb.eu/fehlercodes/)
 - [Leitweg-ID: Aufbau, Prüfziffer (ISO/IEC 7064 MOD 97-10), Kennzahlen der Länder, Feld BT-10, Prüfer im Browser](https://xn--rechnungsprfer-qsb.eu/leitweg-id.html)
 - [Quelltext und Dokumentation (README)](https://github.com/ExtremTechniker/einvoice-validator)
