@@ -39,7 +39,17 @@
       "@id": "{{abs "/"}}#website",
       "url": "{{abs "/"}}",
       "name": "rechnungsprüfer.eu",
-      "inLanguage": {{json .Lang.BCP47}}
+      "alternateName": ["Rechnungsprüfer.eu", "rechnungspruefer.eu", "rechnungsprüfer.eu E-Rechnung-Validator"],
+      "inLanguage": {{json .Lang.BCP47}},
+      "publisher": { "@id": "{{abs "/"}}#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "{{abs "/"}}#organization",
+      "name": "rechnungsprüfer.eu",
+      "url": "{{abs "/"}}",
+      "logo": { "@type": "ImageObject", "url": "https://xn--rechnungsprfer-qsb.eu/icons/icon-512.png", "width": 512, "height": 512 },
+      "sameAs": ["https://github.com/ExtremTechniker/einvoice-validator"]
     },
     {
       "@type": "SoftwareApplication",
@@ -115,6 +125,7 @@
     </div>
   </div>
 </header>
+{{template "site-nav" .}}
 
 <main>
   <!-- Hero -->

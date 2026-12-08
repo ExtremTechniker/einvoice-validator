@@ -380,6 +380,7 @@
   "common.nav_vs": "XRechnung or ZUGFeRD",
   "common.nav_ku": "E-invoicing for small businesses",
   "common.nav_beispiel": "E-invoice example",
+  "common.site_nav": "Site sections",
   "common.legal_note": "This application is based on the ZUGFeRD standard and the European standard EN 16931; reproduced with permission of CEN and DIN as copyright holders. CEN, DIN, AWV and KoSIT accept no liability for this application. rechnungsprüfer.eu is not a service of FeRD, AWV, KoSIT, CEN or any authority; validation uses their official rule sets, unmodified. The content of this page is general information (as of December 2026), not tax or legal advice, and without warranty. The validation report is a technical check against these rule sets; it does not assess whether an invoice is correct in substance or compliant for tax purposes. Trademarks belong to their respective owners.",
   "index.formats.zugferd_more": "ZUGFeRD validator: profiles and common errors (German)",
   "index.formats.xr_more": "XRechnung validator: variants and BR-DE errors (German)",
