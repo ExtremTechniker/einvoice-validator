@@ -274,7 +274,7 @@ if (drop) {
       const s = document.createElement("script");
       s.src = src;
       s.onload = resolve;
-      s.onerror = () => reject(new Error("Expertenansicht nicht ladbar"));
+      s.onerror = () => reject(new Error(t("expert_load_failed")));
       document.head.append(s);
     });
   }

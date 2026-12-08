@@ -13,7 +13,7 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 - Website: mehrsprachig. Die Seiten entstehen beim Bauen (`tools/gensite`) aus Vorlagen
   (`site/pages/`) und Texten je Sprache (`site/i18n/`); Deutsch bleibt unter `/`, Englisch ist
-  neu unter `/en/` (Startseite, App mit Rechnungsansicht, Impressum, Datenschutzerklärung, Fehler
+  neu unter `/en/` (Startseite, App mit Rechnungs- und Expertenansicht, Impressum, Datenschutzerklärung, Fehler
   melden und Prüfoberfläche übersetzt; maßgeblich bleiben Impressum und Datenschutzerklärung auf
   Deutsch; der Prüfbericht selbst und der XRechnung-Viewer vorerst nur auf Deutsch; eine Seite,
   deren Hauptinhalt nicht übersetzt ist, wird `noindex` mit canonical auf die deutsche Fassung).

@@ -7,14 +7,29 @@
 // part of the validator's result (invoice.Expert as JSON): source XML,
 // origin of every field (line, end line, path, BT) and the findings.
 // Everything from the invoice is inserted as text, never as HTML.
+//
+// Texts come from assets/i18n/<lang>.js (keys js.xv.*, generated from
+// site/i18n/*.json by tools/gensite); without it (the static, German-only
+// XRechnung viewer) the German texts written here are used.
 "use strict";
 
 window.Experten = (function () {
   const { el } = window.InvoiceView;
 
+  // tr("lines", "{n} Zeilen", {n}) is the text xv.lines of the page's
+  // language, or the German one given; {name} is replaced from vars.
+  function tr(key, de, vars) {
+    const i = self.I18N;
+    const s = i && i.messages && Object.prototype.hasOwnProperty.call(i.messages, "xv." + key) ? i.messages["xv." + key] : de;
+    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
+  }
+  const locale = (self.I18N && self.I18N.messages && self.I18N.messages["iv.locale"]) || "de-DE";
+  const german = locale.startsWith("de");
+
   // German names of the business terms, as the error code pages and the
   // invoice view call them. Terms without one fall back to the label the
   // invoice view shows next to the value.
+  // Only German pages use them; elsewhere the view's own label is shown.
   const NAMES = {
     "BT-1": "Rechnungsnummer", "BT-2": "Rechnungsdatum", "BT-3": "Rechnungsart", "BT-5": "Rechnungswährung",
     "BT-9": "Fälligkeitsdatum", "BT-10": "Käuferreferenz oder Leitweg-ID", "BT-12": "Vertragsreferenz",
@@ -43,7 +58,8 @@ window.Experten = (function () {
     "BG-4": "Verkäufer", "BG-7": "Käufer", "BG-20": "Nachlass auf Dokumentebene", "BG-21": "Zuschlag auf Dokumentebene",
     "BG-23": "Steueraufschlüsselung", "BG-24": "Zusatzdokument", "BG-25": "Rechnungsposition",
   };
-  const LEVEL = { error: "Fehler", warning: "Warnung" };
+  const LEVEL = { error: tr("error", "Fehler"), warning: tr("warning", "Warnung") };
+  const btName = (bt) => (german && bt ? NAMES[bt] : undefined);
 
   // ---------- XML: tokens, lines ----------
   // Token classes: t tag, a attribute name, v attribute value, c comment,
@@ -113,7 +129,7 @@ window.Experten = (function () {
   let cur = null; // { wrap, doc, pane, code, cleanup }
   let text = (f) => f.text; // message of a finding
 
-  const fmt = (n) => new Intl.NumberFormat("de-DE").format(n);
+  const fmt = (n) => new Intl.NumberFormat(locale).format(n);
 
   function detach() {
     if (!cur) return;
@@ -124,11 +140,12 @@ window.Experten = (function () {
   }
 
   // attach shows the source XML next to doc (the rendered invoice).
-  // opts.titles: German titles of the error codes (fehlercodes/titel.json).
+  // opts.titles: German titles of the error codes (fehlercodes/titel.json),
+  // used on German pages only.
   function attach(doc, ex, opts = {}) {
     detach();
     ensureTip();
-    text = (f) => (f.code && opts.titles && opts.titles[f.code]) || f.text;
+    text = (f) => (german && f.code && opts.titles && opts.titles[f.code]) || f.text;
     const origins = ex.origins || {};
     const findings = (ex.findings || []).filter((f) => f.line > 0);
     const xmlLines = tokenize(ex.xml || "");
@@ -145,7 +162,7 @@ window.Experten = (function () {
     grid.append(left);
     left.append(doc);
 
-    const HINT = "Feld in der Rechnung berühren oder XML-Zeile anklicken. Tastatur: Tab in die Rechnung, Pfeiltasten wechseln das Feld.";
+    const HINT = tr("hint", "Feld in der Rechnung berühren oder XML-Zeile anklicken. Tastatur: Tab in die Rechnung, Pfeiltasten wechseln das Feld.");
     const status = el("p", "xv-status", HINT);
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
@@ -153,12 +170,12 @@ window.Experten = (function () {
     code.id = "xv-code";
     code.tabIndex = 0;
     code.setAttribute("role", "listbox");
-    code.setAttribute("aria-label", "Quell-XML der Rechnung, eine Zeile je Eintrag. Pfeiltasten wählen eine Zeile, Eingabetaste blendet eingeklapptes Base64 ein oder markiert das Feld der Zeile in der Rechnung.");
+    code.setAttribute("aria-label", tr("code_label", "Quell-XML der Rechnung, eine Zeile je Eintrag. Pfeiltasten wählen eine Zeile, Eingabetaste blendet eingeklapptes Base64 ein oder markiert das Feld der Zeile in der Rechnung."));
     const pane = el("section", "xv-pane @4xl:h-full @4xl:max-h-none print:hidden");
-    pane.setAttribute("aria-label", "Quell-XML");
+    pane.setAttribute("aria-label", tr("source", "Quell-XML"));
     pane.append(el("div", "flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800",
-      el("h2", "text-sm font-semibold", "Quell-XML"),
-      el("span", "text-xs text-slate-500 dark:text-slate-400", `${fmt(xmlLines.length)} Zeilen`)));
+      el("h2", "text-sm font-semibold", tr("source", "Quell-XML")),
+      el("span", "text-xs text-slate-500 dark:text-slate-400", tr("lines_n", "{n} Zeilen", { n: fmt(xmlLines.length) }))));
 
     // ---- findings ----
     const byLine = new Map(); // line → findings
@@ -180,16 +197,16 @@ window.Experten = (function () {
           body.append(a, " ");
         } else if (f.code) body.append(el("span", "font-mono", f.code), " ");
         body.append(text(f));
-        const jump = el("button", "xv-jump", `Zeile ${f.line}`);
+        const jump = el("button", "xv-jump", tr("line", "Zeile {n}", { n: f.line }));
         jump.type = "button";
-        jump.setAttribute("aria-label", `Zur Zeile ${f.line} springen${f.bt ? ", Feld " + f.bt : ""}`);
+        jump.setAttribute("aria-label", f.bt ? tr("jump_field", "Zur Zeile {n} springen, Feld {bt}", { n: f.line, bt: f.bt }) : tr("jump", "Zur Zeile {n} springen", { n: f.line }));
         jump.addEventListener("click", () => { selectLine(f.line, true, f); code.focus({ preventScroll: true }); });
         li.append(body, jump);
         list.append(li);
       });
       const n = findings.length;
       const det = el("details", "border-b border-slate-200 px-4 py-2 text-sm dark:border-slate-800",
-        el("summary", "cursor-pointer font-medium", `${n} ${n === 1 ? "Meldung" : "Meldungen"} im XML`), list);
+        el("summary", "cursor-pointer font-medium", n === 1 ? tr("findings_1", "1 Meldung im XML") : tr("findings_n", "{n} Meldungen im XML", { n })), list);
       det.open = n <= 5;
       pane.append(det);
     }
@@ -202,8 +219,8 @@ window.Experten = (function () {
     const q = el("input", "xv-find-input");
     q.type = "search";
     q.id = "xv-find";
-    q.placeholder = "Im XML suchen";
-    q.setAttribute("aria-label", "Im Quell-XML suchen. Eingabetaste: nächster Treffer, Umschalt+Eingabetaste: vorheriger.");
+    q.placeholder = tr("find", "Im XML suchen");
+    q.setAttribute("aria-label", tr("find_label", "Im Quell-XML suchen. Eingabetaste: nächster Treffer, Umschalt+Eingabetaste: vorheriger."));
     q.setAttribute("aria-controls", "xv-code");
     q.autocomplete = "off";
     q.spellcheck = false;
@@ -217,7 +234,7 @@ window.Experten = (function () {
       b.addEventListener("click", () => findStep(dir));
       return b;
     };
-    findBar.append(q, count, stepBtn("↑", "Vorheriger Treffer", -1), stepBtn("↓", "Nächster Treffer", 1));
+    findBar.append(q, count, stepBtn("↑", tr("find_prev", "Vorheriger Treffer"), -1), stepBtn("↓", tr("find_next", "Nächster Treffer"), 1));
     let lineText = null, hits = [], hit = -1, findTimer = 0;
     function findRun() {
       const needle = q.value.trim().toLowerCase();
@@ -226,7 +243,7 @@ window.Experten = (function () {
       if (!needle) { count.textContent = ""; return; }
       lineText = lineText || xmlLines.map((segs) => segs.map(([, t]) => t).join("").toLowerCase());
       lineText.forEach((t, i) => { if (t.includes(needle)) hits.push(i + 1); });
-      if (!hits.length) { count.textContent = "Keine Treffer"; return; }
+      if (!hits.length) { count.textContent = tr("find_none", "Keine Treffer"); return; }
       // the first hit from the chosen line on
       const from = active || 1;
       hit = Math.max(0, hits.findIndex((l) => l >= from));
@@ -234,7 +251,7 @@ window.Experten = (function () {
     }
     function findShow() {
       const line = hits[hit];
-      count.textContent = `${fmt(hit + 1)} von ${fmt(hits.length)}`;
+      count.textContent = tr("find_count", "{i} von {n}", { i: fmt(hit + 1), n: fmt(hits.length) });
       setActive(line);
       const r = rowAt(line);
       if (r) code.scrollTop = Math.max(0, r.offsetTop - code.clientHeight / 3);
@@ -287,7 +304,7 @@ window.Experten = (function () {
       for (const [c, t] of segs) {
         if (c === "b" && t.trim().length > 120) {
           s.append(el("span", "xml-b", t.slice(0, 60)),
-            more(`… ${fmt(t.length - 60)} weitere Zeichen Base64 einblenden`, (m) => m.replaceWith(t.slice(60))));
+            more(tr("b64_more", "… {n} weitere Zeichen Base64 einblenden", { n: fmt(t.length - 60) }), (m) => m.replaceWith(t.slice(60))));
         } else s.append(el("span", "xml-" + c, t));
       }
       return s;
@@ -316,7 +333,7 @@ window.Experten = (function () {
       const segsRange = xmlLines.slice(from - 1, to);
       const chars = segsRange.reduce((a, l) => a + l.reduce((b, [, t]) => b + t.trim().length, 0), 0);
       const r = option(el("div", "xv-row xv-fold", el("span", "xv-ln", String(from)), el("span", "xv-src",
-        more(`Zeilen ${from}–${to}: Base64-Anhang, ${fmt(chars)} Zeichen – einblenden`, () => {
+        more(tr("b64_fold", "Zeilen {from}–{to}: Base64-Anhang, {n} Zeichen – einblenden", { from, to, n: fmt(chars) }), () => {
           const f2 = document.createDocumentFragment();
           segsRange.forEach((segs, k) => f2.append(row(from + k, segs)));
           r.replaceWith(f2);
@@ -438,7 +455,7 @@ window.Experten = (function () {
 
     function label(key, e) {
       const o = origins[key] || {};
-      if (o.bt && NAMES[o.bt]) return NAMES[o.bt];
+      if (btName(o.bt)) return btName(o.bt);
       // the label the view shows: <dt> before a <dd>, column head of a cell
       const dd = e && e.closest("dd");
       if (dd && dd.previousElementSibling) return dd.previousElementSibling.textContent;
@@ -452,7 +469,7 @@ window.Experten = (function () {
     function describe(key, e) {
       const o = origins[key];
       const name = label(key, e);
-      const lines = o.end_line > o.line ? `Zeilen ${o.line}–${o.end_line}` : `Zeile ${o.line}`;
+      const lines = o.end_line > o.line ? tr("lines_range", "Zeilen {from}–{to}", { from: o.line, to: o.end_line }) : tr("line", "Zeile {n}", { n: o.line });
       return { title: [o.bt, name].filter(Boolean).join(" · "), lines, path: o.path, findings: fieldFindings.get(key) || [] };
     }
 
@@ -540,7 +557,8 @@ window.Experten = (function () {
       const msg = fs.map((f) => ` ${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`).join("");
       if (!key) {
         const o = hidden && origins[hidden];
-        status.textContent = `Zeile ${line}: ` + (o ? `${[o.bt, NAMES[o.bt]].filter(Boolean).join(" ")} wird in der Ansicht nicht angezeigt.` : "kein angezeigtes Rechnungsfeld.") + msg;
+        status.textContent = (o ? tr("st_hidden", "Zeile {n}: {field} wird in der Ansicht nicht angezeigt.", { n: line, field: [o.bt, btName(o.bt)].filter(Boolean).join(" ") })
+          : tr("st_none", "Zeile {n}: kein angezeigtes Rechnungsfeld.", { n: line })) + msg;
         hideTip();
         return;
       }
@@ -550,7 +568,7 @@ window.Experten = (function () {
       marked = markLines(origins[key].line, origins[key].end_line, "xv-hl");
       const target = selected.find(visible);
       const d = describe(key, target);
-      status.textContent = `Zeile ${line}: ${d.title} – in der Rechnung markiert.` + msg;
+      status.textContent = tr("st_marked", "Zeile {n}: {field} – in der Rechnung markiert.", { n: line, field: d.title }) + msg;
       if (target) {
         const b = target.getBoundingClientRect();
         if (b.top < 0 || b.bottom > window.innerHeight) reveal(target, fromList);
@@ -568,7 +586,7 @@ window.Experten = (function () {
       const fs = byLine.get(o.line) || [];
       const msg = fs.map((f) => ` ${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`).join("");
       const d = describe(key, e);
-      status.textContent = `Zeile ${o.line}: ${d.title} – ausgewählt.` + msg;
+      status.textContent = tr("st_selected", "Zeile {n}: {field} – ausgewählt.", { n: o.line, field: d.title }) + msg;
       showTip(e, d);
     }
     // A click into the invoice ends a selection made in the XML (line and
@@ -701,7 +719,7 @@ window.Experten = (function () {
         `${LEVEL[f.level] || f.level}${f.code ? " " + f.code : ""}: ${text(f)}`)))
       : "";
     tip.replaceChildren(...[
-      el("p", "font-semibold", d.title || "Feld"),
+      el("p", "font-semibold", d.title || tr("field", "Feld")),
       el("p", "", d.lines),
       el("p", "xv-tip-path", d.path),
       list,
