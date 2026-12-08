@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{t "index.title"}}</title>
+<meta name="description" content="{{attr "common.description"}}">
+<link rel="canonical" href="{{.BaseURL}}{{.Canonical}}">
+{{hreflang}}<meta name="robots" content="{{robots "index, follow, max-image-preview:large"}}">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="{{attr "common.llms_title"}}">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{.Lang.OGLocale}}">
+<meta property="og:site_name" content="rechnungsprüfer.eu">
+<meta property="og:url" content="{{abs "/"}}">
+<meta property="og:title" content="{{attr "index.og_title"}}">
+<meta property="og:description" content="{{attr "index.og_description"}}">
+<meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{attr "common.og_image_alt"}}">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{abs "/"}}#website",
+      "url": "{{abs "/"}}",
+      "name": "rechnungsprüfer.eu",
+      "inLanguage": {{json .Lang.BCP47}}
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "{{abs "/"}}#software",
+      "name": "einvoice-validator",
+      "alternateName": "rechnungsprüfer.eu",
+      "url": "{{abs "/"}}",
+      "description": {{json (t "index.ld.description")}},
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": {{json (t "index.ld.subcategory")}},
+      "operatingSystem": {{json (t "index.ld.os")}},
+      "softwareVersion": "__VERSION__",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "codeRepository": "https://github.com/ExtremTechniker/einvoice-validator",
+      "programmingLanguage": "Go",
+      "featureList": [
+        {{json (t "index.ld.feature1")}},
+        {{json (t "index.ld.feature2")}},
+        {{json (t "index.ld.feature3")}},
+        {{json (t "index.ld.feature4")}},
+        {{json (t "index.ld.feature5")}},
+        {{json (t "index.ld.feature6")}},
+        {{json (t "index.ld.feature7")}},
+        {{json (t "index.ld.feature8")}}
+      ],
+      "inLanguage": {{json .Lang.BCP47}}
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{{abs "/"}}#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": {{json (t "faq.q1")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a1")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q2")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a2")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q3")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a3")}} } },
+        { "@type": "Question", "name": {{json (t "faq.codes_q")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.codes_a")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q4")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a4")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q5")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a5")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q6")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a6")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q7")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a7")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q8")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a8")}} } },
+        { "@type": "Question", "name": {{json (t "faq.q9")}}, "acceptedAnswer": { "@type": "Answer", "text": {{json (t "faq.a9")}} } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body class="min-h-screen">
+<a href="#pruefen" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">{{t "index.skip"}}</a>
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur dark:border-slate-800/80 dark:bg-slate-950/85">
+  <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4 max-[360px]:gap-1.5">
+    <a href="{{url "/"}}" class="flex min-w-0 items-center gap-2 text-sm font-semibold max-[360px]:gap-1.5 max-[360px]:text-[13px] text-slate-900 sm:gap-2.5 sm:text-base dark:text-white" aria-label="{{attr "common.home_label"}}">
+      <img src="/favicon.svg" alt="" width="32" height="32" class="size-8 shrink-0 max-[360px]:size-7">
+      <span class="truncate">rechnungsprüfer<span class="text-brand-600 dark:text-brand-300">.eu</span></span>
+    </a>
+    <nav aria-label="{{attr "index.nav.label"}}" class="hidden items-center gap-6 text-sm font-medium md:flex">
+      <a href="#pruefen" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "index.nav.check"}}</a>
+      <a href="#formate" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "index.nav.formats"}}</a>
+      <a href="#integration" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "index.nav.integration"}}</a>
+      <a href="#faq" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "index.nav.faq"}}</a>
+    </nav>
+    <div class="flex items-center gap-2 max-[360px]:gap-1.5">
+    {{template "lang-switch" .}}
+    {{template "theme-switch" .}}
+    <a href="https://github.com/ExtremTechniker/einvoice-validator" class="btn-secondary !py-2 max-sm:!px-2.5" rel="noopener" aria-label="{{attr "common.github_label"}}">
+      <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-current"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span class="hidden sm:inline">GitHub</span>
+    </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_70%_-10%,var(--color-brand-100),transparent)] dark:bg-[radial-gradient(60rem_30rem_at_70%_-10%,color-mix(in_oklch,var(--color-brand-900)_60%,transparent),transparent)]"></div>
+    <div class="container-page grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr]">
+      <div>
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">{{t "index.hero.title"}}</h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+          {{t "index.hero.text"}}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#pruefen" class="btn-primary !px-5 !py-3 !text-base">{{t "common.check"}}</a>
+          <a href="#integration" class="btn-secondary !px-5 !py-3 !text-base">{{t "index.hero.integrate"}}</a>
+        </div>
+      </div>
+      <dl class="grid grid-cols-2 gap-4">
+        <div class="card">
+          <dt class="text-sm text-slate-500 dark:text-slate-400">{{t "index.stat.match"}}</dt>
+          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">219<span class="text-slate-500 dark:text-slate-400">/219</span></dd>
+          <dd class="mt-1 text-xs text-slate-500">{{t "index.stat.match_sub"}}</dd>
+        </div>
+        <div class="card">
+          <dt class="text-sm text-slate-500 dark:text-slate-400">{{t "index.stat.scenarios"}}</dt>
+          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">16</dd>
+          <dd class="mt-1 text-xs text-slate-500">{{t "index.stat.scenarios_sub"}}</dd>
+        </div>
+        <div class="card">
+          <dt class="text-sm text-slate-500 dark:text-slate-400">{{t "index.stat.data"}}</dt>
+          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">{{t "index.stat.data_value"}}</dd>
+          <dd class="mt-1 text-xs text-slate-500">{{t "index.stat.data_sub"}}</dd>
+        </div>
+        <div class="card">
+          <dt class="text-sm text-slate-500 dark:text-slate-400">{{t "index.stat.deps"}}</dt>
+          <dd class="mt-1 text-3xl font-bold text-slate-900 dark:text-white">{{t "index.stat.deps_value"}}</dd>
+          <dd class="mt-1 text-xs text-slate-500">{{t "index.stat.deps_sub"}}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Validator -->
+  <section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-16 sm:py-20 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 id="pruefen-title" class="section-title">{{t "common.check"}}</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">{{t "index.check.text"}}</p>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        {{template "validator" .}}
+    </div>
+  </section>
+
+  <!-- Formats -->
+  <section id="formate" class="py-16 sm:py-24" aria-labelledby="formate-title">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 id="formate-title" class="section-title">{{t "index.formats.title"}}</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">{{t "index.formats.text"}}</p>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <article class="card">
+          <h3 class="text-lg font-semibold">ZUGFeRD 2.5 / Factur-X 1.09</h3>
+          <p class="mt-1 text-sm text-slate-500">{{t "index.formats.zugferd_rules"}}</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> {{t "index.formats.zugferd1"}}</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> EN 16931 (COMFORT), EXTENDED</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> BASIC, BASIC WL, MINIMUM</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> {{t "index.formats.zugferd4"}}</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="text-lg font-semibold">XRechnung 3.0</h3>
+          <p class="mt-1 text-sm text-slate-500">{{t "index.formats.xr_rules"}}</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> {{t "index.formats.xr1"}}</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> UN/CEFACT CII D16B</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> XRechnung Extension</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> {{t "index.formats.xr4"}}</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="text-lg font-semibold">EN 16931</h3>
+          <p class="mt-1 text-sm text-slate-500">{{t "index.formats.en_rules"}}</p>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> {{t "index.formats.en1"}}</li>
+            <li class="flex gap-2"><span class="text-emerald-600">✓</span> CII</li>
+            <li class="flex gap-2"><span class="text-slate-400">–</span> {{t "index.formats.en3"}}</li>
+            <li class="flex gap-2"><span class="text-slate-400">–</span> {{t "index.formats.en4"}}</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section class="border-y border-slate-200 bg-slate-50 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="warum-title">
+    <div class="container-page">
+      <h2 id="warum-title" class="section-title">{{t "index.props.title"}}</h2>
+      <div class="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <h3 class="font-semibold">{{t "index.props.1_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.1_text"}}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{{t "index.props.2_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.2_text"}}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{{t "index.props.3_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.3_text"}}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{{t "index.props.4_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.4_text"}}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{{t "index.props.5_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.5_text"}}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{{t "index.props.6_title"}}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{{t "index.props.6_text"}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="py-16 sm:py-24" aria-labelledby="ablauf-title">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 id="ablauf-title" class="section-title">{{t "index.steps.title"}}</h2>
+      </div>
+      <ol class="mt-10 grid gap-4 md:grid-cols-5">
+        <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">1</span><h3 class="mt-2 font-semibold">{{t "index.steps.1_title"}}</h3><p class="mt-1 text-sm">{{t "index.steps.1_text"}}</p></li>
+        <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">2</span><h3 class="mt-2 font-semibold">{{t "index.steps.2_title"}}</h3><p class="mt-1 text-sm">{{t "index.steps.2_text"}}</p></li>
+        <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">3</span><h3 class="mt-2 font-semibold">{{t "index.steps.3_title"}}</h3><p class="mt-1 text-sm">{{t "index.steps.3_text"}}</p></li>
+        <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">4</span><h3 class="mt-2 font-semibold">{{t "index.steps.4_title"}}</h3><p class="mt-1 text-sm">{{t "index.steps.4_text"}}</p></li>
+        <li class="card !p-5"><span class="text-sm font-bold text-brand-600 dark:text-brand-300">5</span><h3 class="mt-2 font-semibold">{{t "index.steps.5_title"}}</h3><p class="mt-1 text-sm">{{t "index.steps.5_text"}}</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Integration -->
+  <!-- Cloudflare Email Obfuscation (für die Adresse im Impressum) hält "curl -F file=@rechnung.xml" für eine Adresse -->
+  <!--email_off-->
+  <section id="integration" class="border-y border-slate-200 bg-slate-50 py-16 sm:py-24 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="integration-title">
+    <div class="container-page">
+      <div class="max-w-2xl">
+        <h2 id="integration-title" class="section-title">{{t "index.int.title"}}</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">{{t "index.int.text"}}</p>
+      </div>
+
+      <div class="mt-10" data-tabs>
+        <div role="tablist" aria-label="{{attr "index.int.tabs"}}" class="inline-flex flex-wrap gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/70">
+          <button role="tab" class="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="true">{{t "index.int.tab_docker"}}</button>
+          <button role="tab" class="tab" id="tab-compose" aria-controls="panel-compose" aria-selected="false" tabindex="-1">Docker Compose</button>
+          <button role="tab" class="tab" id="tab-helm" aria-controls="panel-helm" aria-selected="false" tabindex="-1">Kubernetes (Helm)</button>
+          <button role="tab" class="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">{{t "index.int.tab_cli"}}</button>
+          <button role="tab" class="tab" id="tab-ci" aria-controls="panel-ci" aria-selected="false" tabindex="-1">CI / GitHub Actions</button>
+          <button role="tab" class="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" tabindex="-1">{{t "index.int.tab_api"}}</button>
+        </div>
+
+        <div role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 class="font-semibold">{{t "index.int.docker_title"}}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{{t "index.int.docker_text1"}}</p>
+            <p class="mt-3 text-sm leading-relaxed">{{t "index.int.docker_text2"}}</p>
+          </div>
+<pre class="code"><code>{{t "index.code.docker"}}</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-compose" aria-labelledby="tab-compose" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">{{t "index.int.compose_title"}}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{{t "index.int.compose_text1"}}</p>
+            <p class="mt-3 text-sm leading-relaxed">{{t "index.int.compose_text2"}}</p>
+          </div>
+<pre class="code"><code>{{t "index.code.compose"}}</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-helm" aria-labelledby="tab-helm" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">{{t "index.int.helm_title"}}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{{t "index.int.helm_text1"}}</p>
+            <p class="mt-3 text-sm leading-relaxed">{{t "index.int.helm_text2"}}</p>
+          </div>
+<pre class="code"><code>{{t "index.code.helm"}}</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">{{t "index.int.cli_title"}}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{{t "index.int.cli_text1"}}</p>
+            <p class="mt-3 text-sm leading-relaxed">{{t "index.int.cli_text2"}}</p>
+          </div>
+<pre class="code"><code>{{t "index.code.cli"}}</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+          <div>
+            <h3 class="font-semibold">{{t "index.int.ci_title"}}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{{t "index.int.ci_text1"}}</p>
+            <p class="mt-3 text-sm leading-relaxed">{{t "index.int.ci_text2"}}</p>
+          </div>
+<pre class="code"><code>{{t "index.code.ci"}}</code></pre>
+        </div>
+
+        <div role="tabpanel" id="panel-api" aria-labelledby="tab-api" class="mt-6" hidden>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <table class="w-full text-left text-sm">
+              <caption class="px-5 pt-4 text-left font-mono text-sm font-semibold text-slate-900 dark:text-white">POST /api/v1/validate</caption>
+              <thead class="text-xs uppercase tracking-wider text-slate-500"><tr><th scope="col" class="px-5 py-3">{{t "index.api.param"}}</th><th scope="col" class="px-5 py-3">{{t "index.api.values"}}</th><th scope="col" class="px-5 py-3">{{t "index.api.meaning"}}</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr><td class="px-5 py-3 font-mono">Body</td><td class="px-5 py-3">{{t "index.api.body"}}</td><td class="px-5 py-3">{{t "index.api.body_text"}}</td></tr>
+                <tr><td class="px-5 py-3 font-mono">format</td><td class="px-5 py-3 font-mono">json · html · xml · text · jsonl · junit</td><td class="px-5 py-3">{{t "index.api.format_text"}}</td></tr>
+                <tr><td class="px-5 py-3 font-mono">report</td><td class="px-5 py-3 font-mono">full · short · clerk · kosit</td><td class="px-5 py-3">{{t "index.api.report_text"}}</td></tr>
+                <tr><td class="px-5 py-3 font-mono">min_level</td><td class="px-5 py-3 font-mono">information · warning · error</td><td class="px-5 py-3">{{t "index.api.min_level_text"}}</td></tr>
+                <tr><td class="px-5 py-3 font-mono">location</td><td class="px-5 py-3 font-mono">false</td><td class="px-5 py-3">{{t "index.api.location_text"}}</td></tr>
+                <tr><td class="px-5 py-3 font-mono">max_messages</td><td class="px-5 py-3 font-mono">{{t "index.api.number"}}</td><td class="px-5 py-3">{{t "index.api.max_text"}}</td></tr>
+              </tbody>
+            </table>
+          </div>
+<pre class="code mt-6"><code>{{t "index.code.response"}}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!--/email_off-->
+
+  <!-- FAQ -->
+  <section id="faq" class="py-16 sm:py-24" aria-labelledby="faq-title">
+    <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <h2 id="faq-title" class="section-title">{{t "index.faq.title"}}</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">{{t "index.faq.text"}}</p>
+      </div>
+      <div class="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+        <details class="group py-5" open>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q1"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a1"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q2"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a2"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q3"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a3"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.codes_q"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          {{t "faq.codes_html"}}
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q4"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a4"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q5"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a5"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q6"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a6"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q7"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a7"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q8"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a8"}}</p>
+        </details>
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">{{t "faq.q9"}}<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">{{t "faq.a9"}}</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="container-page py-10 text-sm">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="font-semibold text-slate-900 dark:text-white">rechnungsprüfer.eu <span class="font-normal text-slate-500">· einvoice-validator __VERSION__</span></p>
+      <nav aria-label="{{attr "common.legal_nav"}}" class="flex flex-wrap gap-x-6 gap-y-2">
+        {{template "content-links" .}}
+        <a href="{{url "/impressum.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.imprint"}}</a>
+        <a href="{{url "/datenschutz.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.privacy"}}</a>
+        <a href="{{url "/fehler-melden.html"}}" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.report_bug"}}</a>
+        <a href="/lizenzen/NOTICE.txt" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.licenses"}}</a>
+        <a href="https://github.com/ExtremTechniker/einvoice-validator" rel="noopener" class="hover:text-brand-600 dark:hover:text-brand-300">{{t "common.source"}}</a>
+        {{template "lang-links" .}}
+      </nav>
+    </div>
+    <p class="mt-6 max-w-4xl text-xs leading-relaxed text-slate-500">
+      {{t "index.footer.disclaimer"}}
+    </p>
+  </div>
+</footer>
+
+<script src="/assets/i18n/{{.Lang.Code}}.js?v=__VERSION__" defer></script>
+<script src="/assets/app.js?v=__VERSION__" defer></script>
+</body>
+</html>

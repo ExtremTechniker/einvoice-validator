@@ -2,13 +2,19 @@
 
 // Command wasm runs the validator in the browser (GOOS=js GOARCH=wasm). It
 // registers einvoiceValidate(bytes Uint8Array, name string, opts object) →
-// Promise<{json, html, text}> on the global object. Nothing leaves the
-// browser: rules and engine are compiled in.
+// Promise<{verdict, advice, json, html, text, xml, invoice, invoice_xml,
+// expert}> on the global object. Only with opts.invoice or opts.expert set
+// (viewer, installed app): invoice is the content for the viewer (JSON of
+// invoice.Data, empty if unreadable), invoice_xml the XML embedded in a
+// PDF. With the option expert=true, expert is the JSON of invoice.Expert:
+// source XML, origin of every field and the errors placed in the XML.
+// Nothing leaves the browser: rules and engine are compiled in.
 package main
 
 import (
 	"context"
 	"encoding/json"
+	"strconv"
 	"syscall/js"
 	"time"
 
@@ -90,12 +96,40 @@ func validate(eng *engine.Engine, data []byte, name string, get func(string) str
 	view := rep.View(opts)
 	j, _ := json.Marshal(server.Result{Source: src, Report: view, DurationMS: time.Since(start).Milliseconds()})
 	title, advice := rep.ClerkVerdict()
-	return map[string]any{
+	out := map[string]any{
 		"verdict": title,
 		"advice":  advice,
 		"json":    string(j),
 		"html":    string(view.HTML()),
 		"text":    view.Text(),
 		"xml":     string(rep.XML()),
-	}, nil
+		"invoice": "",
+	}
+	// Reading the invoice parses the document a second time: only for the
+	// pages that show it.
+	expert, _ := strconv.ParseBool(get("expert"))
+	if get("invoice") == "" && !expert {
+		return out, nil
+	}
+	var inv *invoice.Data
+	if expert {
+		// all messages with their locations, whatever the report variant
+		d, ex, err := invoice.ReadExpert(doc, rep.Messages)
+		if err == nil {
+			inv = d
+			b, _ := json.Marshal(ex)
+			out["expert"] = string(b)
+		}
+	} else if d, err := invoice.Read(doc); err == nil {
+		inv = d
+	}
+	if inv != nil {
+		inv.Profile = src.Profile
+		b, _ := json.Marshal(inv)
+		out["invoice"] = string(b)
+	}
+	if src.Type == "pdf" {
+		out["invoice_xml"] = string(doc)
+	}
+	return out, nil
 }

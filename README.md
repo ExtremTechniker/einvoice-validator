@@ -121,6 +121,19 @@ einvoice-validator version
 einvoice-validator healthcheck   # Exit 0, wenn der Dienst auf $LISTEN bereit ist (Container-Healthcheck)
 ```
 
+### Konfiguration
+
+Umgebungsvariablen (`RULES_DIR`, `RULES_SCENARIOS` und `REPORT_XSL` gelten auch für `check`):
+
+| Variable | Default | |
+|---|---|---|
+| `LISTEN` | `:8080` | Adresse des Dienstes |
+| `RULES_DIR` | – | statt der eingebetteten Regelwerke: KoSIT-Konfigurationsordner, mit `:` getrennt, der erste hat Vorrang |
+| `RULES_SCENARIOS` | `scenarios.xml` | Szenariodatei relativ zu jedem `RULES_DIR` |
+| `REPORT_XSL` | – | KoSIT-Report-XSL statt der der Konfiguration |
+| `MAX_BODY_MB` | `20` | größte angenommene Datei, darüber 413 |
+| `LOG_FORMAT` | `json` | oder `text` |
+
 ### Binaries
 
 Zu jedem Release liegen fertige Binaries unter
@@ -152,8 +165,9 @@ docker run --rm -v "$PWD/eingang:/data:ro" ghcr.io/extremtechniker/einvoice-vali
   check -f junit /data > junit.xml   # Ordner: alle .xml/.pdf darin (im Container expandiert kein Glob)
 ```
 
-Das Image ist distroless (keine Shell, kein curl) und läuft als UID 65532; eingebundene Dateien
-müssen für alle lesbar sein. Für Healthchecks prüft sich das Binary selbst:
+Der Dienst lauscht im Container auf **8080**, braucht kein Volume und kommt mit ~150 MiB
+Speicher aus. Das Image ist distroless (keine Shell, kein curl) und läuft als UID 65532;
+eingebundene Dateien müssen für alle lesbar sein. Für Healthchecks prüft sich das Binary selbst:
 `/einvoice-validator healthcheck`.
 
 ### Docker Compose
@@ -194,15 +208,6 @@ Tag erstellt der Job `release` außerdem das GitHub-Release mit den Binaries fü
 Windows (amd64, arm64), `SHA256SUMS` und `.sha256` je Binary; die Release-Notes sind der Abschnitt
 der Version aus [CHANGELOG.md](CHANGELOG.md) (`tools/release-notes.sh`). Fehlt er, scheitert
 schon der Test-Job des Tags, bevor Image und Chart veröffentlicht werden.
-
-| Variable | Default | |
-|---|---|---|
-| `LISTEN` | `:8080` | |
-| `RULES_DIR` | – | statt der eingebetteten Regelwerke: KoSIT-Konfigurationsordner, mit `:` getrennt, der erste hat Vorrang |
-| `RULES_SCENARIOS` | `scenarios.xml` | Szenariodatei relativ zu jedem `RULES_DIR` |
-| `REPORT_XSL` | – | KoSIT-Report-XSL statt der der Konfiguration |
-| `MAX_BODY_MB` | `20` | |
-| `LOG_FORMAT` | `json` | oder `text` |
 
 ## Regelwerke
 
@@ -247,8 +252,7 @@ Beide `scenarios.xml` laufen auch im KoSIT-Validator (`java -jar validator.jar -
 
 `POST /validator` antwortet im Format des früheren PHP-Dienstes `xrechnung-validator`
 (`{filename, command_line, exit_code, output, result}`), damit bestehende Clients weiterlaufen.
-Der Container lauscht auf **8080**, läuft als UID 65532 (distroless, ohne Shell) und braucht
-kein Volume; ~150 MiB Speicher reichen.
+`exit_code`: 0 = akzeptiert, 1 = abgelehnt, 2 = kein lesbares PDF/XML (dann trotzdem Status 200).
 
 ## Lizenz
 
@@ -289,17 +293,89 @@ XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schema
 
 ## Website
 
-`site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten, Tailwind CSS
+`site/` ist die Website https://rechnungsprüfer.eu (GitHub Pages): statische Seiten auf Deutsch
+und Englisch, Tailwind CSS
 (lokal gebaut, keine CDNs) und der Validator als WebAssembly (`cmd/wasm`), der die Rechnung im
 Browser prüft. Sie ist als App installierbar (PWA: startet `app.html` mit nur dem Validator, offline nutzbar, „Öffnen mit“ für PDF/XML; der
 Service Worker wird nur in der installierten App registriert). Gebaut und veröffentlicht wird sie
 von `.github/workflows/pages.yml`.
 
+Lokal (braucht Go, Node und Python 3):
+
 ```sh
-cd site && npm ci && ./build.sh       # → site/dist
-python3 -m http.server -d dist 8000   # http://localhost:8000
+cd site
+npm ci              # einmal: Tailwind CLI installieren
+npm run dev         # bauen und Dev-Server starten: http://localhost:8000
 ```
 
-Vor dem ersten Veröffentlichen die Platzhalter in `site/static/impressum.html` und
-`datenschutz.html` ausfüllen; in CI bricht `build.sh` sonst ab. `og.png` entsteht aus
-`site/src/og.html` (Befehl steht in der Datei).
+| Befehl (in `site/`) | |
+|---|---|
+| `npm run dev` | `build.sh` und danach `npm run serve` |
+| `npm run build` | nur bauen (`./build.sh` → `site/dist`) |
+| `npm run serve` | nur `site/dist` ausliefern; anderer Port: `PORT=9000 npm run serve` |
+
+Der Server läuft weiter, wenn man in einem zweiten Terminal neu baut (`npm run build`): `build.sh`
+leert `dist/`, statt es zu ersetzen. Danach die Seite neu laden. Der Service Worker (Cache) ist nur in
+der installierten App aktiv; im Browser-Tab kommt nach dem Neuladen immer der neue Stand.
+
+Unter `/fehlercodes/` hat jeder Fehlercode der eingebauten Regelwerke eine eigene Seite (Bedeutung,
+Lösung, betroffene Felder, Stufe je Szenario, Schematron-Test) und eine eigene Sitemap
+(`sitemap-fehlercodes.xml`; `sitemap.xml` ist ein Index auf sie und `sitemap-seiten.xml`). `build.sh` erzeugt sie mit
+`go run ./tools/genfehlercodes` aus `rules/` und den Texten in `site/src/fehlercodes/`: dort
+stehen die Seitenvorlagen (`templates.html`) und die handgeschriebenen Erklärungen (`*.md`, ein
+Abschnitt `# CODE` je Regel: Titel, Erklärung, `---`, Lösung). Regeln ohne eigenen Text bekommen
+ihn aus Vorlagen in `tools/genfehlercodes/families.go`. Ein Text für einen Code, den es in den
+Regelwerken nicht gibt, bricht den Build ab.
+
+`xrechnung-viewer.html` zeigt eine Rechnung lesbar an: Die WebAssembly liefert neben dem
+Prüfergebnis die Rechnungsdaten (`invoice.Read`, UBL und CII), `assets/viewer.js` stellt sie dar.
+
+`og.png` entsteht aus `site/src/og.html` (Befehl steht in der Datei).
+
+### Sprachen und Texte (i18n)
+
+Die Seiten gibt es in mehreren Sprachen: Deutsch ist die Standardsprache unter `/`, jede
+weitere Sprache liegt in einem Unterverzeichnis (`/en/`, `/en/impressum.html` …). `build.sh`
+erzeugt sie mit `tools/gensite` aus Vorlagen und Übersetzungsdateien:
+
+| Pfad | Inhalt |
+| --- | --- |
+| `site/i18n/config.json` | Sprachen (Code, Name, `bcp47`, `og_locale`, `published`), Seiten, Basis-URL |
+| `site/i18n/<sprache>.json` | Texte als `"schlüssel": "Text"`; HTML ist erlaubt, Links mit ``{{url `/impressum.html`}}`` |
+| `site/i18n/<sprache>/NAME.html` | lange Texte (Schlüssel `NAME`), z. B. `impressum.body.html` |
+| `site/pages/*` | Vorlagen (Go `text/template`), `_partials.html` mit Kopfzeile, Fußzeile, Sprachumschalter, Prüfoberfläche |
+| `site/static/` | Dateien ohne Text, unverändert kopiert (Skripte, Bilder, `llms.txt`, `robots.txt`) |
+
+In den Vorlagen: `{{t "schlüssel"}}` (Text der Seitensprache, HTML ungeprüft), `{{attr "schlüssel"}}`
+(derselbe Text maskiert, für Attributwerte wie `content="…"`, `aria-label="…"`), `{{url "/pfad"}}` (Pfad in der
+Seitensprache), `{{abs "/"}}` (absolute Adresse), `{{hreflang}}` (Alternativ-Links),
+`{{robots "index, follow"}}`, `{{.BaseURL}}{{.Canonical}}` (canonical), `{{json …}}` (für JSON-LD, Manifest und Skripte), `{{langOf "schlüssel"}}`
+(` lang="de-DE"`, wenn der Text fehlt und Deutsch einspringt). Texte für JavaScript haben den
+Präfix `js.`; der Build schreibt sie nach `assets/i18n/<sprache>.js`, die Skripte holen sie mit
+`I18N.t("schlüssel", { name: … })` und Pfade mit `I18N.url("/pfad")`.
+
+- **Text ergänzen oder ändern:** Schlüssel in `site/i18n/de.json` anlegen (Deutsch muss jeden
+  Schlüssel haben, sonst bricht der Build ab), in der Vorlage bzw. im Skript verwenden und in den
+  anderen Sprachdateien übersetzen. Fehlt eine Übersetzung, steht dort der deutsche Text; der
+  Build meldet, wie viele fehlen (`go run ./tools/gensite -v` listet sie, `-strict` macht daraus
+  einen Fehler).
+- **Sprache ergänzen:** Eintrag in `languages` in `config.json` mit `"published": false`, dazu
+  `site/i18n/<code>.json` (anfangs `{}`). Die Seiten werden dann unter `/<code>/` gebaut, sind
+  aber `noindex` und weder im Sprachumschalter noch in hreflang oder der Sitemap. Ist die
+  Übersetzung fertig, `"published": true` setzen. Vorbereitet sind `es`, `it` und `fr`.
+- **Seite ergänzen:** Vorlage in `site/pages/`, Eintrag in `pages` in `config.json`
+  (`sitemap: true` für die Sitemap, `languages` um sie auf einzelne Sprachen zu beschränken, wie
+  bei `404.html` und `sw.js`; `main` mit dem Schlüssel des Hauptinhalts: fehlt er in einer
+  Sprache, gilt die Seite dort als nicht übersetzt – `noindex`, canonical auf die deutsche
+  Fassung, nicht in hreflang und Sitemap; `offline: true` hält sie in der installierten App
+  offline vor; `error: true` für die 404-Seite, deren Sprachumschalter auf die Startseiten führt).
+
+Die Sitemap `sitemap.xml` ist ein Index aller `sitemap-*.xml` in `dist/` (am Ende von `build.sh`
+mit `gensite -sitemap-index` geschrieben); `gensite` schreibt
+`sitemap-seiten.xml` mit hreflang-Angaben. Weitere Generatoren (etwa für die Fehlercode-Seiten)
+legen ihre eigene `sitemap-*.xml` ab und erscheinen damit automatisch im Index.
+
+Noch nicht übersetzt sind der Prüfbericht selbst (HTML aus `internal/report`, immer Deutsch) und
+die statischen Seiten in `site/static/` (XRechnung-Viewer, Leitweg-ID, KoSIT-Vergleich). Die
+Rechnungsansicht (`assets/invoice-view.js`) holt ihre Texte aus `js.iv.*`; ohne `I18N` (im
+deutschen Viewer) nimmt sie die deutschen Texte aus dem Skript.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{.Lang.Code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{t "impressum.title"}} | rechnungsprüfer.eu</title>
+<meta name="description" content="{{attr "impressum.description"}}">
+<link rel="canonical" href="{{.BaseURL}}{{.Canonical}}">
+{{hreflang}}<meta name="robots" content="{{robots "noindex, follow"}}">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="{{url "/manifest.webmanifest"}}">
+<meta name="apple-mobile-web-app-title" content="{{attr "common.short_name"}}">
+<script src="/assets/theme.js?v=__VERSION__"></script>
+<link rel="stylesheet" href="/assets/site.css?v=__VERSION__">
+</head>
+<body class="flex min-h-screen flex-col">
+{{template "header" .}}
+<main class="container-page flex-1 py-12 sm:py-16">
+{{if langOf "impressum.body"}}<p class="mb-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-900">{{t "legal.only_default"}}</p>
+{{end}}<article class="prose-legal"{{langOf "impressum.body"}}>
+{{t "impressum.body"}}
+</article>
+</main>
+{{template "footer" .}}
+</body>
+</html>

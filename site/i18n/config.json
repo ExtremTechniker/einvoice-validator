@@ -1,0 +1,22 @@
+{
+  "base_url": "https://xn--rechnungsprfer-qsb.eu",
+  "default": "de",
+  "languages": [
+    { "code": "de", "name": "Deutsch", "bcp47": "de-DE", "og_locale": "de_DE", "published": true },
+    { "code": "en", "name": "English", "bcp47": "en", "og_locale": "en_GB", "published": true },
+    { "code": "es", "name": "Español", "bcp47": "es", "og_locale": "es_ES", "published": false },
+    { "code": "it", "name": "Italiano", "bcp47": "it", "og_locale": "it_IT", "published": false },
+    { "code": "fr", "name": "Français", "bcp47": "fr", "og_locale": "fr_FR", "published": false }
+  ],
+  "pages": [
+    { "file": "index.html", "sitemap": true, "offline": true },
+    { "file": "app.html", "offline": true },
+    { "file": "impressum.html", "main": "impressum.body", "offline": true },
+    { "file": "datenschutz.html", "sitemap": true, "main": "datenschutz.body", "offline": true },
+    { "file": "fehler-melden.html", "offline": true },
+    { "file": "404.html", "languages": ["de"], "error": true },
+    { "file": "manifest.webmanifest", "offline": true },
+    { "file": "sw.js", "languages": ["de"] }
+  ],
+  "sitemap_extra": ["/xrechnung-viewer.html", "/xrechnung-xml-vergleichen.html", "/kosit-validator.html", "/leitweg-id.html", "/llms.txt"]
+}

@@ -9,8 +9,82 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Hinzugefügt
+
+- Website: mehrsprachig. Die Seiten entstehen beim Bauen (`tools/gensite`) aus Vorlagen
+  (`site/pages/`) und Texten je Sprache (`site/i18n/`); Deutsch bleibt unter `/`, Englisch ist
+  neu unter `/en/` (Startseite, App mit Rechnungs- und Expertenansicht, Impressum, Datenschutzerklärung, Fehler
+  melden und Prüfoberfläche übersetzt; maßgeblich bleiben Impressum und Datenschutzerklärung auf
+  Deutsch; der Prüfbericht selbst und der XRechnung-Viewer vorerst nur auf Deutsch; eine Seite,
+  deren Hauptinhalt nicht übersetzt ist, wird `noindex` mit canonical auf die deutsche Fassung).
+  Sprachumschalter in
+  Kopf- und Fußzeile, `hreflang`-Links, Sitemap je Sprache (`sitemap.xml` ist jetzt ein Index),
+  App-Manifest je Sprache, Offline-Kopie der App in allen freigeschalteten Sprachen. Spanisch,
+  Italienisch und Französisch sind als Entwurf angelegt (gebaut, aber `noindex` und nicht
+  verlinkt). Wie man Texte und Sprachen ergänzt, steht in der README unter „Sprachen und Texte“.
+  Die übrigen Seiten (XRechnung-Viewer, KoSIT-Vergleich, Leitweg-ID, XML-Vergleich,
+  Fehlercodes) gibt es vorerst nur auf Deutsch.
+- Website: Seite `/leitweg-id.html` mit Prüfer für die Leitweg-ID (Aufbau, Länderkennzahl,
+  Prüfziffer nach ISO/IEC 7064 MOD 97-10; berechnet fehlende oder falsche Prüfziffern) und
+  Erklärung nach der Format-Spezifikation 2.0.2 der KoSIT: Aufbau, Berechnung, Feld BT-10, Peppol
+  (Schema 0204), Herkunft, B2B. Alles im Browser. Verlinkt von Fußzeile, Startseite, Viewer und
+  BR-DE-15.
+- Fehlercode-Seiten der Syntaxregeln (UBL-CR, UBL-SR, CII-SR …): XML-Beispiel der betroffenen
+  Stelle, bei CII das zugehörige ZUGFeRD-Feld (Profil EXTENDED oder übergeordnetes Feld) und
+  verwandte Regeln zum selben Element.
+- XRechnung-Viewer: Abschnitte „XRechnung in PDF umwandeln“ und „Auf Mac, Windows, Linux und
+  Handy“ mit passenden Fragen und Antworten; Titel und Beschreibung geschärft.
+- XRechnung-Viewer und App: Schalter „Expertenansicht“. Zeigt neben der Rechnung das Quell-XML
+  (bei ZUGFeRD die eingebettete XML) mit Zeilennummern und Syntaxhervorhebung, lange
+  Base64-Anhänge eingeklappt; im Viewer auf voller Fensterbreite, mobil untereinander. Feld und XML sind beidseitig verknüpft:
+  Darüberfahren oder Fokussieren eines Feldes markiert sein Element und nennt BT-Nummer, deutschen
+  Namen, Zeile und Pfad; ein Klick auf eine XML-Zeile (oder Pfeiltasten und Eingabetaste) markiert
+  das Feld. Fehler und Warnungen der Prüfung stehen an ihrer XML-Zeile und, wo zuordenbar, am Feld,
+  mit Link auf die Fehlercode-Seite. Das Skript (`assets/experten.js`) wird nur bei eingeschaltetem
+  Schalter geladen; die Wahl steht im Local Storage (`rp-expertenansicht`, Datenschutzerklärung
+  ergänzt). Dafür schreibt `internal/invoice` die Herkunft jedes Feldes mit (`ReadDocument`,
+  `ReadExpert`), `xmltree.Document.Resolve` löst Schematron-Fundorte auf Elemente auf, und das
+  WebAssembly-Programm liefert mit der Option `expert=true` Quell-XML, Herkunft und Fehlerorte.
+- Website: Seite `/xrechnung-xml-vergleichen.html` (XRechnung-XML lesen, Feld BT-… finden, Fehler
+  in der XRechnung finden) mit Pfadtabelle für UBL und CII und FAQ; in Sitemap und `llms.txt`.
+- Website: Vergleichsseite `/kosit-validator.html` (KoSIT-Validator online und ohne Java):
+  Unterschiede in einer Tabelle, wie die Übereinstimmung geprüft wird, wo es Abweichungen gibt und
+  wann der KoSIT-Validator die bessere Wahl ist; mit FAQ.
+- Website: XRechnung-Viewer (`/xrechnung-viewer.html`) für Nicht-Techniker. Zeigt XRechnung und
+  ZUGFeRD/Factur-X als gewohnte Rechnung an (Absender, Empfänger, Positionen, Nachlässe, USt. je
+  Satz, Zahlbetrag, Bankverbindung, Hinweise), mit Drucken/als PDF speichern, Anhängen zum
+  Herunterladen und bei PDFs der eingebetteten XML. Nebenbei wird die Rechnung geprüft; Fehler
+  erscheinen mit den deutschen Titeln der Fehlercode-Seiten (`fehlercodes/titel.json`). Alles im
+  Browser, ohne Upload. Dafür liest `internal/invoice` (`Read`) die Rechnungsdaten aus UBL und CII.
+- App (PWA): nach dem Öffnen einer Rechnung die Reiter „Rechnung“ (Ansicht wie im XRechnung-Viewer,
+  drucken, eingebettete XML herunterladen) und „Prüfbericht“. Mit „Öffnen mit“ geöffnete Dateien
+  starten bei „Rechnung“. Viewer und Ansicht sind offline verfügbar.
+- Website: eine Seite je Fehlercode unter `/fehlercodes/` (z. B. `/fehlercodes/BR-DE-15.html`),
+  erzeugt von `tools/genfehlercodes` aus den eingebauten Regelwerken: was die Regel bedeutet, wie
+  man den Fehler behebt, betroffene Rechnungsfelder, Stufe je Prüfszenario (inklusive
+  `customLevel` der KoSIT) sowie Kontext und XPath-Test aus dem Schematron. Für alle Regeln von
+  KoSIT, PEPPOL, EN 16931 (BR, BR-CO, BR-CL) und die Syntaxregeln gibt es deutsche Erklärungen
+  (handgeschrieben in `site/src/fehlercodes/*.md` oder aus Vorlagen für USt-Kategorien,
+  Nachkommastellen und UBL/CII-Syntaxregeln). Dazu eine Übersicht mit Suche und eine eigene Sitemap
+  `sitemap-fehlercodes.xml`; `sitemap.xml` ist jetzt ein Sitemap-Index auf sie und auf
+  `sitemap-seiten.xml` mit den übrigen Seiten. Im Prüfbericht auf der Website führen die Codes direkt zu ihrer Seite.
+- Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
+  Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
+  oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite
+  verlinkt sie bei unerwarteten Fehlern und unter jedem Ergebnis; die Fehlermeldung wird im
+  Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
+  ergänzt.
+
+### Geändert
+
+- Website: Das Prüfprogramm (WebAssembly, ca. 5 MB) wird erst mit der ersten Datei geladen statt
+  schon beim Aufruf der Seite; wer nur liest, lädt es nicht herunter. Die App lädt es weiterhin
+  beim Start.
+
 ### Behoben
 
+- Fehlercode-Seiten BR-DE-15, BR-63 und PEPPOL-EN16931-R010: Die Beispiel-Leitweg-ID
+  `04011000-12345-67` hatte eine falsche Prüfziffer; jetzt `04011000-12345-03`.
 - Website: Im Dunkelmodus war der Prüfbericht in allen Varianten unlesbar (weiße Schrift auf
   weißem Grund). Die HTML-Berichte zeichnen jetzt ihren eigenen Hintergrund und haben im
   Dunkelmodus hellere Rot-, Gelb- und Blautöne; der Bericht der KoSIT-Report-XSL, der nur für
@@ -18,15 +92,6 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 - Website: Die Kopfzeile von Impressum, Datenschutz und 404-Seite war auf Handys zu breit (Name
   abgeschnitten, Knopf „Rechnung prüfen“ ragte heraus), die der Startseite bei 320 px; jetzt
   passt sie ab 320 px Breite.
-  
-### Hinzugefügt
-
-- Website: Seite „Fehler melden“. Sie stellt eine Meldung zusammen (Art des Problems,
-  Beschreibung, änderbare technische Angaben), die Besucher selbst als GitHub-Issue, per E-Mail
-  oder über die Zwischenablage abschicken; die Seite sendet und speichert nichts. Die Prüfseite
-  verlinkt sie bei unerwarteten Fehlern und unter jedem Ergebnis; die Fehlermeldung wird im
-  Adressfragment übergeben, das nicht an den Server geht. Datenschutzerklärung um Abschnitt 7
-  ergänzt.
 
 ## [1.0.1] - 2026-12-04
 
