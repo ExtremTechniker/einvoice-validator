@@ -9,6 +9,8 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+## [1.1.0] - 2026-12-08
+
 ### Hinzugefügt
 
 - Website: mehrsprachig. Die Seiten entstehen beim Bauen (`tools/gensite`) aus Vorlagen
@@ -140,6 +142,7 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 - Container-Image für linux/amd64 und linux/arm64, Helm-Chart (OCI) und Docker-Compose-Beispiel.
 - Website rechnungsprüfer.eu: Prüfung im Browser (WebAssembly, ohne Upload), installierbar als App.
 
-[Unveröffentlicht]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.0.1...HEAD
+[Unveröffentlicht]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ExtremTechniker/einvoice-validator/releases/tag/v1.0.0
