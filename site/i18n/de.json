@@ -380,6 +380,7 @@
   "common.nav_vs": "XRechnung oder ZUGFeRD",
   "common.nav_ku": "E-Rechnung für Kleinunternehmer",
   "common.nav_beispiel": "E-Rechnung Beispiel",
+  "common.legal_note": "Diese Anwendung beruht auf dem ZUGFeRD-Standard und der europäischen Norm EN 16931; die Wiedergabe erfolgt mit Erlaubnis des CEN und des DIN als Inhaber des Copyrights. CEN, DIN, AWV und KoSIT übernehmen keine Haftung für diese Anwendung. rechnungsprüfer.eu ist kein Angebot von FeRD, AWV, KoSIT, CEN oder einer Behörde; geprüft wird mit deren offiziellen Regelwerken, unverändert übernommen. Die Inhalte dieser Seite sind allgemeine Informationen (Stand: Dezember 2026), keine Steuer- oder Rechtsberatung, und ohne Gewähr. Der Prüfbericht ist eine technische Prüfung gegen diese Regelwerke; ob eine Rechnung inhaltlich richtig und steuerlich ordnungsgemäß ist, beurteilt er nicht. Genannte Marken gehören ihren Inhabern.",
   "index.formats.zugferd_more": "ZUGFeRD-Validator: Profile und häufige Fehler",
   "index.formats.xr_more": "XRechnung-Validator: Varianten und BR-DE-Fehler",
   "validator.viewer_hint": "Rechnung nur lesen? Der <a href=\"/xrechnung-viewer.html\" hreflang=\"de\" class=\"text-brand-600 underline underline-offset-2 dark:text-brand-300\">XRechnung-Viewer</a> zeigt sie als gewohnte Rechnung an.",

@@ -29,6 +29,10 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
   auf der XRechnung-Validator-Seite, „Was ist ZUGFeRD?“ und woran man eine ZUGFeRD-Rechnung
   erkennt auf der ZUGFeRD-Validator-Seite, weitere FAQ auf der Vergleichsseite und im
   XRechnung-Viewer.
+- Website: Lizenzhinweis zu CEN/DIN (Pflicht laut FeRD), Haftungs- und Markenhinweis sowie
+  „keine Steuer- oder Rechtsberatung, Stand Dezember 2026“ auf allen neuen Ratgeber- und
+  Validatorseiten, im XRechnung-Viewer und auf der KoSIT-Vergleichsseite; absolute Aussagen
+  (identischer Prüfbericht, E-Rechnung nach § 14 UStG) belegt bzw. der BMF-Auffassung zugeordnet.
 
 ## [1.1.0] - 2026-12-08
 

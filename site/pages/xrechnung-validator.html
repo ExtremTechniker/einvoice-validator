@@ -96,7 +96,7 @@
           "name": "Ist das Ergebnis dasselbe wie beim KoSIT-Validator?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Das Werkzeug ist aber kein offizielles Produkt der KoSIT."
+            "text": "Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Für jede beliebige Datei garantiert ist das nicht, und das Werkzeug ist kein offizielles Produkt der KoSIT."
           }
         },
         {
@@ -116,7 +116,7 @@
           }
         },
         {"@type": "Question", "name": "Wo finde ich ein XRechnung-Beispiel?", "acceptedAnswer": {"@type": "Answer", "text": "In der XRechnung-Testsuite der KoSIT auf GitHub, mit gültigen Rechnungen in UBL und CII für viele Geschäftsfälle. Zum Ausprobieren des Validators genügen die eingebauten Beispiele „gültige Rechnung“ und „fehlerhafte Rechnung“."}},
-        {"@type": "Question", "name": "Was ist eine XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen."}},
+        {"@type": "Question", "name": "Was ist eine XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Viele öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen."}},
         {"@type": "Question", "name": "Was bedeutet „Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“?", "acceptedAnswer": {"@type": "Answer", "text": "Die Rechnung verstößt gegen mindestens eine Geschäftsregel der EN 16931 oder der XRechnung. Prüfen Sie die Datei mit dem Validator auf dieser Seite: Der Bericht nennt die verletzten Regeln, etwa BR-DE-15, mit dem betroffenen Feld."}}
       ]
     }
@@ -131,7 +131,7 @@
 <article class="prose-rule">
   <p class="eyebrow">XRechnung 3.0</p>
   <h1>XRechnung-Validator: XRechnung online prüfen</h1>
-  <p class="lead">Validieren Sie <strong>XRechnungen</strong> in UBL und CII mit der offiziellen Prüfkonfiguration der KoSIT für XRechnung&nbsp;3.0.2. Sie bekommen denselben Prüfbericht wie mit dem KoSIT-Validator, kostenlos und ohne Anmeldung, und die Datei bleibt auf Ihrem Gerät.</p>
+  <p class="lead">Validieren Sie <strong>XRechnungen</strong> in UBL und CII mit der offiziellen Prüfkonfiguration der KoSIT für XRechnung&nbsp;3.0.2. Der Prüfbericht entspricht dem des KoSIT-Validators (abgeglichen an 219 Testdokumenten), kostenlos und ohne Anmeldung, und die Datei bleibt auf Ihrem Gerät.</p>
   <p><a href="#pruefen" class="btn-primary">XRechnung prüfen</a></p>
 </article>
 </div>
@@ -148,7 +148,7 @@
 <div class="container-page py-12 sm:py-16">
 <article class="prose-rule">
   <h2>Was ist eine XRechnung?</h2>
-  <p>XRechnung ist der deutsche Standard für elektronische Rechnungen, herausgegeben von der Koordinierungsstelle für IT-Standards (KoSIT). Eine XRechnung ist eine reine XML-Datei, entweder in der Syntax UBL&nbsp;2.1 (Rechnung oder Gutschrift) oder UN/CEFACT CII&nbsp;D16B. Sie setzt die europäische Norm EN&nbsp;16931 um und ergänzt sie um deutsche Regeln (BR-DE), etwa die Pflicht zur Käuferreferenz. Öffentliche Auftraggeber verlangen sie für Rechnungen, zwischen Unternehmen ist sie eine von mehreren zulässigen Formen der E-Rechnung. Wie so eine Datei aussieht, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>.</p>
+  <p>XRechnung ist der deutsche Standard für elektronische Rechnungen, herausgegeben von der Koordinierungsstelle für IT-Standards (KoSIT). Eine XRechnung ist eine reine XML-Datei, entweder in der Syntax UBL&nbsp;2.1 (Rechnung oder Gutschrift) oder UN/CEFACT CII&nbsp;D16B. Sie setzt die europäische Norm EN&nbsp;16931 um und ergänzt sie um deutsche Regeln (BR-DE), etwa die Pflicht zur Käuferreferenz. Viele öffentliche Auftraggeber verlangen sie für Rechnungen, zwischen Unternehmen ist sie eine von mehreren zulässigen Formen der E-Rechnung. Wie so eine Datei aussieht, zeigt das <a href="/e-rechnung-beispiel.html">E-Rechnung-Beispiel</a>.</p>
 
   <h2>So wird eine XRechnung validiert</h2>
   <p>Der Validator arbeitet wie der KoSIT-Validator: Er erkennt Syntax und Spezifikationskennung (BT-24), wählt das passende Prüfszenario, prüft gegen das XML-Schema und dann gegen die Schematron-Regeln der EN&nbsp;16931 (CEN) und der XRechnung (BR-DE-…). Am Ende steht ein Prüfbericht im KoSIT-Format mit der Empfehlung „annehmen“ oder „ablehnen“. Bei allen 219 Vergleichsdokumenten ist dieser Bericht identisch mit dem des KoSIT-Validators; Einzelheiten im <a href="/kosit-validator.html">KoSIT-Vergleich</a>.</p>
@@ -168,7 +168,7 @@
   </div>
 
   <h2>Typische Fehlermeldungen</h2>
-  <p>Die deutschen Zusatzregeln BR-DE gehen über die EN&nbsp;16931 hinaus. Diese melden Rechnungseingangsplattformen besonders oft:</p>
+  <p>Die deutschen Zusatzregeln BR-DE gehen über die EN&nbsp;16931 hinaus. Häufige Meldungen sind etwa:</p>
   <ul>
     <li><strong><a href="/fehlercodes/BR-DE-1.html">BR-DE-1</a></strong>: Zahlungsanweisungen (BG-16) fehlen. Zahlungsart (BT-81) und bei Überweisung die IBAN (BT-84) angeben.</li>
     <li><strong><a href="/fehlercodes/BR-DE-2.html">BR-DE-2</a></strong>: Die Kontaktdaten des Verkäufers (BG-6) fehlen: Ansprechpartner, Telefon und E-Mail.</li>
@@ -179,7 +179,7 @@
   <p>Alle Meldungen mit Ursache, Lösung und XML-Beispiel stehen unter <a href="/fehlercodes/">Fehlercodes</a>. Im Bericht für die Sachbearbeitung ist jede Meldung dem betroffenen Rechnungsfeld zugeordnet.</p>
 
   <h2>„Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“</h2>
-  <p>Diese Meldung zeigen Rechnungseingangsplattformen, wenn die hochgeladene XRechnung gegen die Geschäftsregeln verstößt. „Schematron“ ist die Technik, in der diese Regeln (EN&nbsp;16931 und BR-DE) geschrieben sind; die Plattform prüft damit wie der KoSIT-Validator und lehnt die Rechnung ab, sobald eine Regel mit der Stufe Fehler verletzt ist.</p>
+  <p>Diese Meldung zeigen Rechnungseingangsplattformen, wenn die hochgeladene XRechnung gegen die Geschäftsregeln verstößt. „Schematron“ ist die Technik, in der diese Regeln (EN&nbsp;16931 und BR-DE) geschrieben sind; die Plattform prüft damit in der Regel wie der KoSIT-Validator und lehnt die Rechnung ab, wenn eine Regel mit der Stufe Fehler verletzt ist.</p>
   <ol>
     <li>Prüfen Sie dieselbe Datei oben im Validator. Der Bericht nennt jede verletzte Regel mit Code, etwa <a href="/fehlercodes/BR-DE-15.html">BR-DE-15</a>, und dem betroffenen Feld.</li>
     <li>Beheben Sie die Ursache in der Rechnungssoftware, nicht in der XML von Hand; die Erklärung zu jedem Code steht unter <a href="/fehlercodes/">Fehlercodes</a>.</li>
@@ -214,7 +214,7 @@
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist das Ergebnis dasselbe wie beim KoSIT-Validator?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Das Werkzeug ist aber kein offizielles Produkt der KoSIT.</p>
+          <p class="mt-3 text-sm leading-relaxed">Ja. Bei 219 von 219 Vergleichsdokumenten ist der vollständige Prüfbericht identisch mit dem des KoSIT-Validators 1.6.3. Für jede beliebige Datei garantiert ist das nicht, und das Werkzeug ist kein offizielles Produkt der KoSIT.</p>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeutet BR-DE-15?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
@@ -230,7 +230,7 @@
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was ist eine XRechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen.</p>
+          <p class="mt-3 text-sm leading-relaxed">Der deutsche Standard für elektronische Rechnungen der KoSIT: eine XML-Datei in UBL oder CII nach der EN 16931 mit deutschen Zusatzregeln. Viele öffentliche Auftraggeber verlangen sie; zwischen Unternehmen ist sie eine von mehreren zulässigen E-Rechnungen.</p>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Was bedeutet „Schematron-Validierung der eingereichten XRechnung fehlgeschlagen“?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
@@ -239,7 +239,7 @@
     </div>
   </div>
 </section>
-<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">rechnungsprüfer.eu ist kein Angebot von FeRD, AWV, KoSIT oder CEN. Geprüft wird mit deren offiziellen Regelwerken, unverändert übernommen.</p>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">{{t "common.legal_note"}}</p>
 </div>
 </main>
 {{template "footer" .}}

@@ -101,7 +101,7 @@
           "name": "Woran erkenne ich eine E-Rechnung?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch gültig ist, zeigt der Validator auf dieser Seite."
+            "text": "An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch technisch gültig ist, zeigt der Validator auf dieser Seite."
           }
         },
         {
@@ -109,7 +109,7 @@
           "name": "Ist eine PDF-Rechnung eine E-Rechnung?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind XRechnung und ZUGFeRD ab Profil BASIC."
+            "text": "Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind etwa XRechnung und ZUGFeRD ab Profil BASIC."
           }
         }
       ]
@@ -195,7 +195,7 @@
   <p>Jeder Wert steht in einem eigenen Feld mit fester Bedeutung. Deshalb kann eine Buchhaltungssoftware die Rechnung ohne Abtippen übernehmen, und deshalb lässt sich automatisch prüfen, ob etwas fehlt oder die Summen nicht stimmen.</p>
 
   <h2>Wie muss eine E-Rechnung aussehen?</h2>
-  <p>Ein vorgeschriebenes Aussehen gibt es nicht, wohl aber vorgeschriebene Inhalte: die Pflichtangaben nach § 14 UStG in der Struktur der EN&nbsp;16931. Für die Beispielrechnung sind das:</p>
+  <p>Ein vorgeschriebenes Aussehen gibt es nicht, wohl aber vorgeschriebene Inhalte: die Pflichtangaben nach §&nbsp;14 Abs.&nbsp;4 UStG in der Struktur der EN&nbsp;16931. Die wichtigsten davon am Beispiel (keine vollständige Liste; je nach Fall kommen weitere Angaben hinzu, etwa bei Steuerbefreiungen):</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">im Beispiel</th></tr></thead>
@@ -221,7 +221,7 @@
   <p>Eine ZUGFeRD-Rechnung sieht aus wie eine gewöhnliche PDF-Rechnung. Der Unterschied ist unsichtbar: In der PDF steckt als Anhang eine XML-Datei wie die oben, meist <code>factur-x.xml</code>. Erkennen können Sie sie in einem PDF-Reader an diesem Anhang (Büroklammer bzw. „Anlagen“) oder indem Sie die PDF in den <a href="/xrechnung-viewer.html">Viewer</a> ziehen. Mehr unter <a href="/zugferd-validator.html">ZUGFeRD-Validator</a> und <a href="/xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>.</p>
 
   <h2>Ist eine PDF-Rechnung eine E-Rechnung?</h2>
-  <p>Nein. Eine PDF ohne eingebettete XML ist eine „sonstige Rechnung“, auch wenn sie elektronisch verschickt wird. Zur E-Rechnung wird sie erst mit den strukturierten Daten, also als XRechnung oder als ZUGFeRD-PDF ab Profil BASIC.</p>
+  <p>Nein. Eine PDF ohne eingebettete XML ist eine „sonstige Rechnung“, auch wenn sie elektronisch verschickt wird. Zur E-Rechnung wird sie erst mit strukturierten Daten nach EN 16931, etwa als XRechnung oder als ZUGFeRD-PDF ab Profil BASIC.</p>
 </article>
 
 <section class="mt-16 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="faq-title">
@@ -246,16 +246,16 @@
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Woran erkenne ich eine E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch gültig ist, zeigt der Validator auf dieser Seite.</p>
+          <p class="mt-3 text-sm leading-relaxed">An der XML: entweder ist die Datei selbst eine XML (XRechnung) oder die PDF hat eine XML-Datei als Anhang (ZUGFeRD). Ob die Datei auch technisch gültig ist, zeigt der Validator auf dieser Seite.</p>
         </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Ist eine PDF-Rechnung eine E-Rechnung?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
-          <p class="mt-3 text-sm leading-relaxed">Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind XRechnung und ZUGFeRD ab Profil BASIC.</p>
+          <p class="mt-3 text-sm leading-relaxed">Nein, nicht ohne eingebettete XML. Eine reine PDF gilt als sonstige Rechnung; E-Rechnungen sind etwa XRechnung und ZUGFeRD ab Profil BASIC.</p>
         </details>
     </div>
   </div>
 </section>
-<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">Die Beispielrechnung ist frei erfunden. rechnungsprüfer.eu ist kein Angebot von FeRD, AWV, KoSIT oder CEN. Geprüft wird mit deren offiziellen Regelwerken, unverändert übernommen.</p>
+<p class="mt-12 text-xs text-slate-500 dark:text-slate-400">Die Beispielrechnung ist frei erfunden; Ähnlichkeiten mit echten Unternehmen oder Nummern sind zufällig. {{t "common.legal_note"}}</p>
 </div>
 <section id="pruefen" class="border-y border-slate-200 bg-slate-50 py-12 sm:py-16 dark:border-slate-800 dark:bg-slate-900/40" aria-labelledby="pruefen-title">
   <div class="container-page">
