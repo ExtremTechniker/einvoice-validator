@@ -74,9 +74,37 @@ jobs:
             echo "::endgroup::"
           done
 
+  # Release tags (v1.2.3, v1.2.3-rc.1): draft-release creates the GitHub
+  # release as a draft, then image and binaries build in parallel, and
+  # publish-release makes it public once everything is there. If a job fails,
+  # the release stays a draft; "Re-run failed jobs" continues it.
+  draft-release:
+    name: Draft release (notes from CHANGELOG.md)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, chart]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          sh tools/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --notes-file release-notes.md --title "$GITHUB_REF_NAME"
+          fi
+
   image:
     name: Image (linux/amd64, linux/arm64)
-    needs: test
+    needs: [test, draft-release]
+    # draft-release is skipped for branches and pull requests
+    if: ${{ !cancelled() && needs.test.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.draft-release.result) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -181,15 +209,18 @@ jobs:
           helm package charts/einvoice-validator --version "$version" --app-version "$version" -d dist
           helm push "dist/einvoice-validator-$version.tgz" "oci://ghcr.io/$owner/charts"
 
-  # GitHub release with prebuilt binaries, for release tags only. Pure Go
-  # without cgo: every platform is cross-compiled on one runner.
-  release:
-    name: GitHub release (binaries)
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, image]
+  # Prebuilt binaries, for release tags only: one job per platform, each
+  # uploads its binary to the draft. Pure Go without cgo, cross-compiled.
+  binaries:
+    name: Binary (${{ matrix.os }}/${{ matrix.arch }})
+    needs: draft-release
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    strategy:
+      matrix:
+        os: [linux, darwin, windows]
+        arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@v7
 
@@ -197,49 +228,72 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Build binaries
+      - name: Build
+        id: build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
         run: |
           set -eu
-          version="${GITHUB_REF_NAME#v}"
-          mkdir -p dist
-          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
-            os="${target%/*}"; arch="${target#*/}"
-            out="dist/einvoice-validator-$os-$arch"
-            [ "$os" = windows ] && out="$out.exe"
-            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" \
-              go build -trimpath -ldflags="-s -w -X main.version=$version" -o "$out" ./cmd/einvoice-validator
-          done
-          cp LICENSE NOTICE THIRD_PARTY_LICENSES dist/
-          # SHA256SUMS for all binaries, and one .sha256 per binary
-          # (sha256sum -c einvoice-validator-linux-amd64.sha256)
-          cd dist
-          sha256sum einvoice-validator-* > SHA256SUMS
-          for f in einvoice-validator-*; do sha256sum "$f" > "$f.sha256"; done
-          sha256sum -c SHA256SUMS
-          cat SHA256SUMS
+          out="dist/einvoice-validator-$GOOS-$GOARCH"
+          [ "$GOOS" != windows ] || out="$out.exe"
+          go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_REF_NAME#v}" -o "$out" ./cmd/einvoice-validator
+          echo "bin=$out" >> "$GITHUB_OUTPUT"
 
-      - name: Smoke test (linux/amd64)
+      - name: Smoke test
+        if: matrix.os == 'linux' && matrix.arch == 'amd64'
+        env:
+          BIN: ${{ steps.build.outputs.bin }}
         run: |
           set -eu
-          bin=dist/einvoice-validator-linux-amd64
-          test "$($bin version)" = "${GITHUB_REF_NAME#v}"
-          $bin check -report short testdata/valid-en16931.xml testdata/xrechnung/01.01a-INVOICE_ubl.xml
-          if $bin check testdata/kosit/broken.xml; then
+          test "$("$BIN" version)" = "${GITHUB_REF_NAME#v}"
+          "$BIN" check -report short testdata/valid-en16931.xml testdata/xrechnung/01.01a-INVOICE_ubl.xml
+          if "$BIN" check testdata/kosit/broken.xml; then
             echo "::error::broken.xml was accepted"; exit 1
           fi
 
-      - name: Create release (notes from CHANGELOG.md)
+      - name: Upload to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BIN: ${{ steps.build.outputs.bin }}
+        run: gh release upload "$GITHUB_REF_NAME" "$BIN" --clobber
+
+  publish-release:
+    name: Checksums, publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [image, binaries, chart-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # SHA256SUMS for all binaries, and one .sha256 per binary
+      # (sha256sum -c einvoice-validator-linux-amd64.sha256), made from the
+      # files as they are in the release.
+      - name: Checksums
         run: |
           set -eu
-          sh tools/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
-          # v1.2.0-rc.1: a pre-release, never "latest" (the website and the
-          # download links follow the latest release)
-          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease --latest=false" ;; *) pre="" ;; esac
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" $pre --notes-file release-notes.md
-            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" dist/* $pre --verify-tag --notes-file release-notes.md --title "$GITHUB_REF_NAME"
-          fi
+          gh release download "$GITHUB_REF_NAME" --dir dist --pattern 'einvoice-validator-*'
+          cp LICENSE NOTICE THIRD_PARTY_LICENSES dist/
+          cd dist
+          rm -f ./*.sha256 # from an earlier run
+          set -- einvoice-validator-*
+          [ $# -eq 6 ] || { echo "::error::want 6 binaries, have $#: $*"; exit 1; }
+          sha256sum "$@" > SHA256SUMS
+          for f in "$@"; do sha256sum "$f" > "$f.sha256"; done
+          sha256sum -c SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS ./*.sha256 LICENSE NOTICE THIRD_PARTY_LICENSES --clobber --repo "$GITHUB_REPOSITORY"
+
+      # v1.2.0-rc.1: a pre-release, never "latest" (the website and the
+      # download links follow the latest release)
+      - name: Publish
+        run: |
+          set -eu
+          case "$GITHUB_REF_NAME" in
+            *-*) gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease ;;
+            *) gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest ;;
+          esac
