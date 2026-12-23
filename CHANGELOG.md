@@ -9,6 +9,11 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- Die Website rechnungsprüfer.eu (`site/`, `tools/gensite`, `tools/genfehlercodes`) liegt jetzt in
+  einem eigenen Repository. Der WebAssembly-Einstieg `cmd/wasm` bleibt hier.
+
 ## [1.1.1] - 2026-12-08
 
 ### Hinzugefügt

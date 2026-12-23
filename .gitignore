@@ -1,6 +1,4 @@
 /einvoice-validator
 /target/
 .idea/
-/site/node_modules/
-/site/dist/
 /examples/docker-compose/eingang/
