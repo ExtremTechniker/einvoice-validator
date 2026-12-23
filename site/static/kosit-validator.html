@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>KoSIT-Validator online und ohne Java: der Vergleich</title>
-<meta name="description" content="KoSIT-Validator im Browser statt mit Java: gleiche Konfiguration, gleiche Regeln, identischer Prüfbericht in 219 von 219 Tests. Dazu ZUGFeRD-PDFs direkt.">
+<title>Alternative zum KoSIT-Validator: online und ohne Java im Vergleich</title>
+<meta name="description" content="Alternative zum KoSIT-Validator: im Browser statt mit Java, gleiche Konfiguration und Regeln, identischer Prüfbericht in 219 von 219 Tests, ZUGFeRD-PDFs direkt.">
 <link rel="canonical" href="https://xn--rechnungsprfer-qsb.eu/kosit-validator.html">
 <meta name="theme-color" content="#1e3a8a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="rechnungsprüfer.eu">
 <meta property="og:url" content="https://xn--rechnungsprfer-qsb.eu/kosit-validator.html">
-<meta property="og:title" content="KoSIT-Validator online und ohne Java: der Vergleich">
+<meta property="og:title" content="Alternative zum KoSIT-Validator: online und ohne Java im Vergleich">
 <meta property="og:description" content="Gleiche Konfiguration, gleiche Regeln, identischer Prüfbericht – im Browser, ohne Java.">
 <meta property="og:image" content="https://xn--rechnungsprfer-qsb.eu/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   "@graph": [
     {
       "@type": "TechArticle",
-      "headline": "KoSIT-Validator online und ohne Java: der Vergleich",
+      "headline": "Alternative zum KoSIT-Validator: online und ohne Java im Vergleich",
       "url": "https://xn--rechnungsprfer-qsb.eu/kosit-validator.html",
       "inLanguage": "de-DE",
       "dateModified": "__DATE:kosit-validator.html__",
@@ -40,6 +40,7 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {"@type": "Question", "name": "Gibt es eine Alternative zum KoSIT-Validator ohne Java?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. rechnungsprüfer.eu ist eine Open-Source-Alternative (Apache 2.0), geschrieben in Go: Es lädt dieselben Konfigurationen der KoSIT, wendet dieselben Schematron-Regeln an und erzeugt denselben Prüfbericht, bei 219 von 219 Vergleichsdokumenten identisch. Es läuft ohne Java im Browser (WebAssembly, ohne Upload), als Kommandozeilenprogramm, als Docker-Image mit HTTP-API und als Helm-Chart für Kubernetes; ZUGFeRD-PDFs liest es direkt."}},
         {"@type": "Question", "name": "Gibt es den KoSIT-Validator online?", "acceptedAnswer": {"@type": "Answer", "text": "Die KoSIT stellt ihren Validator nur als Java-Programm zum Herunterladen bereit, nicht als Webseite. rechnungsprüfer.eu prüft mit denselben Konfigurationen und Regeln direkt im Browser und erzeugt denselben Prüfbericht. Die Rechnung wird dabei nicht hochgeladen."}},
         {"@type": "Question", "name": "Brauche ich Java?", "acceptedAnswer": {"@type": "Answer", "text": "Für den KoSIT-Validator ja, er ist ein Java-Programm. rechnungsprüfer.eu ist in Go geschrieben: im Browser läuft es als WebAssembly, auf dem Server oder in der Pipeline als einzelne Programmdatei oder als Docker-Image, ohne Java."}},
         {"@type": "Question", "name": "Ist das Ergebnis wirklich identisch?", "acceptedAnswer": {"@type": "Answer", "text": "Bei allen 219 Vergleichsdokumenten ist der vollständige Prüfbericht gleich, einschließlich Annahmeempfehlung, Meldungen und HTML-Darstellung; nur Programmname und Zeitstempel unterscheiden sich. Verglichen wird mit KoSIT-Validator 1.6.3. Der Abgleich ist im Quelltext enthalten und lässt sich mit eigenen Rechnungen wiederholen."}},
@@ -127,6 +128,10 @@
   <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
     <h2 id="faq-title" class="text-2xl font-bold tracking-tight">Fragen und Antworten</h2>
     <div class="divide-y divide-slate-200 dark:divide-slate-800">
+        <details class="group py-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gibt es eine Alternative zum KoSIT-Validator ohne Java?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
+          <p class="mt-3 text-sm leading-relaxed">Ja. rechnungsprüfer.eu ist eine Open-Source-Alternative (Apache 2.0), geschrieben in Go: Es lädt dieselben Konfigurationen der KoSIT, wendet dieselben Schematron-Regeln an und erzeugt denselben Prüfbericht, bei 219 von 219 Vergleichsdokumenten identisch. Es läuft ohne Java im Browser (WebAssembly, ohne Upload), als Kommandozeilenprogramm, als Docker-Image mit HTTP-API und als Helm-Chart für Kubernetes; ZUGFeRD-PDFs liest es direkt.</p>
+        </details>
         <details class="group py-5">
           <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white">Gibt es den KoSIT-Validator online?<span aria-hidden="true" class="text-slate-400 transition-transform group-open:rotate-45">+</span></summary>
           <p class="mt-3 text-sm leading-relaxed">Die KoSIT stellt ihren Validator nur als Java-Programm zum Herunterladen bereit, nicht als Webseite. rechnungsprüfer.eu prüft mit denselben Konfigurationen und Regeln direkt im Browser und erzeugt denselben Prüfbericht. Die Rechnung wird dabei nicht hochgeladen.</p>
