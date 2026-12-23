@@ -204,10 +204,13 @@ gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/ar
 (`einvoice-validator version`) und im Log beim Start. Das Helm-Chart wird bei jedem Lauf mit
 `helm lint --strict` und kubeconform geprüft (Standardwerte und `ci/*-values.yaml`) und bei
 einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht. Zum
-Tag erstellt der Job `release` außerdem das GitHub-Release mit den Binaries für Linux, macOS und
-Windows (amd64, arm64), `SHA256SUMS` und `.sha256` je Binary; die Release-Notes sind der Abschnitt
-der Version aus [CHANGELOG.md](CHANGELOG.md) (`tools/release-notes.sh`). Fehlt er, scheitert
-schon der Test-Job des Tags, bevor Image und Chart veröffentlicht werden.
+Tag entsteht außerdem das GitHub-Release: zuerst als Entwurf mit dem Abschnitt der Version aus
+[CHANGELOG.md](CHANGELOG.md) als Release-Notes (`tools/release-notes.sh`), dann laufen das Image
+und die Binaries für Linux, macOS und Windows (amd64, arm64) parallel. Zuletzt kommen
+`SHA256SUMS` und `.sha256` je Binary dazu, und das Release wird veröffentlicht. Schlägt etwas
+fehl, bleibt es ein Entwurf. Fehlt der Abschnitt im Changelog, scheitert schon der Test-Job des
+Tags, bevor etwas veröffentlicht wird. Tags wie `v1.2.3-rc.1` werden als Vorabversion
+veröffentlicht, nie als „latest“.
 
 ## Regelwerke
 
