@@ -9,7 +9,7 @@ import (
 
 func load(t *testing.T) *Table {
 	t.Helper()
-	tab, err := Load(os.DirFS("../../rules/zugferd-2.5.2"), "fields.tsv")
+	tab, err := Load(os.DirFS("../../rules/zugferd-2.6.0"), "fields.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,13 +6,13 @@ import (
 	"io/fs"
 )
 
-// Dir is the ZUGFeRD 2.5.2 / Factur-X 1.09.2 configuration (FeRD rules).
-const Dir = "zugferd-2.5.2"
+// Dir is the ZUGFeRD 2.6.0 / Factur-X 1.10.0 configuration (FeRD rules).
+const Dir = "zugferd-2.6.0"
 
 // XRechnungDir is the KoSIT configuration for XRechnung 3.0.2 and EN 16931.
 const XRechnungDir = "xrechnung-3.0.2"
 
-//go:embed all:zugferd-2.5.2 all:xrechnung-3.0.2
+//go:embed all:zugferd-2.6.0 all:xrechnung-3.0.2
 var embedded embed.FS
 
 func sub(dir string) fs.FS {

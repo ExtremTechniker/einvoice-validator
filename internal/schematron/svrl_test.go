@@ -20,7 +20,7 @@ func key(f Finding) string {
 // XSLT processor (as KoSIT does) and requires identical findings, on the
 // test invoices and, if $ZUGFERD_EXAMPLES is set, on all XML files below it.
 func TestXSLTMatchesNative(t *testing.T) {
-	fsys := os.DirFS("../../rules/zugferd-2.5.2")
+	fsys := os.DirFS("../../rules/zugferd-2.6.0")
 	files := []string{"../../testdata/valid-en16931.xml", "../../testdata/invoice-en16931.xml", "../../testdata/kosit/broken.xml"}
 	if dir := os.Getenv("ZUGFERD_EXAMPLES"); dir != "" {
 		filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {

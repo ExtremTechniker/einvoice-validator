@@ -7,7 +7,7 @@ customRules:
       image:
         reference: registry.example.com/rules/xrechnung:3.0.3
         pullPolicy: IfNotPresent
-  - name: zugferd-2.5.2
+  - name: zugferd-2.6.0
     volume:
       persistentVolumeClaim:
         claimName: zugferd-rules

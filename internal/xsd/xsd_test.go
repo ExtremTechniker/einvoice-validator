@@ -10,15 +10,15 @@ import (
 )
 
 var profileSchemas = map[string]string{
-	"MINIMUM":  "ferd/Schema/0_Factur-X_1.09.2_MINIMUM/Factur-X_1.09.2_MINIMUM.xsd",
-	"BASICWL":  "ferd/Schema/1_Factur-X_1.09.2_BASICWL/Factur-X_1.09.2_BASICWL.xsd",
-	"BASIC":    "ferd/Schema/2_Factur-X_1.09.2_BASIC/Factur-X_1.09.2_BASIC.xsd",
-	"EN16931":  "ferd/Schema/3_Factur-X_1.09.2_EN16931/Factur-X_1.09.2_EN16931.xsd",
-	"EXTENDED": "ferd/Schema/4_Factur-X_1.09.2_EXTENDED/Factur-X_1.09.2_EXTENDED.xsd",
+	"MINIMUM":  "ferd/Schema/0_Factur-X_1.10.0_MINIMUM/Factur-X_1.10.0_MINIMUM.xsd",
+	"BASICWL":  "ferd/Schema/1_Factur-X_1.10.0_BASICWL/Factur-X_1.10.0_BASICWL.xsd",
+	"BASIC":    "ferd/Schema/2_Factur-X_1.10.0_BASIC/Factur-X_1.10.0_BASIC.xsd",
+	"EN16931":  "ferd/Schema/3_Factur-X_1.10.0_EN16931/Factur-X_1.10.0_EN16931.xsd",
+	"EXTENDED": "ferd/Schema/4_Factur-X_1.10.0_EXTENDED/Factur-X_1.10.0_EXTENDED.xsd",
 }
 
 func TestLoadShippedSchemas(t *testing.T) {
-	fsys := os.DirFS("../../rules/zugferd-2.5.2")
+	fsys := os.DirFS("../../rules/zugferd-2.6.0")
 	for p, f := range profileSchemas {
 		s, err := Load(fsys, f)
 		if err != nil {

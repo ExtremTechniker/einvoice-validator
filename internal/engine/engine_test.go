@@ -2,12 +2,15 @@ package engine_test
 
 import (
 	"context"
+	"io/fs"
 	"os"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"testing/fstest"
 
 	"github.com/ExtremTechniker/einvoice-validator/internal/engine"
 	"github.com/ExtremTechniker/einvoice-validator/internal/report"
@@ -155,29 +158,100 @@ func TestConcurrent(t *testing.T) {
 	wg.Wait()
 }
 
+// noID serves a configuration with the ids of all Schematron findings in one
+// file removed (the FeRD rules up to 2.5.2 had findings without id).
+type noID struct {
+	fs.FS
+	file string
+}
+
+func (f noID) Open(name string) (fs.File, error) {
+	if path.Base(name) != f.file || strings.HasPrefix(name, "paths/") {
+		return f.FS.Open(name)
+	}
+	b, err := fs.ReadFile(f.FS, name)
+	if err != nil {
+		return nil, err
+	}
+	b = regexp.MustCompile(`<xsl:attribute name="id">FX-SCH-R-[^<]*</xsl:attribute>`).ReplaceAll(b, nil)
+	return fstest.MapFS{name: {Data: b}}.Open(name)
+}
+
+// A document reference of a type EN 16931 does not know.
+func unknownReference(t *testing.T) string {
+	return strings.Replace(fixture(t), "</ram:BuyerTradeParty>",
+		"</ram:BuyerTradeParty><ram:AdditionalReferencedDocument><ram:IssuerAssignedID>X</ram:IssuerAssignedID><ram:TypeCode>999</ram:TypeCode></ram:AdditionalReferencedDocument>", 1)
+}
+
 // A Schematron finding without id makes KoSIT's report input invalid
 // (svrl-kosit.xsd): processing error, verdict undefined, not accepted.
 func TestFindingWithoutIDIsProcessingError(t *testing.T) {
-	doc := strings.Replace(fixture(t), "</ram:BuyerTradeParty>",
-		"</ram:BuyerTradeParty><ram:AdditionalReferencedDocument><ram:IssuerAssignedID>X</ram:IssuerAssignedID><ram:TypeCode>999</ram:TypeCode></ram:AdditionalReferencedDocument>", 1)
-	r := validate(t, doc)
+	e, err := engine.Load(noID{rules.ZUGFeRD(), "FACTUR-X_EN16931.xslt"}, "scenarios.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := e.Validate(context.Background(), []byte(unknownReference(t)), "test.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if r.Accepted || r.Verdict() != "ERROR" || !strings.Contains(r.ProcessingError, "Attribute 'id' must appear") {
 		t.Fatalf("%s", r.Summary())
 	}
 }
 
+// ZUGFeRD 2.6.0: findings have an id and a level, a mere warning is accepted.
+func TestWarningIsAccepted(t *testing.T) {
+	r := validate(t, unknownReference(t))
+	if !r.Accepted || !slices.Contains(codes(r), "FX-SCH-R-001765") {
+		t.Fatalf("%s", r.Summary())
+	}
+}
+
+// ZUGFeRD 2.6.0, profile EXTENDED: old and new price next to the applicable
+// one (BT-X-618), effective net price (BT-X-623). Two applicable prices are
+// an error, and so is any of it in the profile EN 16931.
+func TestPriceChangeExtended(t *testing.T) {
+	price := func(amount, typ string) string {
+		if typ != "" {
+			typ = "<ram:TypeCode>" + typ + "</ram:TypeCode>"
+		}
+		return "<ram:NetPriceProductTradePrice>" + typ + "<ram:ChargeAmount>" + amount + "</ram:ChargeAmount></ram:NetPriceProductTradePrice>"
+	}
+	const effective = "<ram:EffectiveNetProductTradePrice><ram:ChargeAmount>100.00</ram:ChargeAmount></ram:EffectiveNetProductTradePrice>"
+	doc := func(guideline, prices string) string {
+		s := strings.Replace(fixture(t), "<ram:ID>urn:cen.eu:en16931:2017</ram:ID>", "<ram:ID>"+guideline+"</ram:ID>", 1)
+		return regexp.MustCompile(`(?s)<ram:NetPriceProductTradePrice>.*?</ram:NetPriceProductTradePrice>`).ReplaceAllLiteralString(s, prices)
+	}
+	const extended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"
+	good := price("100.00", "") + price("250.00", "AAL") + price("350.00", "AAK") + effective
+	if r := validate(t, doc(extended, good)); !r.Accepted {
+		t.Errorf("price change: %s", r.Summary())
+	}
+	if r := validate(t, doc(extended, price("100.00", "")+price("100.00", ""))); r.Accepted || !slices.Contains(codes(r), "BR-FXEXT-14") {
+		t.Errorf("two applicable prices: %s", r.Summary())
+	}
+	if r := validate(t, doc("urn:cen.eu:en16931:2017", good)); r.Accepted {
+		t.Errorf("EN 16931 accepts several prices: %s", r.Summary())
+	}
+}
+
 // TestReportLikeKoSIT validates documents KoSIT 1.6.3 validated with the same
-// configuration (testdata/kosit, reports produced by KoSIT) and requires the
+// configuration (testdata/kosit, reports produced by KoSIT with the FeRD rules
+// 2.5.2, whose EN 16931 scenario is kept there for this test) and requires the
 // same VARL report: this covers building the report input in Go (schema
 // errors, Schematron output, no scenario) and running the report stylesheet.
 func TestReportLikeKoSIT(t *testing.T) {
+	e, err := engine.Load(os.DirFS("../../testdata/kosit/rules-2.5.2"), "scenarios.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"broken", "xsdbad", "noscen"} {
 		t.Run(name, func(t *testing.T) {
 			data, err := os.ReadFile("../../testdata/kosit/" + name + ".xml")
 			if err != nil {
 				t.Fatal(err)
 			}
-			r, err := load(t).Validate(context.Background(), data, "/kosit/"+name+".xml")
+			r, err := e.Validate(context.Background(), data, "/kosit/"+name+".xml")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -236,7 +310,7 @@ func TestBuiltinConfigurations(t *testing.T) {
 		accepted            bool
 		codes               []string
 	}{
-		{"comfort", fixture(t), "ZUGFeRD 2.5.2/Factur-X 1.09.2 - Comfort (EN16931)", true, nil},
+		{"comfort", fixture(t), "ZUGFeRD 2.6.0/Factur-X 1.10.0 - Comfort (EN16931)", true, nil},
 		{"xrechnung ubl", string(ubl), "EN16931 XRechnung (UBL Invoice)", true, nil},
 		{"xrechnung cii", string(cii), "EN16931 XRechnung (CII)", true, nil},
 		{"no buyer reference", regexpRemove(string(ubl), `<cbc:BuyerReference>[^<]*</cbc:BuyerReference>`), "EN16931 XRechnung (UBL Invoice)", false, []string{"BR-DE-15"}},

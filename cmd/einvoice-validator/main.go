@@ -58,14 +58,14 @@ einvoice-validator healthcheck             exit 0 if the service on $LISTEN is r
 Environment:
   LISTEN            listen address (serve)                 (:8080)
   RULES_DIR         KoSIT configuration directories (separated by ':', first
-                    has precedence) instead of the built-in ZUGFeRD 2.5.2 /
-                    Factur-X 1.09.2 and XRechnung 3.0.2 / EN 16931 rules
+                    has precedence) instead of the built-in ZUGFeRD 2.6.0 /
+                    Factur-X 1.10.0 and XRechnung 3.0.2 / EN 16931 rules
   RULES_SCENARIOS   scenario file inside the rules         (scenarios.xml)
   REPORT_XSL        KoSIT report stylesheet replacing the configuration's
   MAX_BODY_MB       max. upload size in MiB (serve)        (20)
   LOG_FORMAT        json or text                           (json)
 
-Rules: ZUGFeRD 2.5.2 / Factur-X 1.09.2 by FeRD (AWV e.V.); XRechnung 3.0.2 by KoSIT with
+Rules: ZUGFeRD 2.6.0 / Factur-X 1.10.0 by FeRD (AWV e.V.); XRechnung 3.0.2 by KoSIT with
 EN 16931 rules by CEN/TC 434, UBL 2.1 (OASIS) and CII D16B (UN/CEFACT) schemas. This application
 is based on the ZUGFeRD standard and EN 16931; reproduced with the permission of CEN and DIN as
 copyright holders, who accept no liability for this application. Licenses: NOTICE.`

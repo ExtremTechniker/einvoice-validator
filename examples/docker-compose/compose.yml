@@ -20,7 +20,7 @@ services:
       LOG_FORMAT: json      # oder text
       # Eigene KoSIT-Konfigurationen statt der eingebauten Regeln
       # (Volume ./rules unten einkommentieren; ':' trennt, die erste hat Vorrang):
-      # RULES_DIR: /rules/xrechnung-3.0.3:/rules/zugferd-2.5.2
+      # RULES_DIR: /rules/xrechnung-3.0.3:/rules/zugferd-2.6.0
       # Andere Report-XSL statt der der Konfiguration:
       # REPORT_XSL: /rules/report/report.xsl
     # volumes:

@@ -24,8 +24,8 @@ config:
   # e.g. from extraVolumes). Empty: the configuration's own.
   reportXSL: ""
 
-# Own KoSIT configurations instead of the built-in rules (ZUGFeRD 2.5.2 /
-# Factur-X 1.09.2 and XRechnung 3.0.2). Each entry is mounted read-only at
+# Own KoSIT configurations instead of the built-in rules (ZUGFeRD 2.6.0 /
+# Factur-X 1.10.0 and XRechnung 3.0.2). Each entry is mounted read-only at
 # /rules/<name>; the order is the precedence (first match wins). The
 # configuration must come as a volume, e.g. an OCI image volume
 # (Kubernetes ≥ 1.33), a PVC or an emptyDir filled by an init container.

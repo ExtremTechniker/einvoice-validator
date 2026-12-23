@@ -6,7 +6,7 @@ mit den **offiziellen Regelwerken** und **demselben Ergebnis wie der
 
 | Format | Syntax | Regelwerk |
 |---|---|---|
-| ZUGFeRD 2.5.2 / Factur-X 1.09.2: MINIMUM, BASIC WL, BASIC, EN 16931 (Comfort), EXTENDED | CII | FeRD (XML Schema + Schematron) |
+| ZUGFeRD 2.6.0 / Factur-X 1.10.0: MINIMUM, BASIC WL, BASIC, EN 16931 (Comfort), EXTENDED | CII | FeRD (XML Schema + Schematron) |
 | XRechnung 3.0.2 (CIUS, Extension, CVD) | UBL Invoice, UBL CreditNote, CII | KoSIT + CEN EN 16931 |
 | reines EN 16931 | UBL Invoice, UBL CreditNote (CII: siehe ZUGFeRD EN 16931) | CEN EN 16931 |
 
@@ -214,7 +214,7 @@ schon der Test-Job des Tags, bevor Image und Chart veröffentlicht werden.
 Eingebettet (`rules/`), jeweils unverändert aus den offiziellen Quellen; Herkunft, Prüfsummen,
 Lizenzen und Update-Anleitung in der `SOURCE.md` des Ordners:
 
-- `rules/zugferd-2.5.2/`: FeRD-Schemata und -Schematron (`ferd/`), KoSIT-Report-XSLs (`kosit/`),
+- `rules/zugferd-2.6.0/`: FeRD-Schemata und -Schematron (`ferd/`), KoSIT-Report-XSLs (`kosit/`),
   eigene `scenarios.xml` (ein Szenario je Profil, genau die Kennungen aus den FeRD-Codelisten),
   `paths/` (Hüllen für lesbare Fundstellen), `fields.tsv` (Feldnamen aus den FeRD-`.xlsx`,
   erzeugt mit `go run ./tools/genfields`).
@@ -284,11 +284,11 @@ und Zeit ausgenommen):
 
 ```sh
 KOSIT_JAR=…/validator-1.6.3-standalone.jar \
-EXAMPLES=…/ZUGFeRD_2.5.2_DE/Beispiele:…/xrechnung-testsuite/instances \
+EXAMPLES=…/ZUGFeRD_2.6.0_DE/Beispiele:…/xrechnung-testsuite/instances \
   go test ./internal/engine -run KoSIT -v
 ```
 
-Stand 2026-12-04: 219 von 219 Rechnungen identisch (61 FeRD-Beispiele, 86 aus der
+Stand 2026-12-04, noch mit ZUGFeRD 2.5.2: 219 von 219 Rechnungen identisch (61 FeRD-Beispiele, 86 aus der
 XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schemafehler-Varianten).
 
 ## Website

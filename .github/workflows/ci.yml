@@ -234,9 +234,12 @@ jobs:
         run: |
           set -eu
           sh tools/release-notes.sh "$GITHUB_REF_NAME" > release-notes.md
+          # v1.2.0-rc.1: a pre-release, never "latest" (the website and the
+          # download links follow the latest release)
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease --latest=false" ;; *) pre="" ;; esac
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+            gh release edit "$GITHUB_REF_NAME" $pre --notes-file release-notes.md
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --notes-file release-notes.md --title "$GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" dist/* $pre --verify-tag --notes-file release-notes.md --title "$GITHUB_REF_NAME"
           fi

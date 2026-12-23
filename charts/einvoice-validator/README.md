@@ -2,7 +2,7 @@
 
 Betreibt den [einvoice-validator](https://github.com/ExtremTechniker/einvoice-validator) als
 HTTP-Dienst (Weboberfläche, `POST /api/v1/validate`, KoSIT-kompatibles `POST /validator`) in
-Kubernetes. Die Regeln (ZUGFeRD 2.5.2 / Factur-X 1.09.2, XRechnung 3.0.2 / EN 16931) sind im
+Kubernetes. Die Regeln (ZUGFeRD 2.6.0 / Factur-X 1.10.0, XRechnung 3.0.2 / EN 16931) sind im
 Image eingebaut: keine Volumes, kein Java.
 
 ```sh
