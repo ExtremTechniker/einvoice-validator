@@ -6,12 +6,12 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 This product bundles validation rules from third parties, unchanged, each in its own folder
 under rules/ with its licenses (details in the folder's SOURCE.md):
 
-- rules/zugferd-2.5.2/ferd/: ZUGFeRD 2.5.2 / Factur-X 1.09.2 XML Schemas and Schematron by the
+- rules/zugferd-2.6.0/ferd/: ZUGFeRD 2.6.0 / Factur-X 1.10.0 XML Schemas and Schematron by the
   Forum elektronische Rechnung Deutschland (FeRD) at AWV e.V., Apache License 2.0.
   ZUGFeRD is based on the European standard EN 16931; reproduced with the permission of CEN and
   DIN as copyright holders, who accept no liability for this application.
   "ZUGFeRD" and "FeRD" are trademarks of AWV e.V.; this project is not affiliated with AWV/FeRD.
-- rules/zugferd-2.5.2/kosit/: report stylesheets by the Koordinierungsstelle für IT-Standards
+- rules/zugferd-2.6.0/kosit/: report stylesheets by the Koordinierungsstelle für IT-Standards
   (KoSIT), Apache License 2.0.
 - rules/xrechnung-3.0.2/: KoSIT validator configuration for XRechnung 3.0.2 (Apache License 2.0,
   licenses/KoSIT-LICENSE, licenses/KoSIT-NOTICE), containing

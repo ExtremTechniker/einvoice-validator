@@ -28,7 +28,7 @@ func parseFile(t *testing.T, file string) *xmltree.Document {
 // the KoSIT validator 1.6.3 serialized (--serialize-report-input) and
 // requires the same report KoSIT (Saxon) produced from them.
 func TestKoSITReports(t *testing.T) {
-	rules := os.DirFS("../../rules/zugferd-2.5.2")
+	rules := os.DirFS("../../rules/zugferd-2.6.0")
 	for _, c := range []struct{ name, xsl string }{
 		{"broken", "kosit/xrechnung-report.xsl"}, // Schematron errors
 		{"xsdbad", "kosit/xrechnung-report.xsl"}, // schema error, no Schematron

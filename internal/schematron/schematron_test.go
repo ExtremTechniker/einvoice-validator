@@ -13,7 +13,7 @@ var profiles = []string{"MINIMUM", "BASICWL", "BASIC", "EN16931", "EXTENDED"}
 // Every expression of every shipped rule set must compile: this is the
 // coverage test of the XPath engine against the real rules.
 func TestLoadAllRuleSets(t *testing.T) {
-	fsys := os.DirFS("../../rules/zugferd-2.5.2")
+	fsys := os.DirFS("../../rules/zugferd-2.6.0")
 	for _, p := range profiles {
 		s, err := Load(fsys, "paths/FACTUR-X_"+p+".xslt")
 		if err != nil {
@@ -38,7 +38,7 @@ func TestLoadAllRuleSets(t *testing.T) {
 }
 
 func TestRunMinimal(t *testing.T) {
-	s, err := Load(os.DirFS("../../rules/zugferd-2.5.2"), "paths/FACTUR-X_EN16931.xslt")
+	s, err := Load(os.DirFS("../../rules/zugferd-2.6.0"), "paths/FACTUR-X_EN16931.xslt")
 	if err != nil {
 		t.Fatal(err)
 	}

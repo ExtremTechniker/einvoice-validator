@@ -2,7 +2,7 @@
 // XPath) from the FeRD Factur-X .xlsx tables into the fields.tsv that the
 // validator uses to name the invoice field of a message.
 //
-//	go run ./tools/genfields Factur-X_1.09.2_EXTENDED.xlsx Factur-X_1.09.2_EN16931.xlsx … > rules/zugferd-2.5.2/fields.tsv
+//	go run ./tools/genfields Factur-X_1.10.0_EXTENDED.xlsx Factur-X_1.10.0_EN16931.xlsx … > rules/zugferd-2.6.0/fields.tsv
 //
 // The first file wins for an XPath that appears in several tables. Columns
 // used: D = ID, H = Business Term, Q = XPath (header row "ID" … "Xpath XML").

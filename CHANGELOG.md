@@ -13,6 +13,17 @@ verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Relea
 
 - Die Website rechnungsprüfer.eu (`site/`, `tools/gensite`, `tools/genfehlercodes`) liegt jetzt in
   einem eigenen Repository. Der WebAssembly-Einstieg `cmd/wasm` bleibt hier.
+- ZUGFeRD 2.6.0 / Factur-X 1.10.0 (FeRD-Release vom 08.12.2026, gültig ab 04.01.2027) ersetzt
+  2.5.2 / 1.09.2. Rechnungen nach 2.5.2 bleiben gültig: Die Kennungen (BT-24) sind dieselben, und
+  alle Beispiele des FeRD-Pakets bekommen dieselben Meldungen wie bisher. Strenger sind einzelne
+  Regeln, vor allem BR-50/BR-61 (Überweisung ganz ohne Konto) und BR-CO-03. Die Szenarien heißen
+  jetzt „ZUGFeRD 2.6.0/Factur-X 1.10.0 - …“; wer den Namen auswertet, muss ihn anpassen.
+- Regeln für IGIC und IPSI heißen im ZUGFeRD-Regelwerk BR-IG-… und BR-IP-… (bisher BR-AF-…, BR-AG-…).
+
+### Hinzugefügt
+
+- Profil EXTENDED: alter und neuer Preis (BT-X-617, BT-X-618), effektiver Nettopreis (BT-X-623),
+  Preise und Beträge inklusive USt., mehrere vorausgegangene Rechnungen je Position.
 
 ## [1.1.1] - 2026-12-08
 

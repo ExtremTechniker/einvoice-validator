@@ -29,7 +29,7 @@ Erlaubnis des CEN; CEN übernimmt keine Haftung für ihre Nutzung.
 
 ## Zusammenspiel mit ZUGFeRD
 
-Der Validator lädt `rules/zugferd-2.5.2` vor dieser Konfiguration. Passt eine Rechnung auf
+Der Validator lädt `rules/zugferd-2.6.0` vor dieser Konfiguration. Passt eine Rechnung auf
 Szenarien beider Konfigurationen (reines EN 16931 in CII, `urn:cen.eu:en16931:2017`), gilt das
 ZUGFeRD-Szenario (Profil EN 16931/Comfort, FeRD-Regeln). Innerhalb einer Konfiguration bleibt es
 bei KoSITs Regel: passen mehrere Szenarien, wird die Rechnung abgelehnt.

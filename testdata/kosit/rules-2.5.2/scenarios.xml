@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  KoSIT scenario configuration for ZUGFeRD 2.5.2 / Factur-X 1.09.2, built directly on the
+  official FeRD release (ferd/, unchanged) and the KoSIT report stylesheets (kosit/, unchanged).
+  One scenario per profile; a scenario matches exactly the guideline IDs (BT-24) that the
+  profile's own FeRD code list (FACTUR-X_*_codedb.xml) accepts.
+  Anything else - XRechnung, Peppol, other CIUS - has no scenario and is rejected.
+  Usable with the KoSIT validator as well:
+    java -jar validator-standalone.jar -s scenarios.xml -r . FILE.xml
+-->
+<scenarios xmlns="http://www.xoev.de/de/validator/framework/1/scenarios" frameworkVersion="1.0.0">
+  <name>ZUGFeRD 2.5.2 / Factur-X 1.09.2 (FeRD)</name>
+  <author>zugferd-validator</author>
+  <date>2026-12-04</date>
+  <description>
+    <p>Profiles MINIMUM, BASIC WL, BASIC, EN 16931 (Comfort) and EXTENDED of ZUGFeRD 2.5.2 / Factur-X 1.09.2.</p>
+  </description>
+
+  <scenario>
+    <name>ZUGFeRD 2.5.2/Factur-X 1.09.2 - Comfort (EN16931)</name>
+    <description><p>Factur-X 1.09.2 profile EN16931 (FeRD XML Schema and Schematron).</p></description>
+    <namespace prefix="rsm">urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100</namespace>
+    <namespace prefix="ram">urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100</namespace>
+    <namespace prefix="rep">http://www.xoev.de/de/validator/varl/1</namespace>
+    <match>/rsm:CrossIndustryInvoice/rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID[. = 'urn:cen.eu:en16931:2017']</match>
+    <validateWithXmlSchema>
+      <resource>
+        <name>Factur-X 1.09.2 EN16931 XML Schema (FeRD)</name>
+        <location>ferd/Schema/3_Factur-X_1.09.2_EN16931/Factur-X_1.09.2_EN16931.xsd</location>
+      </resource>
+    </validateWithXmlSchema>
+    <validateWithSchematron>
+      <resource>
+        <name>Factur-X 1.09.2 EN16931 Schematron (FeRD)</name>
+        <location>paths/FACTUR-X_EN16931.xslt</location>
+      </resource>
+    </validateWithSchematron>
+    <createReport>
+      <resource>
+        <name>KoSIT report (xrechnung-report.xsl)</name>
+        <location>kosit/xrechnung-report.xsl</location>
+      </resource>
+    </createReport>
+    <acceptMatch>/rep:report/rep:assessment[1]/rep:accept[1]</acceptMatch>
+  </scenario>
+
+  <noScenarioReport>
+    <resource>
+      <name>KoSIT default report</name>
+      <location>kosit/default-report.xsl</location>
+    </resource>
+  </noScenarioReport>
+</scenarios>

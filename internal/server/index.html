@@ -15,7 +15,7 @@
 <body>
 <h1>E-Rechnungen prüfen</h1>
 <p>Prüft E-Rechnungen als PDF (eingebettete <code>factur-x.xml</code> / <code>xrechnung.xml</code>)
-oder XML: ZUGFeRD 2.5.2 / Factur-X 1.09.2 (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED),
+oder XML: ZUGFeRD 2.6.0 / Factur-X 1.10.0 (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED),
 XRechnung 3.0.2 (UBL und CII) und EN 16931 – mit den offiziellen Regelwerken, Ergebnis wie beim
 KoSIT-Validator.</p>
 <form method="post" action="/api/v1/validate?format=html&amp;report=clerk" enctype="multipart/form-data" target="_blank">
@@ -34,6 +34,6 @@ curl --data-binary @rechnung.xml 'http://HOST/validator'                        
 <p>Parameter: <code>format</code> json | html | text | xml | jsonl | junit,
 <code>report</code> full | short | clerk | kosit, <code>min_level</code> information | warning | error,
 <code>location=false</code>, <code>max_messages=N</code>.</p>
-<footer><small>Geprüft mit den offiziellen Regelwerken für ZUGFeRD 2.5.2 / Factur-X 1.09.2 (FeRD, AWV e.V.) und XRechnung 3.0.2 / EN 16931 (KoSIT, CEN). Diese Anwendung beruht auf dem ZUGFeRD-Standard und der europäischen Norm EN 16931; die Wiedergabe erfolgt mit Erlaubnis des CEN und des DIN als Inhaber des Copyrights. CEN, DIN, AWV und KoSIT übernehmen keine Haftung für diese Anwendung. Nutzungsbedingungen: <a href="https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte">ferd-net.de</a>.</small></footer>
+<footer><small>Geprüft mit den offiziellen Regelwerken für ZUGFeRD 2.6.0 / Factur-X 1.10.0 (FeRD, AWV e.V.) und XRechnung 3.0.2 / EN 16931 (KoSIT, CEN). Diese Anwendung beruht auf dem ZUGFeRD-Standard und der europäischen Norm EN 16931; die Wiedergabe erfolgt mit Erlaubnis des CEN und des DIN als Inhaber des Copyrights. CEN, DIN, AWV und KoSIT übernehmen keine Haftung für diese Anwendung. Nutzungsbedingungen: <a href="https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte">ferd-net.de</a>.</small></footer>
 </body>
 </html>
