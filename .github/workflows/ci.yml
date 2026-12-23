@@ -47,7 +47,7 @@ jobs:
       - name: go test
         run: go test -race ./...
 
-      - name: WebAssembly build (website)
+      - name: WebAssembly build
         run: GOOS=js GOARCH=wasm go vet ./cmd/wasm && GOOS=js GOARCH=wasm go build -o /dev/null ./cmd/wasm
 
   chart:
