@@ -6,6 +6,8 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 Für ein Release: die Einträge unter *Unveröffentlicht* in einen Abschnitt `## [X.Y.Z] - JJJJ-MM-TT`
 verschieben, Link unten ergänzen, committen und dann `vX.Y.Z` taggen. Der Release-Job in
 `.github/workflows/ci.yml` nimmt diesen Abschnitt als Release-Notes und bricht ab, wenn er fehlt.
+Für eine Vorabversion nur `vX.Y.Z-rc.N` taggen: Release-Notes sind dann die Einträge unter
+*Unveröffentlicht*, und sie gilt weder auf GitHub noch für die Website als aktuelle Version.
 
 ## [Unveröffentlicht]
 
