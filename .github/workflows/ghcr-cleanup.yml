@@ -1,0 +1,45 @@
+name: GHCR cleanup
+
+# Retention of ghcr.io/<owner>/einvoice-validator:
+#   latest, X.Y, X.Y.Z, X.Y.Z-rc.N   kept forever
+#   main                             newest build of main; earlier builds lose
+#                                    the tag and are deleted after 2 months
+#   sha-…                            no longer published; old ones are deleted
+#                                    after 2 months (release images are kept)
+# The Helm chart (charts/einvoice-validator) has release versions only and is
+# not touched.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only log what would be deleted
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: ghcr-cleanup
+
+jobs:
+  cleanup:
+    name: Delete old main builds
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      # Pinned to a commit: third-party action that may delete packages.
+      # It keeps the platform images and attestations of every kept image.
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: einvoice-validator
+          use-regex: true
+          exclude-tags: '^(latest|main|\d+\.\d+(\.\d+(-.+)?)?)$'
+          delete-tags: '^sha-'
+          delete-untagged: true
+          older-than: 2 months
+          validate: true
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
