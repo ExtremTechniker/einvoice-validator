@@ -21,6 +21,9 @@ Für eine Vorabversion nur `vX.Y.Z-rc.N` taggen: Release-Notes sind dann die Ein
   Regeln, vor allem BR-50/BR-61 (Überweisung ganz ohne Konto) und BR-CO-03. Die Szenarien heißen
   jetzt „ZUGFeRD 2.6.0/Factur-X 1.10.0 - …“; wer den Namen auswertet, muss ihn anpassen.
 - Regeln für IGIC und IPSI heißen im ZUGFeRD-Regelwerk BR-IG-… und BR-IP-… (bisher BR-AF-…, BR-AG-…).
+- Container-Image: `latest` ist jetzt das neueste stabile Release statt des neuesten Builds von
+  `main`; diesen gibt es weiter als `main`. Tags `sha-…` entfallen, ältere Builds von `main` werden
+  nach 2 Monaten gelöscht. Versions-Tags bleiben dauerhaft.
 
 ### Hinzugefügt
 

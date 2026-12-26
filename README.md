@@ -199,8 +199,15 @@ Security-Context. Werte: [Chart-README](charts/einvoice-validator/README.md).
 
 `.github/workflows/ci.yml`: gofmt, `go vet` und `go test -race`; danach wird das amd64-Image
 gebaut und im CLI- und Dienst-Modus geprüft, dann für linux/amd64 und linux/arm64 gebaut
-(Cross-Compiling ohne Emulation) und — außer bei Pull Requests — nach GHCR gepusht: `main` →
-`main`, `latest`, `sha-…`; Tag `v1.2.3` → `1.2.3`, `1.2`. Die Version steht im Binary
+(Cross-Compiling ohne Emulation) und — außer bei Pull Requests — nach GHCR gepusht:
+
+| Image-Tag | Inhalt | Aufbewahrung |
+|---|---|---|
+| `latest` | neuestes stabiles Release | dauerhaft |
+| `1.2.3`, `1.2`, `1.2.3-rc.1` | Release bzw. Vorabversion zum Git-Tag `v1.2.3` | dauerhaft |
+| `main` | neuester Build von `main` | ältere Builds ohne Tag, 2 Monate |
+
+Das Aufräumen erledigt wöchentlich `.github/workflows/ghcr-cleanup.yml`. Die Version steht im Binary
 (`einvoice-validator version`) und im Log beim Start. Das Helm-Chart wird bei jedem Lauf mit
 `helm lint --strict` und kubeconform geprüft (Standardwerte und `ci/*-values.yaml`) und bei
 einem Tag `v1.2.3` als Version `1.2.3` nach `oci://ghcr.io/extremtechniker/charts` gepusht. Zum

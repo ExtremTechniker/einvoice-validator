@@ -119,13 +119,14 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          # latest: newest stable release (flavor latest=auto, not for -rc.N).
+          # main: newest build of main; earlier ones become untagged and are
+          # deleted after 2 months (ghcr-cleanup.yml).
           tags: |
             type=ref,event=branch
             type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=sha,format=short
-            type=raw,value=latest,enable={{is_default_branch}}
 
       # Smoke test on amd64 before anything is pushed: the binary is the
       # entrypoint, the arguments choose CLI or service mode.
