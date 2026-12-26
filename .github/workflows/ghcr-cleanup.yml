@@ -37,7 +37,7 @@ jobs:
         with:
           package: einvoice-validator
           use-regex: true
-          exclude-tags: '^(latest|main|\d+\.\d+(\.\d+(-.+)?)?)$'
+          exclude-tags: '^(latest|main|\d+\.\d+.*)$'
           delete-tags: '^sha-'
           delete-untagged: true
           older-than: 2 months
