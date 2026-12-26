@@ -300,6 +300,7 @@ EXAMPLES=…/ZUGFeRD_2.6.0_DE/Beispiele:…/xrechnung-testsuite/instances \
 
 Stand 2026-12-04, noch mit ZUGFeRD 2.5.2: 219 von 219 Rechnungen identisch (61 FeRD-Beispiele, 86 aus der
 XRechnung-Testsuite 2026-08-31, 57 Testfälle der KoSIT-Konfiguration, 15 Schemafehler-Varianten).
+Stand 2026-12-26 mit ZUGFeRD 2.6.0: 61 von 61 FeRD-Beispielen (aus dem Paket 2.5.2) identisch.
 
 ## Website
 

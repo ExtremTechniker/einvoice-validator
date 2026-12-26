@@ -11,6 +11,8 @@ Für eine Vorabversion nur `vX.Y.Z-rc.N` taggen: Release-Notes sind dann die Ein
 
 ## [Unveröffentlicht]
 
+## [1.2.0] - 2027-01-04
+
 ### Geändert
 
 - Die Website rechnungsprüfer.eu (`site/`, `tools/gensite`, `tools/genfehlercodes`) liegt jetzt in
@@ -18,8 +20,9 @@ Für eine Vorabversion nur `vX.Y.Z-rc.N` taggen: Release-Notes sind dann die Ein
 - ZUGFeRD 2.6.0 / Factur-X 1.10.0 (FeRD-Release vom 08.12.2026, gültig ab 04.01.2027) ersetzt
   2.5.2 / 1.09.2. Rechnungen nach 2.5.2 bleiben gültig: Die Kennungen (BT-24) sind dieselben, und
   alle Beispiele des FeRD-Pakets bekommen dieselben Meldungen wie bisher. Strenger sind einzelne
-  Regeln, vor allem BR-50/BR-61 (Überweisung ganz ohne Konto) und BR-CO-03. Die Szenarien heißen
-  jetzt „ZUGFeRD 2.6.0/Factur-X 1.10.0 - …“; wer den Namen auswertet, muss ihn anpassen.
+  Regeln, vor allem BR-50/BR-61 (Überweisung ganz ohne Konto) und BR-CO-03; neu als Warnung ist
+  BR-CO-25 (weder Fälligkeitsdatum noch Zahlungsbedingungen). Die Szenarien heißen jetzt
+  „ZUGFeRD 2.6.0/Factur-X 1.10.0 - …“; wer den Namen auswertet, muss ihn anpassen.
 - Regeln für IGIC und IPSI heißen im ZUGFeRD-Regelwerk BR-IG-… und BR-IP-… (bisher BR-AF-…, BR-AG-…).
 - Container-Image: `latest` ist jetzt das neueste stabile Release statt des neuesten Builds von
   `main`; diesen gibt es weiter als `main`. Tags `sha-…` entfallen, ältere Builds von `main` werden
@@ -194,7 +197,8 @@ Für eine Vorabversion nur `vX.Y.Z-rc.N` taggen: Release-Notes sind dann die Ein
 - Container-Image für linux/amd64 und linux/arm64, Helm-Chart (OCI) und Docker-Compose-Beispiel.
 - Website rechnungsprüfer.eu: Prüfung im Browser (WebAssembly, ohne Upload), installierbar als App.
 
-[Unveröffentlicht]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.1.1...HEAD
+[Unveröffentlicht]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ExtremTechniker/einvoice-validator/compare/v1.0.0...v1.0.1
